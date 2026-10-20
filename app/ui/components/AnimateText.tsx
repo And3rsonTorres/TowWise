@@ -69,10 +69,6 @@ const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         </div>
-        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3A47]/90 border border-amber-400/40 text-[11px] font-semibold tracking-wider uppercase text-amber-200 shadow-md backdrop-blur-sm">
-          <span>🌲</span>
-          <span>Vintage Adventure Edition</span>
-        </div>
       </motion.div>
 
       {/* Main animated title */}

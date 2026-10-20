@@ -34,7 +34,7 @@ const HomeIcon: React.FC = () => {
           Tow<span className="text-amber-400">Wise</span>
         </span>
         <span className="text-[9px] uppercase tracking-widest font-semibold text-amber-300/80 group-hover:text-amber-200/90 transition-colors mt-0.5">
-          Adventure & Tow Advisor
+          Vehicle & Tow Advisor
         </span>
       </motion.div>
     </Link>
