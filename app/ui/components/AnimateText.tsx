@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import * as motion from "motion/react-client";
 import { AnimatedTextProps } from "@/app/lib/Types";
 
@@ -51,6 +52,29 @@ const createLineAnimation = (text: string, lineIndex: number): JSX.Element => {
 const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
   return (
     <div className="flex flex-col items-center justify-center text-center px-4 mb-6">
+      {/* Adventure Hero Emblem */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8, y: -10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="flex flex-col items-center mb-4"
+      >
+        <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden border-2 border-amber-400/80 shadow-2xl shadow-black/70 ring-4 ring-[#1E3A47]/60 group">
+          <Image
+            src="/assets/towwise-adventure.jpg"
+            alt="TowWise Vintage Road Trip Adventure"
+            fill
+            sizes="128px"
+            priority
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3A47]/90 border border-amber-400/40 text-[11px] font-semibold tracking-wider uppercase text-amber-200 shadow-md backdrop-blur-sm">
+          <span>🌲</span>
+          <span>Vintage Adventure Edition</span>
+        </div>
+      </motion.div>
+
       {/* Main animated title */}
       <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-wider text-center drop-shadow-lg space-y-1">
         {textLines.map((line, index) => (

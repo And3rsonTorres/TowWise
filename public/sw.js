@@ -3,14 +3,17 @@
  * Complete offline caching for app shell, static assets, photography, and vehicle data lookups.
  */
 
-const CACHE_NAME = "towwise-v1.2.0";
+const CACHE_NAME = "towwise-v1.2.1";
 const PRECACHE_ASSETS = [
   "/",
   "/manifest.webmanifest",
   "/favicon.ico",
+  "/apple-touch-icon.png",
+  "/opengraph-image.png",
   "/icons/icon-192x192.png",
   "/icons/icon-512x512.png",
   "/icons/icon.svg",
+  "/assets/towwise-adventure.jpg",
   "/assets/aiden-frazier-EKNVOn3zWUw-unsplash.jpg",
   "/assets/eugene-chystiakov-Iib52-P3NO4-unsplash.jpg",
 ];

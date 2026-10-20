@@ -18,7 +18,7 @@
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
   <a href="https://vpic.nhtsa.dot.gov/"><img src="https://img.shields.io/badge/NHTSA_vPIC-0284C7?style=for-the-badge&logo=speedtest&logoColor=white" alt="NHTSA vPIC" /></a>
-  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-52001F?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
+  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-1E3A47?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
 </p>
 
 <p align="center">

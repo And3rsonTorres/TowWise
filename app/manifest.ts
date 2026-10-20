@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Instant offline towing capacity advisor, 80% safety rule, trailer compatibility, hitch drop calculator, and US VIN decoder.",
     start_url: "/",
     display: "standalone",
-    background_color: "#020617",
-    theme_color: "#52001F",
+    background_color: "#0B1D28",
+    theme_color: "#1E3A47",
     orientation: "portrait-primary",
     icons: [
       {

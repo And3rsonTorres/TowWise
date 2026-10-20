@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <div className="w-full flex  flex-col justify-center items-center bg-[#52001F] text-white font-medium py-3">
+    <div className="w-full flex flex-col justify-center items-center bg-[#1E3A47] text-white font-medium py-3 border-t border-[#2C5364]/40">
       <p> © 2024-{new Date().getFullYear()} · Anderson Torres</p>
       <p className="text-tiny">
         Background from unplash by{" "}

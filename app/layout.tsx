@@ -6,18 +6,32 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
-  themeColor: "#52001F",
+  themeColor: "#1E3A47",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://towwise.vercel.app"),
   title: "TowWise · Vehicle Towing Capacity & Safety Advisor",
   description:
     "TowWise provides accurate vehicle towing capacities, US VIN decoding via NHTSA, trailer category compatibility, and 80% rule safety calculations for confident towing.",
   icons: {
     icon: "/favicon.ico",
-    apple: "/icons/icon-192x192.png",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "TowWise · Vehicle Towing Capacity & Safety Advisor",
+    description:
+      "Accurate vehicle towing capacities, trailer category compatibility, hitch drop leveling, and 80% continuous safety calculations.",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "TowWise Vintage Adventure",
+      },
+    ],
   },
   appleWebApp: {
     capable: true,
