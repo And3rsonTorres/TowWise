@@ -2,21 +2,27 @@
 
 import React, { useState } from "react";
 import { Chip, Button } from "@heroui/react";
-import { HitchDropResult, VehicleBodyType } from "@/app/lib/utils/HitchDropCalculator";
+import { HitchDropResult, VehicleBodyType, BallDiameterSize } from "@/app/lib/utils/HitchDropCalculator";
 
 interface HitchLevelingDiagramProps {
   vehicleName: string;
   vehicleBodyType: VehicleBodyType;
   hitchDropResult: HitchDropResult;
+  ballSize?: BallDiameterSize;
 }
 
 export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   vehicleName,
   vehicleBodyType,
   hitchDropResult,
+  ballSize,
 }) => {
   // Toggle between previewing the corrected level stance vs the uncorrected tilted stance
   const [showCorrected, setShowCorrected] = useState<boolean>(true);
+
+  // Dynamic Hitch Ball Radius based on selected or recommended diameter
+  const effectiveBallSize = ballSize || hitchDropResult.ballDiameterRecommendation;
+  const ballR = effectiveBallSize === '1-7/8"' ? 5.2 : effectiveBallSize === '2-5/16"' ? 7.8 : 6.5;
 
   // Ground plane is Y = 135 in our 620x160 canvas
   const groundY = 135;
@@ -56,6 +62,9 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </span>
             <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">
               {vehicleTypeLabel}
+            </Chip>
+            <Chip size="sm" variant="flat" color="warning" className="text-[11px] font-bold">
+              {effectiveBallSize} Ball
             </Chip>
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5">
@@ -291,8 +300,8 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                   <polygon points={`150,${simHitchY} 150,${simCouplerY} 138,${simCouplerY}`} fill="#D97706" opacity="0.6" />
                   {/* Hitch Ball Platform */}
                   <rect x="166" y={simCouplerY - 2} width="12" height="4" rx="1" fill="#CBD5E1" />
-                  {/* Chrome Hitch Ball */}
-                  <circle cx="172" cy={simCouplerY - 7} r="6" fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
+                  {/* Chrome Hitch Ball (Dynamic size: 1-7/8", 2", 2-5/16") */}
+                  <circle cx="172" cy={simCouplerY - ballR - 1} r={ballR} fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
                 </g>
               ) : hitchDropResult.mountType === "rise" ? (
                 <g id="rise-shank">
@@ -307,20 +316,20 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                   />
                   <polygon points={`150,${simHitchY} 150,${simCouplerY} 138,${simHitchY}`} fill="#7C3AED" opacity="0.6" />
                   <rect x="166" y={simCouplerY - 2} width="12" height="4" rx="1" fill="#CBD5E1" />
-                  <circle cx="172" cy={simCouplerY - 7} r="6" fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
+                  <circle cx="172" cy={simCouplerY - ballR - 1} r={ballR} fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
                 </g>
               ) : (
                 <g id="straight-shank">
                   {/* Level Straight Mount */}
                   <line x1="124" y1={simHitchY} x2="172" y2={simCouplerY} stroke="#10B981" strokeWidth="6" strokeLinecap="round" />
-                  <circle cx="172" cy={simCouplerY - 7} r="6" fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
+                  <circle cx="172" cy={simCouplerY - ballR - 1} r={ballR} fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
                 </g>
               )
             ) : (
               // Uncorrected: Straight line to unadjusted hitch (causes tilt)
               <g id="uncorrected-connection">
                 <line x1="124" y1={simHitchY} x2="172" y2={simHitchY} stroke="#EF4444" strokeWidth="6" strokeLinecap="round" strokeDasharray="4 2" />
-                <circle cx="172" cy={simHitchY - 7} r="6" fill="url(#chromeBallGrad)" stroke="#EF4444" strokeWidth="1" />
+                <circle cx="172" cy={simHitchY - ballR - 1} r={ballR} fill="url(#chromeBallGrad)" stroke="#EF4444" strokeWidth="1" />
               </g>
             )}
           </g>

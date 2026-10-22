@@ -10,6 +10,7 @@ import {
   Button,
   Tabs,
   Tab,
+  Slider,
 } from "@heroui/react";
 import {
   calculate80PercentRule,
@@ -22,6 +23,8 @@ import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
   detectVehicleBodyType,
+  HITCH_BALL_SIZE_OPTIONS,
+  BallDiameterSize,
 } from "@/app/lib/utils/HitchDropCalculator";
 import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
 
@@ -115,6 +118,7 @@ export default function TrailerAdvisor({
   const [hitchHeight, setHitchHeight] = useState<number>(defaultHitchHeight);
   const [couplerHeight, setCouplerHeight] = useState<number>(17);
   const [accountForSquat, setAccountForSquat] = useState<boolean>(true);
+  const [selectedBallSize, setSelectedBallSize] = useState<BallDiameterSize | null>(null);
 
   const hitchDropResult = useMemo(
     () =>
@@ -126,6 +130,8 @@ export default function TrailerAdvisor({
       }),
     [hitchHeight, couplerHeight, accountForSquat, trailerWeight]
   );
+
+  const activeBallSize = selectedBallSize || hitchDropResult.ballDiameterRecommendation;
 
   // Computed Values via Calculation Engine
   const eightyPercent = useMemo(
@@ -771,7 +777,7 @@ export default function TrailerAdvisor({
                         Hitch Ball Size:
                       </span>
                       <Chip color="primary" variant="solid" size="sm" className="font-extrabold text-sm">
-                        {hitchDropResult.ballDiameterRecommendation} Ball
+                        {activeBallSize} Ball
                       </Chip>
                     </div>
                   </div>
@@ -781,65 +787,85 @@ export default function TrailerAdvisor({
                     vehicleName={vehicleName}
                     vehicleBodyType={vehicleBodyType}
                     hitchDropResult={hitchDropResult}
+                    ballSize={activeBallSize}
                   />
 
-                  {/* Measurement Inputs */}
+                  {/* Measurement Sliders & Inputs */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
-                      <label className="text-xs font-semibold text-slate-200 block mb-1">
-                        1. Hitch Receiver Height (H)
-                      </label>
-                      <Input
-                        type="number"
-                        step="0.5"
-                        min="10"
-                        max="32"
-                        size="sm"
-                        value={hitchHeight.toString()}
-                        onChange={(e) =>
-                          setHitchHeight(Math.max(10, parseFloat(e.target.value) || 10))
-                        }
-                        endContent={<span className="text-xs text-slate-400">in</span>}
-                        classNames={{
-                          input: "text-white font-bold",
-                          inputWrapper: "bg-slate-950/60 border-slate-700",
-                        }}
-                      />
-                      <span className="text-[10px] text-slate-400 mt-1 block">
-                        Ground to top inside receiver
-                      </span>
-                    </div>
-
-                    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
-                      <label className="text-xs font-semibold text-slate-200 block mb-1">
-                        2. Level Trailer Coupler (C)
-                      </label>
-                      <Input
-                        type="number"
-                        step="0.5"
-                        min="10"
-                        max="30"
-                        size="sm"
-                        value={couplerHeight.toString()}
-                        onChange={(e) =>
-                          setCouplerHeight(Math.max(10, parseFloat(e.target.value) || 10))
-                        }
-                        endContent={<span className="text-xs text-slate-400">in</span>}
-                        classNames={{
-                          input: "text-white font-bold",
-                          inputWrapper: "bg-slate-950/60 border-slate-700",
-                        }}
-                      />
-                      <span className="text-[10px] text-slate-400 mt-1 block">
-                        Ground to bottom of level coupler (std ~17&quot;)
-                      </span>
-                    </div>
-
-                    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/60 flex flex-col justify-between">
-                      <div>
-                        <label className="text-xs font-semibold text-slate-200 block mb-1">
-                          3. Suspension Squat Under Load
+                    <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 flex flex-col justify-between">
+                      <div className="flex justify-between items-center mb-1">
+                        <label className="text-xs font-semibold text-slate-200">
+                          1. Hitch Receiver Height (H)
                         </label>
+                        <span className="text-xs font-bold text-sky-400 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-800/60">
+                          {hitchHeight.toFixed(1)}&quot;
+                        </span>
+                      </div>
+                      <Slider
+                        size="sm"
+                        step={0.5}
+                        minValue={10}
+                        maxValue={32}
+                        value={hitchHeight}
+                        onChange={(v) => setHitchHeight(typeof v === "number" ? v : v[0])}
+                        color="primary"
+                        className="max-w-full my-1.5"
+                      />
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+                        <span>Ground to inside receiver tube</span>
+                        {hitchHeight !== defaultHitchHeight && (
+                          <button
+                            type="button"
+                            onClick={() => setHitchHeight(defaultHitchHeight)}
+                            className="text-sky-400 hover:text-sky-300 font-semibold underline"
+                          >
+                            Default ({defaultHitchHeight}&quot;)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 flex flex-col justify-between">
+                      <div className="flex justify-between items-center mb-1">
+                        <label className="text-xs font-semibold text-slate-200">
+                          2. Level Trailer Coupler (C)
+                        </label>
+                        <span className="text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                          {couplerHeight.toFixed(1)}&quot;
+                        </span>
+                      </div>
+                      <Slider
+                        size="sm"
+                        step={0.5}
+                        minValue={10}
+                        maxValue={30}
+                        value={couplerHeight}
+                        onChange={(v) => setCouplerHeight(typeof v === "number" ? v : v[0])}
+                        color="success"
+                        className="max-w-full my-1.5"
+                      />
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+                        <span>Ground to level coupler base</span>
+                        {couplerHeight !== 17 && (
+                          <button
+                            type="button"
+                            onClick={() => setCouplerHeight(17)}
+                            className="text-emerald-400 hover:text-emerald-300 font-semibold underline"
+                          >
+                            Std (17&quot;)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-900/60 p-3.5 rounded-xl border border-slate-700/60 flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="text-xs font-semibold text-slate-200 block">
+                            3. Suspension Squat
+                          </label>
+                          <span className="text-[10px] text-slate-400">Under Load</span>
+                        </div>
                         <span className="text-[10px] text-slate-400 block mb-2">
                           Pickups & SUVs squat ~1.25&quot; under tongue weight
                         </span>
@@ -853,6 +879,102 @@ export default function TrailerAdvisor({
                       >
                         {accountForSquat ? "✓ Squat Compensated (-1.25\")" : "Off (Unladen Height Only)"}
                       </Button>
+                    </div>
+                  </div>
+
+                  {/* Hitch Ball Size Selector */}
+                  <div className="mt-4 pt-4 border-t border-slate-700/80">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                      <div>
+                        <h5 className="text-sm font-bold text-white flex items-center gap-2">
+                          <span>⚪ Hitch Ball Size:</span>
+                          <Chip size="sm" variant="flat" color="warning" className="font-bold text-xs">
+                            Active: {activeBallSize}
+                          </Chip>
+                        </h5>
+                        <p className="text-xs text-slate-300 mt-0.5">
+                          Select a commercial hitch ball diameter to verify capacity and preview its physical scale in the diagram.
+                        </p>
+                      </div>
+                      {selectedBallSize && selectedBallSize !== hitchDropResult.ballDiameterRecommendation && (
+                        <Button
+                          size="sm"
+                          variant="light"
+                          color="warning"
+                          className="text-xs h-7 font-semibold"
+                          onPress={() => setSelectedBallSize(null)}
+                        >
+                          ↺ Auto-Match ({hitchDropResult.ballDiameterRecommendation})
+                        </Button>
+                      )}
+                    </div>
+
+                    {/* 3 Ball Size Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {HITCH_BALL_SIZE_OPTIONS.map((opt) => {
+                        const isSelected = opt.size === activeBallSize;
+                        const isRecommended = opt.size === hitchDropResult.ballDiameterRecommendation;
+                        const isUnderrated = trailerWeight > opt.maxGrossWeightLbs;
+
+                        return (
+                          <div
+                            key={opt.size}
+                            onClick={() => setSelectedBallSize(opt.size)}
+                            className={`cursor-pointer text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between group ${
+                              isSelected
+                                ? "bg-slate-900 border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/10"
+                                : "bg-slate-900/60 border-slate-700/80 hover:bg-slate-900 hover:border-slate-500"
+                            }`}
+                          >
+                            <div>
+                              <div className="flex justify-between items-start gap-1 mb-1.5">
+                                <span className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors flex items-center gap-1.5">
+                                  <span className="text-sm">⚪</span> {opt.label}
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  {isRecommended && (
+                                    <Chip size="sm" color="warning" variant="solid" className="text-[10px] font-extrabold h-5 px-1">
+                                      ★ Recommended
+                                    </Chip>
+                                  )}
+                                  {isSelected && !isRecommended && (
+                                    <Chip size="sm" color="primary" variant="flat" className="text-[10px] font-bold h-5 px-1">
+                                      Selected
+                                    </Chip>
+                                  )}
+                                </div>
+                              </div>
+
+                              <p className="text-[11px] text-slate-400 mb-2 leading-snug">
+                                {opt.description}
+                              </p>
+
+                              <div className="space-y-1 text-[11px] pt-1.5 border-t border-slate-800">
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Class Rating:</span>
+                                  <span className="font-semibold text-slate-200">{opt.classRating}</span>
+                                </div>
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Max GTW Rating:</span>
+                                  <span className={`font-bold ${isUnderrated ? "text-rose-400" : "text-emerald-400"}`}>
+                                    {opt.maxGrossWeightLbs.toLocaleString()} lbs
+                                  </span>
+                                </div>
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Shank Size:</span>
+                                  <span className="text-slate-300">{opt.shankDiameter}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {isUnderrated && isSelected && (
+                              <div className="mt-2.5 p-1.5 bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-200 font-medium">
+                                ⚠️ Underrated: Rated for {opt.maxGrossWeightLbs.toLocaleString()} lbs, but trailer is {trailerWeight.toLocaleString()} lbs!
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 

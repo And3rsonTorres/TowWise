@@ -4,6 +4,44 @@
  * with optional suspension squat compensation and ball diameter recommendations.
  */
 
+export type BallDiameterSize = "1-7/8\"" | "2\"" | "2-5/16\"";
+
+export interface BallSizeOption {
+  size: BallDiameterSize;
+  label: string;
+  maxGrossWeightLbs: number;
+  classRating: string;
+  description: string;
+  shankDiameter: string;
+}
+
+export const HITCH_BALL_SIZE_OPTIONS: BallSizeOption[] = [
+  {
+    size: "1-7/8\"",
+    label: "1-7/8\" Small Ball",
+    maxGrossWeightLbs: 2000,
+    classRating: "Class I (Light Duty)",
+    description: "Jet skis, teardrop micro-campers, small utility/landscaping trailers",
+    shankDiameter: "3/4\" Shank",
+  },
+  {
+    size: "2\"",
+    label: "2\" Standard Ball",
+    maxGrossWeightLbs: 7000,
+    classRating: "Class II – IV (Most Common)",
+    description: "Small to mid-size campers, boat trailers, enclosed cargo trailers",
+    shankDiameter: "3/4\" or 1\" Shank",
+  },
+  {
+    size: "2-5/16\"",
+    label: "2-5/16\" Heavy Duty",
+    maxGrossWeightLbs: 21000,
+    classRating: "Class IV & V (Heavy Duty)",
+    description: "Large travel trailers, toy haulers, heavy commercial equipment",
+    shankDiameter: "1\" or 1-1/4\" Shank",
+  },
+];
+
 export interface HitchDropResult {
   hitchReceiverHeight: number; // inches from ground to top of inside receiver tube
   trailerCouplerHeight: number; // inches from ground to bottom of coupler when level

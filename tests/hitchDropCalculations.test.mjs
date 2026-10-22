@@ -5,6 +5,7 @@ import {
   detectVehicleBodyType,
   getRecommendedMountHardware,
   BALL_MOUNT_HARDWARE_OPTIONS,
+  HITCH_BALL_SIZE_OPTIONS,
 } from "../app/lib/utils/HitchDropCalculator.ts";
 
 console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
@@ -132,4 +133,16 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
   console.log("  ✓ Vehicle body type detection verified (truck, suv, van, crossover_car)");
 }
 
-console.log("\n🎉 All 8 Hitch Drop Calculation Engine Tests Passed Successfully!");
+// 9. Ball Size Options and Ratings Test
+{
+  assert.equal(HITCH_BALL_SIZE_OPTIONS.length, 3);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[0].size, '1-7/8"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[0].maxGrossWeightLbs, 2000);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[1].size, '2"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[1].maxGrossWeightLbs, 7000);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[2].size, '2-5/16"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[2].maxGrossWeightLbs, 21000);
+  console.log("  ✓ Standard hitch ball size catalog and ratings verified");
+}
+
+console.log("\n🎉 All 9 Hitch Drop Calculation Engine Tests Passed Successfully!");
