@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
+  detectVehicleBodyType,
   getRecommendedMountHardware,
   BALL_MOUNT_HARDWARE_OPTIONS,
 } from "../app/lib/utils/HitchDropCalculator.ts";
@@ -117,4 +118,18 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
   console.log("  ✓ Mount hardware catalog and recommendation engine verified");
 }
 
-console.log("\n🎉 All 7 Hitch Drop Calculation Engine Tests Passed Successfully!");
+// 8. Vehicle Body Type Detection Tests
+{
+  assert.equal(detectVehicleBodyType("Ford F-150 SuperCrew"), "truck");
+  assert.equal(detectVehicleBodyType("Chevrolet Silverado 1500"), "truck");
+  assert.equal(detectVehicleBodyType("Toyota Tacoma TRD"), "truck");
+  assert.equal(detectVehicleBodyType("Chevrolet Tahoe Premier"), "suv");
+  assert.equal(detectVehicleBodyType("Ford Explorer ST"), "suv");
+  assert.equal(detectVehicleBodyType("Ford Transit-350 Passenger Van"), "van");
+  assert.equal(detectVehicleBodyType("Honda Odyssey Elite"), "van");
+  assert.equal(detectVehicleBodyType("Subaru Outback Touring"), "crossover_car");
+  assert.equal(detectVehicleBodyType("Toyota RAV4 Hybrid"), "crossover_car");
+  console.log("  ✓ Vehicle body type detection verified (truck, suv, van, crossover_car)");
+}
+
+console.log("\n🎉 All 8 Hitch Drop Calculation Engine Tests Passed Successfully!");

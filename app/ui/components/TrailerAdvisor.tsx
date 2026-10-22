@@ -21,11 +21,9 @@ import {
 import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
-  BALL_MOUNT_HARDWARE_OPTIONS,
-  getRecommendedMountHardware,
-  MountHardwareId,
+  detectVehicleBodyType,
 } from "@/app/lib/utils/HitchDropCalculator";
-import { MountHardwareSvg } from "./BallMountSvgIcons";
+import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
 
 interface TrailerAdvisorProps {
   maxTowingCapacity: number;
@@ -110,10 +108,13 @@ export default function TrailerAdvisor({
     () => getVehicleDefaultHitchHeight(vehicleName),
     [vehicleName]
   );
+  const vehicleBodyType = useMemo(
+    () => detectVehicleBodyType(vehicleName),
+    [vehicleName]
+  );
   const [hitchHeight, setHitchHeight] = useState<number>(defaultHitchHeight);
   const [couplerHeight, setCouplerHeight] = useState<number>(17);
   const [accountForSquat, setAccountForSquat] = useState<boolean>(true);
-  const [selectedMountId, setSelectedMountId] = useState<MountHardwareId | null>(null);
 
   const hitchDropResult = useMemo(
     () =>
@@ -125,13 +126,6 @@ export default function TrailerAdvisor({
       }),
     [hitchHeight, couplerHeight, accountForSquat, trailerWeight]
   );
-
-  const recommendedMountId = useMemo(
-    () => getRecommendedMountHardware(hitchDropResult, trailerWeight),
-    [hitchDropResult, trailerWeight]
-  );
-
-  const activeMountId = selectedMountId || recommendedMountId;
 
   // Computed Values via Calculation Engine
   const eightyPercent = useMemo(
@@ -783,152 +777,11 @@ export default function TrailerAdvisor({
                   </div>
 
                   {/* Dynamic Visual Leveling Graphic */}
-                  <div className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 mb-4">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs uppercase font-bold tracking-wider text-slate-400">
-                        Trailer Level Stance Simulation
-                      </span>
-                      <Chip
-                        size="sm"
-                        variant="dot"
-                        color={
-                          hitchDropResult.trailerStance === "level"
-                            ? "success"
-                            : hitchDropResult.trailerStance === "nose_high"
-                            ? "warning"
-                            : "danger"
-                        }
-                        className="text-xs font-semibold"
-                      >
-                        {hitchDropResult.trailerStance === "level"
-                          ? "Level Towing (Optimal)"
-                          : hitchDropResult.trailerStance === "nose_high"
-                          ? "Nose-High (Requires Drop)"
-                          : "Nose-Low (Requires Rise)"}
-                      </Chip>
-                    </div>
-
-                    {/* SVG Diagram showing Truck Hitch & Trailer Frame */}
-                    <div className="w-full flex justify-center py-2">
-                      <svg
-                        viewBox="0 0 500 120"
-                        className="w-full max-w-lg h-28 overflow-visible"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        {/* Ground Line */}
-                        <line x1="20" y1="105" x2="480" y2="105" stroke="#475569" strokeWidth="2" strokeDasharray="6 4" />
-                        <text x="485" y="108" fill="#64748b" fontSize="9" fontFamily="sans-serif">Ground</text>
-
-                        {/* Vehicle Receiver (Left) */}
-                        <rect x="50" y={95 - hitchDropResult.effectiveHitchHeight * 2.8} width="55" height="18" rx="2" fill="#334155" stroke="#0284c7" strokeWidth="2" />
-                        <text x="54" y={90 - hitchDropResult.effectiveHitchHeight * 2.8} fill="#94a3b8" fontSize="9" fontWeight="bold">
-                          Hitch ({hitchDropResult.effectiveHitchHeight}&quot;)
-                        </text>
-
-                        {/* Dynamic Shank based on activeMountId */}
-                        {(() => {
-                          const simHitchY = 104 - hitchDropResult.effectiveHitchHeight * 2.8;
-                          const simCouplerY = 104 - hitchDropResult.trailerCouplerHeight * 2.8;
-
-                          if (activeMountId === "tri_ball") {
-                            return (
-                              <g>
-                                <line
-                                  x1="105"
-                                  y1={simHitchY}
-                                  x2="135"
-                                  y2={simHitchY}
-                                  stroke="#38bdf8"
-                                  strokeWidth="7"
-                                  strokeLinecap="round"
-                                />
-                                <circle cx="136" cy={simCouplerY} r="7" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
-                                <circle cx="145" cy={simCouplerY} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                                <circle cx="136" cy={simCouplerY - 9} r="5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
-                                <circle cx="136" cy={simCouplerY + 9} r="4.5" fill="#94a3b8" stroke="#64748b" strokeWidth="1" />
-                              </g>
-                            );
-                          }
-                          if (activeMountId === "adjustable") {
-                            return (
-                              <g>
-                                <line x1="105" y1={simHitchY} x2="124" y2={simHitchY} stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-                                <rect
-                                  x="122"
-                                  y={Math.min(simHitchY, simCouplerY) - 10}
-                                  width="7"
-                                  height={Math.max(30, Math.abs(simHitchY - simCouplerY) + 20)}
-                                  rx="2"
-                                  fill="#1e293b"
-                                  stroke="#f59e0b"
-                                  strokeWidth="1.5"
-                                />
-                                <rect x="127" y={simCouplerY - 6} width="11" height="12" rx="1.5" fill="#f59e0b" />
-                                <circle cx="145" cy={simCouplerY - 2} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                                <circle cx="145" cy={simCouplerY + 7} r="4.5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
-                              </g>
-                            );
-                          }
-                          if (activeMountId === "inverted_rise") {
-                            return (
-                              <g>
-                                <path
-                                  d={`M 105 ${simHitchY} L 126 ${simHitchY} L 126 ${simCouplerY} L 145 ${simCouplerY}`}
-                                  fill="none"
-                                  stroke="#8b5cf6"
-                                  strokeWidth="6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                                <polygon points={`126,${simHitchY} 126,${simCouplerY} 118,${simHitchY}`} fill="#8b5cf6" opacity="0.4" />
-                                <circle cx="145" cy={simCouplerY - 6} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                              </g>
-                            );
-                          }
-                          return (
-                            <g>
-                              <path
-                                d={`M 105 ${simHitchY} L 126 ${simHitchY} L 126 ${simCouplerY} L 145 ${simCouplerY}`}
-                                fill="none"
-                                stroke={hitchDropResult.mountType === "level" ? "#10b981" : "#f59e0b"}
-                                strokeWidth="6"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                              <polygon points={`126,${simHitchY} 126,${simCouplerY} 118,${simCouplerY}`} fill="#f59e0b" opacity="0.4" />
-                              <circle cx="145" cy={simCouplerY - 6} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
-                            </g>
-                          );
-                        })()}
-
-                        {/* Trailer Coupler (Right) */}
-                        <path
-                          d={`M 145 ${104 - hitchDropResult.trailerCouplerHeight * 2.8} L 200 ${104 - hitchDropResult.trailerCouplerHeight * 2.8} L 380 ${104 - (hitchDropResult.trailerCouplerHeight) * 2.8}`}
-                          stroke={hitchDropResult.trailerStance === "level" ? "#10b981" : "#e2e8f0"}
-                          strokeWidth="6"
-                          strokeLinecap="round"
-                        />
-                        <text x="205" y={92 - hitchDropResult.trailerCouplerHeight * 2.8} fill="#94a3b8" fontSize="9" fontWeight="bold">
-                          Coupler ({hitchDropResult.trailerCouplerHeight}&quot;)
-                        </text>
-
-                        {/* Trailer Box Body */}
-                        <rect x="230" y={40 - (hitchDropResult.trailerCouplerHeight - 17) * 2} width="160" height="55" rx="4" fill="#1e293b" stroke="#475569" strokeWidth="2" />
-                        <text x="275" y={72 - (hitchDropResult.trailerCouplerHeight - 17) * 2} fill="#94a3b8" fontSize="11" fontWeight="bold">
-                          Trailer Box
-                        </text>
-
-                        {/* Trailer Tires */}
-                        <circle cx="280" cy="98" r="10" fill="#0f172a" stroke="#64748b" strokeWidth="2" />
-                        <circle cx="330" cy="98" r="10" fill="#0f172a" stroke="#64748b" strokeWidth="2" />
-                      </svg>
-                    </div>
-
-                    <div className="flex justify-between items-center text-[11px] text-slate-400 pt-1 border-t border-slate-800">
-                      <span>Vehicle: Ground to Inside Receiver Roof</span>
-                      <span>Trailer: Ground to Coupler When Frame is Level</span>
-                    </div>
-                  </div>
+                  <HitchLevelingDiagram
+                    vehicleName={vehicleName}
+                    vehicleBodyType={vehicleBodyType}
+                    hitchDropResult={hitchDropResult}
+                  />
 
                   {/* Measurement Inputs */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1003,103 +856,7 @@ export default function TrailerAdvisor({
                     </div>
                   </div>
 
-                  {/* Selectable Ball Mount Hardware Options */}
-                  <div className="mt-5 pt-4 border-t border-slate-700/80">
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-                      <div>
-                        <h5 className="text-sm font-bold text-white flex items-center gap-2">
-                          <span>🔩 Ball Mount Hardware Selector:</span>
-                          <Chip size="sm" variant="flat" color="primary" className="font-semibold text-xs">
-                            Select SVG Option
-                          </Chip>
-                        </h5>
-                        <p className="text-xs text-slate-300 mt-0.5">
-                          Click any commercial ball mount style below to inspect its specifications and preview its physical shank geometry in the diagram above.
-                        </p>
-                      </div>
-                      {selectedMountId && selectedMountId !== recommendedMountId && (
-                        <Button
-                          size="sm"
-                          variant="light"
-                          color="warning"
-                          className="text-xs h-7 font-semibold"
-                          onPress={() => setSelectedMountId(null)}
-                        >
-                          ↺ Reset to Recommended
-                        </Button>
-                      )}
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      {BALL_MOUNT_HARDWARE_OPTIONS.map((opt) => {
-                        const isSelected = opt.id === activeMountId;
-                        const isRecommended = opt.id === recommendedMountId;
-                        return (
-                          <div
-                            key={opt.id}
-                            onClick={() => setSelectedMountId(opt.id)}
-                            className={`cursor-pointer text-left p-3.5 rounded-xl border transition-all duration-200 relative flex flex-col justify-between group ${
-                              isSelected
-                                ? "bg-slate-900 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/10"
-                                : "bg-slate-900/60 border-slate-700/80 hover:bg-slate-900 hover:border-slate-500"
-                            }`}
-                          >
-                            <div>
-                              {/* Header Badges */}
-                              <div className="flex justify-between items-start gap-1 mb-2">
-                                <span className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors leading-tight">
-                                  {opt.name}
-                                </span>
-                                <div className="flex items-center gap-1 flex-shrink-0">
-                                  {isRecommended && (
-                                    <Chip size="sm" color="warning" variant="solid" className="text-[10px] font-extrabold h-5 px-1">
-                                      ★ Recommended
-                                    </Chip>
-                                  )}
-                                  {isSelected && (
-                                    <Chip size="sm" color="success" variant="flat" className="text-[10px] font-bold h-5 px-1">
-                                      Active
-                                    </Chip>
-                                  )}
-                                </div>
-                              </div>
-
-                              <p className="text-[11px] text-slate-400 font-medium mb-1">
-                                {opt.tagline}
-                              </p>
-
-                              {/* Technical SVG Illustration */}
-                              <div className="bg-slate-950/70 p-2 rounded-lg border border-slate-800 my-2 flex items-center justify-center">
-                                <MountHardwareSvg id={opt.id} className="w-full h-16" />
-                              </div>
-
-                              {/* Key Metrics */}
-                              <div className="space-y-1 text-[11px] pt-1">
-                                <div className="flex justify-between text-slate-300">
-                                  <span className="text-slate-400">Drop Range:</span>
-                                  <span className="font-semibold text-slate-200">{opt.dropCapability}</span>
-                                </div>
-                                <div className="flex justify-between text-slate-300">
-                                  <span className="text-slate-400">Rise Range:</span>
-                                  <span className="font-semibold text-slate-200">{opt.riseCapability}</span>
-                                </div>
-                                <div className="flex justify-between text-slate-300">
-                                  <span className="text-slate-400">Max Rating:</span>
-                                  <span className="font-bold text-amber-300">{opt.maxGrossWeight}</span>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Best For Tag */}
-                            <div className="mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-400 leading-tight">
-                              <span className="font-semibold text-slate-300">Best for: </span>
-                              {opt.bestFor}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
 
                   {/* Pro Tip Box */}
                   <div className="mt-4 p-3 bg-slate-900/80 rounded-xl border border-slate-700 text-xs text-slate-300 leading-relaxed">

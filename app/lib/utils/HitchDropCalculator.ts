@@ -128,6 +128,84 @@ export function getVehicleDefaultHitchHeight(vehicleName: string): number {
   return 14.5;
 }
 
+export type VehicleBodyType = "truck" | "suv" | "van" | "crossover_car";
+
+/**
+ * Detects vehicle body type for tailored rear profile rendering
+ */
+export function detectVehicleBodyType(vehicleName: string): VehicleBodyType {
+  const v = vehicleName.toLowerCase();
+  // Trucks
+  if (
+    v.includes("f-150") ||
+    v.includes("f-250") ||
+    v.includes("f-350") ||
+    v.includes("1500") ||
+    v.includes("2500") ||
+    v.includes("3500") ||
+    v.includes("silverado") ||
+    v.includes("sierra") ||
+    v.includes("ram") ||
+    v.includes("tundra") ||
+    v.includes("tacoma") ||
+    v.includes("colorado") ||
+    v.includes("canyon") ||
+    v.includes("ranger") ||
+    v.includes("frontier") ||
+    v.includes("gladiator") ||
+    v.includes("titan") ||
+    v.includes("cybertruck") ||
+    v.includes("r1t") ||
+    v.includes("lightning")
+  ) {
+    return "truck";
+  }
+
+  // Vans
+  if (
+    v.includes("transit") ||
+    v.includes("express") ||
+    v.includes("savana") ||
+    v.includes("sprinter") ||
+    v.includes("promaster") ||
+    v.includes("pacifica") ||
+    v.includes("sienna") ||
+    v.includes("odyssey") ||
+    v.includes("caravan")
+  ) {
+    return "van";
+  }
+
+  // SUVs
+  if (
+    v.includes("tahoe") ||
+    v.includes("suburban") ||
+    v.includes("yukon") ||
+    v.includes("expedition") ||
+    v.includes("sequoia") ||
+    v.includes("armada") ||
+    v.includes("4runner") ||
+    v.includes("explorer") ||
+    v.includes("grand cherokee") ||
+    v.includes("durango") ||
+    v.includes("pathfinder") ||
+    v.includes("traverse") ||
+    v.includes("telluride") ||
+    v.includes("palisade") ||
+    v.includes("wrangler") ||
+    v.includes("bronco") ||
+    v.includes("pilot") ||
+    v.includes("ascent") ||
+    v.includes("highlander") ||
+    v.includes("r1s")
+  ) {
+    return "suv";
+  }
+
+  // Default Crossover / Sedans
+  return "crossover_car";
+}
+
 export type MountHardwareId = "fixed_drop" | "inverted_rise" | "tri_ball" | "adjustable";
 
 export interface BallMountHardwareOption {
