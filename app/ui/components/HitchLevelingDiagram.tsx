@@ -106,9 +106,14 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         >
           <defs>
             {/* Linear gradients for realistic metallic finishes */}
+            <linearGradient id="overlandVehGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#2D3A2D" />
+              <stop offset="100%" stopColor="#182218" />
+            </linearGradient>
+
             <linearGradient id="truckBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#244B5A" />
-              <stop offset="100%" stopColor="#132B34" />
+              <stop offset="0%" stopColor="#2D3A2D" />
+              <stop offset="100%" stopColor="#182218" />
             </linearGradient>
 
             <linearGradient id="trailerUpperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -144,94 +149,106 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
 
           {/* 2. Vehicle Rear Profile (Left) */}
           <g id="vehicle-rear-profile">
-            {/* Vehicle Rear Tire */}
-            <circle cx="70" cy={groundY - 17} r="17" fill="url(#tireGrad)" stroke="#1E293B" strokeWidth="2" />
-            <circle cx="70" cy={groundY - 17} r="9" fill="#64748B" stroke="#CBD5E1" strokeWidth="1.5" />
-            <circle cx="70" cy={groundY - 17} r="4" fill="#0F172A" />
-            {/* Wheel Lug Nuts */}
-            <circle cx="67" cy={groundY - 20} r="1" fill="#FFFFFF" />
-            <circle cx="73" cy={groundY - 20} r="1" fill="#FFFFFF" />
-            <circle cx="67" cy={groundY - 14} r="1" fill="#FFFFFF" />
-            <circle cx="73" cy={groundY - 14} r="1" fill="#FFFFFF" />
+            {/* Vehicle Rear Tire (Centered at X=75, Y=117 with ground contact at 135) */}
+            <circle cx="75" cy={groundY - 18} r="18" fill="url(#tireGrad)" stroke="#1E293B" strokeWidth="2.5" />
+            <circle cx="75" cy={groundY - 18} r="10" fill="#334155" stroke="#F59E0B" strokeWidth="1.5" />
+            <circle cx="75" cy={groundY - 18} r="4" fill="#0F172A" />
+            {/* Beadlock wheel lug nuts */}
+            <circle cx="72" cy={groundY - 21} r="1" fill="#CBD5E1" />
+            <circle cx="78" cy={groundY - 21} r="1" fill="#CBD5E1" />
+            <circle cx="72" cy={groundY - 15} r="1" fill="#CBD5E1" />
+            <circle cx="78" cy={groundY - 15} r="1" fill="#CBD5E1" />
 
             {/* Vehicle Body Tailored to Type */}
             {vehicleBodyType === "truck" ? (
               <g id="truck-body">
-                {/* Truck Bed & Wheel Arch */}
+                {/* Tactical Bed Rack */}
+                <rect x="25" y="44" width="75" height="4" rx="1" fill="#334155" />
+                <line x1="35" y1="48" x2="35" y2="65" stroke="#334155" strokeWidth="3" />
+                <line x1="90" y1="48" x2="90" y2="65" stroke="#334155" strokeWidth="3" />
+                {/* Truck Bed & Wheel Arch (Centered at X=75) */}
                 <path
-                  d={`M 10 65 L 122 65 L 122 108 L 102 108 A 20 20 0 0 0 48 108 L 10 108 Z`}
-                  fill="url(#truckBodyGrad)"
-                  stroke="#0F2B38"
+                  d={`M 10 65 L 122 65 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z`}
+                  fill="url(#overlandVehGrad)"
+                  stroke="#182218"
                   strokeWidth="2"
                 />
+                {/* Wheel Arch Fender Flare */}
+                <path d="M 101 110 A 26 26 0 0 0 49 110" fill="none" stroke="#0F172A" strokeWidth="3" />
                 {/* Tailgate Panel Indent */}
-                <line x1="114" y1="68" x2="114" y2="104" stroke="#0F2B38" strokeWidth="1.5" />
+                <line x1="114" y1="68" x2="114" y2="106" stroke="#182218" strokeWidth="1.5" />
                 <rect x="110" y="78" width="6" height="5" rx="1" fill="#0F172A" /> {/* Handle */}
                 {/* Truck Bed Top Rail */}
                 <rect x="10" y="62" width="114" height="4" rx="1" fill="#0F172A" />
                 {/* Red Tail Lamp */}
                 <rect x="118" y="70" width="5" height="18" rx="1.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
                 <rect x="118" y="88" width="5" height="6" rx="1" fill="#F8FAFC" /> {/* Reverse Light */}
-                {/* Rear Step Bumper */}
-                <rect x="112" y="108" width="16" height="12" rx="2" fill="#334155" stroke="#64748B" strokeWidth="1.5" />
-                <text x="20" y="85" fill="#94A3B8" fontSize="8" fontWeight="extrabold" opacity="0.6">PICKUP BED</text>
+                {/* High-Clearance Bumper with Red Recovery Shackle */}
+                <rect x="112" y="108" width="16" height="12" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />
+                <circle cx="120" cy="118" r="2.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
+                <text x="20" y="85" fill="#86EFAC" fontSize="8" fontWeight="extrabold" opacity="0.6">OVERLAND 4X4</text>
               </g>
             ) : vehicleBodyType === "suv" ? (
               <g id="suv-body">
-                {/* SUV Rear Cargo Cabin & Wheel Arch */}
+                {/* Overland Roof Basket */}
+                <rect x="18" y="38" width="82" height="4" rx="1" fill="#475569" />
+                <rect x="28" y="42" width="5" height="4" fill="#334155" />
+                <rect x="85" y="42" width="5" height="4" fill="#334155" />
+                {/* SUV Rear Cargo Cabin & Centered Wheel Arch at X=75 */}
                 <path
-                  d={`M 10 44 L 98 44 L 118 70 L 122 108 L 102 108 A 20 20 0 0 0 48 108 L 10 108 Z`}
-                  fill="url(#truckBodyGrad)"
-                  stroke="#0F2B38"
+                  d={`M 10 44 L 98 44 L 118 70 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z`}
+                  fill="url(#overlandVehGrad)"
+                  stroke="#182218"
                   strokeWidth="2"
                 />
-                {/* Roof Rack Rail */}
-                <rect x="15" y="40" width="85" height="3" rx="1" fill="#64748B" />
-                <rect x="25" y="43" width="4" height="3" fill="#334155" />
-                <rect x="85" y="43" width="4" height="3" fill="#334155" />
+                {/* Wheel Arch Fender Flare */}
+                <path d="M 101 110 A 26 26 0 0 0 49 110" fill="none" stroke="#0F172A" strokeWidth="3" />
                 {/* Tinted Rear Windshield */}
                 <polygon points="50,47 95,47 114,69 50,69" fill="#0F172A" stroke="#334155" strokeWidth="1" />
                 {/* LED Horizontal Tail Lamp */}
                 <rect x="114" y="74" width="8" height="12" rx="1.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
-                {/* Rear Bumper */}
-                <rect x="114" y="108" width="14" height="12" rx="2" fill="#334155" stroke="#64748B" strokeWidth="1.5" />
-                <text x="20" y="85" fill="#94A3B8" fontSize="8" fontWeight="extrabold" opacity="0.6">SUV HATCH</text>
+                {/* High-Clearance Bumper with Recovery Shackle */}
+                <rect x="114" y="108" width="14" height="12" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />
+                <circle cx="121" cy="118" r="2.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
+                <text x="20" y="85" fill="#86EFAC" fontSize="8" fontWeight="extrabold" opacity="0.6">OVERLAND SUV</text>
               </g>
             ) : vehicleBodyType === "van" ? (
               <g id="van-body">
-                {/* Van Tall Boxy Rear Cabin */}
+                {/* Van Tall Boxy Rear Cabin with Centered Arch at X=75 */}
                 <path
-                  d={`M 10 35 L 115 35 L 122 45 L 122 110 L 102 110 A 20 20 0 0 0 48 110 L 10 110 Z`}
-                  fill="url(#truckBodyGrad)"
-                  stroke="#0F2B38"
+                  d={`M 10 35 L 115 35 L 122 45 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z`}
+                  fill="url(#overlandVehGrad)"
+                  stroke="#182218"
                   strokeWidth="2"
                 />
+                <path d="M 101 110 A 26 26 0 0 0 49 110" fill="none" stroke="#0F172A" strokeWidth="3" />
                 {/* Dual Barn Doors Split Line */}
-                <line x1="85" y1="38" x2="85" y2="110" stroke="#0F2B38" strokeWidth="1.5" strokeDasharray="4 2" />
+                <line x1="85" y1="38" x2="85" y2="110" stroke="#182218" strokeWidth="1.5" strokeDasharray="4 2" />
                 {/* Rear Window */}
                 <rect x="35" y="42" width="75" height="26" rx="2" fill="#0F172A" stroke="#334155" strokeWidth="1" />
                 {/* Tall Vertical Tail Light Column */}
                 <rect x="118" y="55" width="5" height="35" rx="1" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
                 {/* Step Bumper */}
-                <rect x="112" y="110" width="16" height="12" rx="2" fill="#334155" stroke="#64748B" strokeWidth="1.5" />
-                <text x="20" y="85" fill="#94A3B8" fontSize="8" fontWeight="extrabold" opacity="0.6">CARGO VAN</text>
+                <rect x="112" y="110" width="16" height="12" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />
+                <text x="20" y="85" fill="#86EFAC" fontSize="8" fontWeight="extrabold" opacity="0.6">CARGO VAN</text>
               </g>
             ) : (
               <g id="crossover-body">
-                {/* Crossover / Car Fastback Rear */}
+                {/* Crossover Fastback Rear with Centered Arch at X=75 */}
                 <path
-                  d={`M 10 52 L 85 52 L 115 78 L 122 108 L 100 108 A 18 18 0 0 0 52 108 L 10 108 Z`}
-                  fill="url(#truckBodyGrad)"
-                  stroke="#0F2B38"
+                  d={`M 10 52 L 85 52 L 115 78 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z`}
+                  fill="url(#overlandVehGrad)"
+                  stroke="#182218"
                   strokeWidth="2"
                 />
+                <path d="M 101 110 A 26 26 0 0 0 49 110" fill="none" stroke="#0F172A" strokeWidth="3" />
                 {/* Rear Hatch Glass */}
                 <polygon points="45,55 83,55 110,76 45,76" fill="#0F172A" stroke="#334155" strokeWidth="1" />
                 {/* Tail Light */}
                 <rect x="115" y="78" width="7" height="10" rx="1" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
                 {/* Rear Lower Diffuser */}
-                <rect x="114" y="108" width="12" height="10" rx="2" fill="#334155" stroke="#64748B" strokeWidth="1.5" />
-                <text x="20" y="95" fill="#94A3B8" fontSize="7" fontWeight="extrabold" opacity="0.6">CROSSOVER</text>
+                <rect x="114" y="110" width="12" height="10" rx="2" fill="#0F172A" stroke="#475569" strokeWidth="1.5" />
+                <text x="20" y="95" fill="#86EFAC" fontSize="7" fontWeight="extrabold" opacity="0.6">CROSSOVER</text>
               </g>
             )}
 
