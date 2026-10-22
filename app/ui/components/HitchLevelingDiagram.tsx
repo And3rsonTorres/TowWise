@@ -116,9 +116,19 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
               <stop offset="100%" stopColor="#182218" />
             </linearGradient>
 
+            <linearGradient id="modernWhiteGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#E2E8F0" />
+            </linearGradient>
+
+            <linearGradient id="modernCarbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+
             <linearGradient id="trailerUpperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FEFCE8" />
-              <stop offset="100%" stopColor="#FEF3C7" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="100%" stopColor="#E2E8F0" />
             </linearGradient>
 
             <linearGradient id="trailerStripeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -127,8 +137,8 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </linearGradient>
 
             <linearGradient id="trailerRockGuard" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#475569" />
-              <stop offset="100%" stopColor="#1E293B" />
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0F172A" />
             </linearGradient>
 
             <linearGradient id="chromeBallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -363,37 +373,37 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <rect x="223" y="84" width="4" height="4" rx="1" fill="#64748B" />
             <rect x="234" y="84" width="4" height="4" rx="1" fill="#64748B" />
 
-            {/* Trailer Main Body Shell */}
-            {/* Upper Shell (Aerodynamic front curve, flat roof, rear slant) */}
+            {/* Trailer Main Body Shell - Trailer 2: Modern Aerodynamic Travel Trailer */}
+            {/* Upper Shell (Sleek aerodynamic fiberglass raked nose cap, gelcoat white) */}
             <path
-              d="M 285 32 L 530 32 Q 545 32 545 48 L 545 88 L 245 88 L 245 68 Q 245 32 285 32 Z"
-              fill="url(#trailerUpperGrad)"
-              stroke="#78716C"
+              d="M 285 34 L 535 34 Q 555 34 555 54 L 555 88 L 245 88 L 245 70 Q 245 34 285 34 Z"
+              fill="url(#modernWhiteGrad)"
+              stroke="#64748B"
               strokeWidth="2"
             />
 
-            {/* Mid Accent Stripe (Sunset Amber / Orange) */}
+            {/* Mid Accent Stripe (Sunset Amber / Orange Sport Stripe) */}
             <path
-              d="M 245 88 L 545 88 L 545 102 L 245 102 Z"
+              d="M 245 88 L 555 88 L 555 100 L 245 100 Z"
               fill="url(#trailerStripeGrad)"
               stroke="#B45309"
               strokeWidth="1"
             />
 
-            {/* Lower Rock Guard / Diamond Plate */}
+            {/* Lower Rock Guard / Carbon Finish */}
             <path
-              d={`M 245 102 L 545 102 L 545 120 L 442 120 A 32 32 0 0 0 378 120 L 245 120 Z`}
-              fill="url(#trailerRockGuard)"
+              d={`M 245 100 L 555 100 L 555 120 L 442 120 A 32 32 0 0 0 378 120 L 245 120 Z`}
+              fill="url(#modernCarbonGrad)"
               stroke="#1E293B"
               strokeWidth="2"
             />
 
-            {/* Rooftop AC Unit */}
-            <rect x="365" y="24" width="42" height="8" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
-            <line x1="375" y1="26" x2="395" y2="26" stroke="#94A3B8" strokeWidth="1" />
+            {/* Low-Profile Rooftop AC Unit */}
+            <rect x="380" y="25" width="44" height="9" rx="2" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1" />
+            <line x1="390" y1="28" x2="414" y2="28" stroke="#94A3B8" strokeWidth="1" />
 
-            {/* Camper Entry Door */}
-            <rect x="290" y="48" width="30" height="68" rx="3" fill="#FEFCE8" stroke="#D97706" strokeWidth="1.5" />
+            {/* Modern Camper Entry Door */}
+            <rect x="290" y="48" width="30" height="68" rx="3" fill="#F8FAFC" stroke="#D97706" strokeWidth="1.5" />
             {/* Door Window */}
             <rect x="296" y="55" width="18" height="22" rx="2" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1" />
             <circle cx="316" cy="85" r="2" fill="#334155" /> {/* Door Knob */}
@@ -402,7 +412,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <rect x="345" y="48" width="62" height="28" rx="3" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
             <line x1="376" y1="48" x2="376" y2="76" stroke="#475569" strokeWidth="1" /> {/* Window Divider */}
             {/* Window Tint Reflection */}
-            <polygon points="348,51 370,51 362,73 348,73" fill="#38BDF8" opacity="0.25" />
+            <polygon points="348,51 370,51 362,73 348,73" fill="#38BDF8" opacity="0.3" />
 
             {/* Rear Bunk Window */}
             <rect x="430" y="50" width="36" height="22" rx="2" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -411,11 +421,11 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <path
               d="M 374 120 A 36 36 0 0 1 446 120 Z"
               fill="#0F172A"
-              stroke="#D97706"
+              stroke="#F59E0B"
               strokeWidth="2"
             />
 
-            {/* Tandem (Dual) Trailer Wheels */}
+            {/* Tandem (Dual) Trailer Wheels with Modern Alloy Rims */}
             {/* Wheel 1 (Front Axle) */}
             <circle cx="392" cy={groundY - 16} r="16" fill="url(#tireGrad)" stroke="#0F172A" strokeWidth="2" />
             <circle cx="392" cy={groundY - 16} r="8" fill="#CBD5E1" stroke="#475569" strokeWidth="1.5" />
@@ -436,8 +446,8 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <rect x="548" y="86" width="7" height="28" rx="2" fill="#0F172A" stroke="#334155" strokeWidth="1" /> {/* Spare Tire */}
 
             {/* Brand Decal on Trailer */}
-            <text x="475" y="70" fill="#92400E" fontSize="9" fontWeight="900" fontStyle="italic" letterSpacing="1">
-              CAMPER
+            <text x="485" y="72" fill="#B45309" fontSize="10" fontWeight="900" fontStyle="italic" letterSpacing="1">
+              AERO
             </text>
           </g>
         </svg>
