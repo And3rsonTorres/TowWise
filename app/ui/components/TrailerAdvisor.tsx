@@ -21,7 +21,11 @@ import {
 import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
+  BALL_MOUNT_HARDWARE_OPTIONS,
+  getRecommendedMountHardware,
+  MountHardwareId,
 } from "@/app/lib/utils/HitchDropCalculator";
+import { MountHardwareSvg } from "./BallMountSvgIcons";
 
 interface TrailerAdvisorProps {
   maxTowingCapacity: number;
@@ -109,6 +113,7 @@ export default function TrailerAdvisor({
   const [hitchHeight, setHitchHeight] = useState<number>(defaultHitchHeight);
   const [couplerHeight, setCouplerHeight] = useState<number>(17);
   const [accountForSquat, setAccountForSquat] = useState<boolean>(true);
+  const [selectedMountId, setSelectedMountId] = useState<MountHardwareId | null>(null);
 
   const hitchDropResult = useMemo(
     () =>
@@ -120,6 +125,13 @@ export default function TrailerAdvisor({
       }),
     [hitchHeight, couplerHeight, accountForSquat, trailerWeight]
   );
+
+  const recommendedMountId = useMemo(
+    () => getRecommendedMountHardware(hitchDropResult, trailerWeight),
+    [hitchDropResult, trailerWeight]
+  );
+
+  const activeMountId = selectedMountId || recommendedMountId;
 
   // Computed Values via Calculation Engine
   const eightyPercent = useMemo(
@@ -813,37 +825,81 @@ export default function TrailerAdvisor({
                           Hitch ({hitchDropResult.effectiveHitchHeight}&quot;)
                         </text>
 
-                        {/* Ball Mount Drop/Rise Shank */}
-                        {hitchDropResult.mountType === "drop" ? (
-                          <path
-                            d={`M 105 ${104 - hitchDropResult.effectiveHitchHeight * 2.8} L 130 ${104 - hitchDropResult.effectiveHitchHeight * 2.8} L 130 ${104 - hitchDropResult.trailerCouplerHeight * 2.8} L 145 ${104 - hitchDropResult.trailerCouplerHeight * 2.8}`}
-                            fill="none"
-                            stroke="#f59e0b"
-                            strokeWidth="5"
-                            strokeLinecap="round"
-                          />
-                        ) : hitchDropResult.mountType === "rise" ? (
-                          <path
-                            d={`M 105 ${104 - hitchDropResult.effectiveHitchHeight * 2.8} L 130 ${104 - hitchDropResult.effectiveHitchHeight * 2.8} L 130 ${104 - hitchDropResult.trailerCouplerHeight * 2.8} L 145 ${104 - hitchDropResult.trailerCouplerHeight * 2.8}`}
-                            fill="none"
-                            stroke="#8b5cf6"
-                            strokeWidth="5"
-                            strokeLinecap="round"
-                          />
-                        ) : (
-                          <line
-                            x1="105"
-                            y1={104 - hitchDropResult.effectiveHitchHeight * 2.8}
-                            x2="145"
-                            y2={104 - hitchDropResult.trailerCouplerHeight * 2.8}
-                            stroke="#10b981"
-                            strokeWidth="5"
-                            strokeLinecap="round"
-                          />
-                        )}
+                        {/* Dynamic Shank based on activeMountId */}
+                        {(() => {
+                          const simHitchY = 104 - hitchDropResult.effectiveHitchHeight * 2.8;
+                          const simCouplerY = 104 - hitchDropResult.trailerCouplerHeight * 2.8;
 
-                        {/* Hitch Ball */}
-                        <circle cx="145" cy={98 - hitchDropResult.trailerCouplerHeight * 2.8} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1" />
+                          if (activeMountId === "tri_ball") {
+                            return (
+                              <g>
+                                <line
+                                  x1="105"
+                                  y1={simHitchY}
+                                  x2="135"
+                                  y2={simHitchY}
+                                  stroke="#38bdf8"
+                                  strokeWidth="7"
+                                  strokeLinecap="round"
+                                />
+                                <circle cx="136" cy={simCouplerY} r="7" fill="#1e293b" stroke="#38bdf8" strokeWidth="2" />
+                                <circle cx="145" cy={simCouplerY} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                                <circle cx="136" cy={simCouplerY - 9} r="5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+                                <circle cx="136" cy={simCouplerY + 9} r="4.5" fill="#94a3b8" stroke="#64748b" strokeWidth="1" />
+                              </g>
+                            );
+                          }
+                          if (activeMountId === "adjustable") {
+                            return (
+                              <g>
+                                <line x1="105" y1={simHitchY} x2="124" y2={simHitchY} stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
+                                <rect
+                                  x="122"
+                                  y={Math.min(simHitchY, simCouplerY) - 10}
+                                  width="7"
+                                  height={Math.max(30, Math.abs(simHitchY - simCouplerY) + 20)}
+                                  rx="2"
+                                  fill="#1e293b"
+                                  stroke="#f59e0b"
+                                  strokeWidth="1.5"
+                                />
+                                <rect x="127" y={simCouplerY - 6} width="11" height="12" rx="1.5" fill="#f59e0b" />
+                                <circle cx="145" cy={simCouplerY - 2} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                                <circle cx="145" cy={simCouplerY + 7} r="4.5" fill="#cbd5e1" stroke="#64748b" strokeWidth="1" />
+                              </g>
+                            );
+                          }
+                          if (activeMountId === "inverted_rise") {
+                            return (
+                              <g>
+                                <path
+                                  d={`M 105 ${simHitchY} L 126 ${simHitchY} L 126 ${simCouplerY} L 145 ${simCouplerY}`}
+                                  fill="none"
+                                  stroke="#8b5cf6"
+                                  strokeWidth="6"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <polygon points={`126,${simHitchY} 126,${simCouplerY} 118,${simHitchY}`} fill="#8b5cf6" opacity="0.4" />
+                                <circle cx="145" cy={simCouplerY - 6} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                              </g>
+                            );
+                          }
+                          return (
+                            <g>
+                              <path
+                                d={`M 105 ${simHitchY} L 126 ${simHitchY} L 126 ${simCouplerY} L 145 ${simCouplerY}`}
+                                fill="none"
+                                stroke={hitchDropResult.mountType === "level" ? "#10b981" : "#f59e0b"}
+                                strokeWidth="6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <polygon points={`126,${simHitchY} 126,${simCouplerY} 118,${simCouplerY}`} fill="#f59e0b" opacity="0.4" />
+                              <circle cx="145" cy={simCouplerY - 6} r="6" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" />
+                            </g>
+                          );
+                        })()}
 
                         {/* Trailer Coupler (Right) */}
                         <path
@@ -944,6 +1000,104 @@ export default function TrailerAdvisor({
                       >
                         {accountForSquat ? "✓ Squat Compensated (-1.25\")" : "Off (Unladen Height Only)"}
                       </Button>
+                    </div>
+                  </div>
+
+                  {/* Selectable Ball Mount Hardware Options */}
+                  <div className="mt-5 pt-4 border-t border-slate-700/80">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                      <div>
+                        <h5 className="text-sm font-bold text-white flex items-center gap-2">
+                          <span>🔩 Ball Mount Hardware Selector:</span>
+                          <Chip size="sm" variant="flat" color="primary" className="font-semibold text-xs">
+                            Select SVG Option
+                          </Chip>
+                        </h5>
+                        <p className="text-xs text-slate-300 mt-0.5">
+                          Click any commercial ball mount style below to inspect its specifications and preview its physical shank geometry in the diagram above.
+                        </p>
+                      </div>
+                      {selectedMountId && selectedMountId !== recommendedMountId && (
+                        <Button
+                          size="sm"
+                          variant="light"
+                          color="warning"
+                          className="text-xs h-7 font-semibold"
+                          onPress={() => setSelectedMountId(null)}
+                        >
+                          ↺ Reset to Recommended
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {BALL_MOUNT_HARDWARE_OPTIONS.map((opt) => {
+                        const isSelected = opt.id === activeMountId;
+                        const isRecommended = opt.id === recommendedMountId;
+                        return (
+                          <div
+                            key={opt.id}
+                            onClick={() => setSelectedMountId(opt.id)}
+                            className={`cursor-pointer text-left p-3.5 rounded-xl border transition-all duration-200 relative flex flex-col justify-between group ${
+                              isSelected
+                                ? "bg-slate-900 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/10"
+                                : "bg-slate-900/60 border-slate-700/80 hover:bg-slate-900 hover:border-slate-500"
+                            }`}
+                          >
+                            <div>
+                              {/* Header Badges */}
+                              <div className="flex justify-between items-start gap-1 mb-2">
+                                <span className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors leading-tight">
+                                  {opt.name}
+                                </span>
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  {isRecommended && (
+                                    <Chip size="sm" color="warning" variant="solid" className="text-[10px] font-extrabold h-5 px-1">
+                                      ★ Recommended
+                                    </Chip>
+                                  )}
+                                  {isSelected && (
+                                    <Chip size="sm" color="success" variant="flat" className="text-[10px] font-bold h-5 px-1">
+                                      Active
+                                    </Chip>
+                                  )}
+                                </div>
+                              </div>
+
+                              <p className="text-[11px] text-slate-400 font-medium mb-1">
+                                {opt.tagline}
+                              </p>
+
+                              {/* Technical SVG Illustration */}
+                              <div className="bg-slate-950/70 p-2 rounded-lg border border-slate-800 my-2 flex items-center justify-center">
+                                <MountHardwareSvg id={opt.id} className="w-full h-16" />
+                              </div>
+
+                              {/* Key Metrics */}
+                              <div className="space-y-1 text-[11px] pt-1">
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Drop Range:</span>
+                                  <span className="font-semibold text-slate-200">{opt.dropCapability}</span>
+                                </div>
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Rise Range:</span>
+                                  <span className="font-semibold text-slate-200">{opt.riseCapability}</span>
+                                </div>
+                                <div className="flex justify-between text-slate-300">
+                                  <span className="text-slate-400">Max Rating:</span>
+                                  <span className="font-bold text-amber-300">{opt.maxGrossWeight}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Best For Tag */}
+                            <div className="mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-400 leading-tight">
+                              <span className="font-semibold text-slate-300">Best for: </span>
+                              {opt.bestFor}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 

@@ -4,7 +4,7 @@ import { ContactSchema } from "@/app/lib/utils/Validations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { Button, Input, Textarea, Card, CardBody, Select, SelectItem, Chip } from "@heroui/react";
 
 type ContactFormData = z.infer<typeof ContactSchema>;
@@ -270,7 +270,6 @@ const ContactForm: React.FC<ContactFormProps> = ({
           </form>
         </CardBody>
       </Card>
-      <Toaster />
     </div>
   );
 };

@@ -8,7 +8,7 @@ import TrailerAdvisor from "./TrailerAdvisor";
 import TowReportModal from "./TowReportModal";
 import EvRangeAdvisor from "./EvRangeAdvisor";
 import VehicleCompare from "./VehicleCompare";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 interface TowingTableProps {
   vehicle: Vehicles;
@@ -38,13 +38,13 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
       const trimName = vehicle.Trim?.[0]?.TrimName || "";
       const url = `${window.location.origin}/?year=${vehicle.Year}&make=${encodeURIComponent(vehicle.Make)}&model=${encodeURIComponent(vehicle.Model)}${trimName ? `&trim=${encodeURIComponent(trimName)}` : ""}`;
       navigator.clipboard.writeText(url);
-      toast.success("Shareable link copied to clipboard!");
+      toast.success("Shareable link copied to clipboard!", { id: "share-link" });
     }
   };
 
   const handleAddToCompare = () => {
     if (compareList.length >= 3) {
-      toast.error("You can compare up to 3 vehicles at once.");
+      toast.error("You can compare up to 3 vehicles at once.", { id: "compare-limit" });
       setIsCompareOpen(true);
       return;
     }
@@ -53,7 +53,9 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
     );
     if (!alreadyAdded) {
       setCompareList((prev) => [...prev, vehicle]);
-      toast.success(`Added ${vehicle.Year} ${vehicle.Make} ${vehicle.Model} to comparison!`);
+      toast.success(`Added ${vehicle.Year} ${vehicle.Make} ${vehicle.Model} to comparison!`, {
+        id: "compare-add",
+      });
     }
     setIsCompareOpen(true);
   };
@@ -64,8 +66,6 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4">
-      <Toaster position="top-right" />
-
       {/* Action Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
         <div className="flex flex-wrap items-center gap-2">

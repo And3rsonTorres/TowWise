@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
+  getRecommendedMountHardware,
+  BALL_MOUNT_HARDWARE_OPTIONS,
 } from "../app/lib/utils/HitchDropCalculator.ts";
 
 console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
@@ -93,4 +95,26 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
   console.log("  ✓ Vehicle class factory hitch height baselines verified");
 }
 
-console.log("\n🎉 All 6 Hitch Drop Calculation Engine Tests Passed Successfully!");
+// 7. Mount Hardware Selection & Smart Recommendation Tests
+{
+  assert.equal(BALL_MOUNT_HARDWARE_OPTIONS.length, 4);
+
+  // When rise is required
+  const riseResult = calculateHitchDrop({ hitchReceiverHeight: 14, trailerCouplerHeight: 18 });
+  assert.equal(getRecommendedMountHardware(riseResult, 2000), "inverted_rise");
+
+  // When deep drop is required (> 4.5" drop)
+  const deepDropResult = calculateHitchDrop({ hitchReceiverHeight: 24, trailerCouplerHeight: 17 });
+  assert.equal(getRecommendedMountHardware(deepDropResult, 4000), "adjustable");
+
+  // When standard drop is required
+  const standardDropResult = calculateHitchDrop({ hitchReceiverHeight: 20, trailerCouplerHeight: 17 });
+  assert.equal(getRecommendedMountHardware(standardDropResult, 4500), "fixed_drop");
+
+  // When heavy duty / multi-ball utility is required
+  assert.equal(getRecommendedMountHardware(standardDropResult, 8000), "tri_ball");
+
+  console.log("  ✓ Mount hardware catalog and recommendation engine verified");
+}
+
+console.log("\n🎉 All 7 Hitch Drop Calculation Engine Tests Passed Successfully!");

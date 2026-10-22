@@ -127,3 +127,99 @@ export function getVehicleDefaultHitchHeight(vehicleName: string): number {
   // Crossovers and Compact SUVs (Outback, RAV4, CR-V, CX-5, Highlander)
   return 14.5;
 }
+
+export type MountHardwareId = "fixed_drop" | "inverted_rise" | "tri_ball" | "adjustable";
+
+export interface BallMountHardwareOption {
+  id: MountHardwareId;
+  name: string;
+  tagline: string;
+  dropCapability: string;
+  riseCapability: string;
+  maxGrossWeight: string;
+  maxTongueWeight: string;
+  receiverSize: string;
+  bestFor: string;
+  features: string[];
+}
+
+export const BALL_MOUNT_HARDWARE_OPTIONS: BallMountHardwareOption[] = [
+  {
+    id: "fixed_drop",
+    name: "Fixed Drop Ball Mount",
+    tagline: "Standard Drop Shank",
+    dropCapability: '2", 4", 6", 8" Drop',
+    riseCapability: 'Up to 2" (Standard)',
+    maxGrossWeight: "Up to 7,500 lbs",
+    maxTongueWeight: "750 lbs",
+    receiverSize: '2" Standard Tube',
+    bestFor: "Single-trailer owners with standard pickup trucks or SUVs",
+    features: [
+      "Welded solid steel drop shank",
+      "Factory powder coat corrosion shield",
+      "Single-pin fixed geometry for maximum rigidity",
+    ],
+  },
+  {
+    id: "inverted_rise",
+    name: "Inverted Rise Ball Mount",
+    tagline: "Reversed Shank for Low Receivers",
+    dropCapability: "None (Inverted Orientation)",
+    riseCapability: '2", 4", 6" Rise',
+    maxGrossWeight: "Up to 7,500 lbs",
+    maxTongueWeight: "750 lbs",
+    receiverSize: '2" Standard Tube',
+    bestFor: "Low ride-height sedans/crossovers towing tall utility trailers",
+    features: [
+      "Flipped shank orientation lifts coupler",
+      "Prevents ground strike on trailer jack",
+      "Maintains SAE horizontal tow clearance",
+    ],
+  },
+  {
+    id: "tri_ball",
+    name: "Tri-Ball Multi-Mount",
+    tagline: "3 Welded Balls on Solid Shank",
+    dropCapability: 'Straight / 0" Drop (Fixed Axis)',
+    riseCapability: 'Straight / 0" Rise',
+    maxGrossWeight: "Up to 14,000 lbs (2-5/16\")",
+    maxTongueWeight: "1,400 lbs",
+    receiverSize: '2" or 2-1/2" Class IV/V',
+    bestFor: "Contractors & fleets towing multiple trailers with varied coupler sizes",
+    features: [
+      "1-7/8\" (2,000 lbs), 2\" (6,000 lbs), 2-5/16\" (10k-14k lbs)",
+      "Solid forged steel dual-lug receiver",
+      "Tool-free rotation: pull pin and turn to switch ball size",
+    ],
+  },
+  {
+    id: "adjustable",
+    name: "Channel Adjustable Drop Mount",
+    tagline: "Dual-Pin Multi-Height System",
+    dropCapability: 'Up to 10" Drop (1" increments)',
+    riseCapability: 'Up to 10" Rise',
+    maxGrossWeight: "Up to 14,000 lbs",
+    maxTongueWeight: "1,400 lbs",
+    receiverSize: '2" or 2-1/2" Heavy Duty',
+    bestFor: "Lifted/leveled trucks and multi-trailer hauling with varying heights",
+    features: [
+      "Integrated dual hitch ball (2\" & 2-5/16\")",
+      "Precision height adjustment in seconds",
+      "Anti-rattle dual lock pin hardware",
+    ],
+  },
+];
+
+export function getRecommendedMountHardware(result: HitchDropResult, gtw: number): MountHardwareId {
+  if (result.mountType === "rise") {
+    return "inverted_rise";
+  }
+  if (result.requiredInches > 4.5 || gtw > 10000) {
+    return "adjustable";
+  }
+  if (gtw > 6000) {
+    return "tri_ball";
+  }
+  return "fixed_drop";
+}
+
