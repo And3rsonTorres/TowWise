@@ -339,3 +339,113 @@ export function getRecommendedMountHardware(result: HitchDropResult, gtw: number
   return "fixed_drop";
 }
 
+export interface VehicleGeometry {
+  wheelbaseInches: number;
+  rearOverhangInches: number; // distance from rear axle center to hitch ball
+}
+
+export const DEFAULT_VEHICLE_GEOMETRY: Record<VehicleBodyType, VehicleGeometry> = {
+  truck: { wheelbaseInches: 145, rearOverhangInches: 48 },
+  suv: { wheelbaseInches: 121, rearOverhangInches: 42 },
+  van: { wheelbaseInches: 135, rearOverhangInches: 40 },
+  crossover_car: { wheelbaseInches: 108, rearOverhangInches: 36 },
+};
+
+export type FalrStatus = "under_tensioned" | "optimal" | "full" | "over_tensioned";
+
+export interface WdhTransferResult {
+  unadjustedFrontLiftLbs: number;
+  unadjustedRearLoadLbs: number;
+  frontRestoredLbs: number;
+  rearRelievedLbs: number;
+  trailerTransferredLbs: number;
+  netFrontChangeLbs: number;
+  netRearChangeLbs: number;
+  falrStatus: FalrStatus;
+  statusLabel: string;
+  statusAdvice: string;
+  squatRecoveryInches: number;
+}
+
+/**
+ * Calculates dynamic weight transfer for Weight Distribution Hitch (WDH) systems
+ * following SAE J2807 Front Axle Load Restoration (FALR) principles.
+ */
+export function calculateWdhTransfer(params: {
+  tongueWeight: number;
+  wheelbaseInches: number;
+  rearOverhangInches: number;
+  falrPercent: number; // 0 to 120 (50 to 75 is recommended OEM standard)
+  initialSquatInches?: number;
+}): WdhTransferResult {
+  const tw = Math.max(0, params.tongueWeight || 600);
+  const wb = Math.max(60, params.wheelbaseInches || 145);
+  const oh = Math.max(20, params.rearOverhangInches || 48);
+  const falr = Math.max(0, params.falrPercent ?? 50);
+  const initialSquat = params.initialSquatInches ?? 1.25;
+
+  // Unadjusted physics without WDH:
+  // Rear axle load = TW * (1 + Overhang / Wheelbase)
+  // Front axle lift = TW * (Overhang / Wheelbase)
+  const unadjustedFrontLift = Number((tw * (oh / wb)).toFixed(0));
+  const unadjustedRearLoad = Number((tw * (1 + oh / wb)).toFixed(0));
+
+  // WDH Front Axle Load Restoration (FALR)
+  const frontRestored = Number((unadjustedFrontLift * (falr / 100)).toFixed(0));
+
+  // In SAE J2807 towing dynamics:
+  // Counter-moment shifts load onto front axle and trailer axle, relieving the rear axle
+  const trailerTransferred = Number((frontRestored * 0.35).toFixed(0));
+  const rearRelieved = frontRestored + trailerTransferred;
+
+  const netFrontChange = Number((frontRestored - unadjustedFrontLift).toFixed(0));
+  const netRearChange = Number((unadjustedRearLoad - rearRelieved).toFixed(0));
+
+  // Squat recovery: rear lifts back up as load is shifted forward and to trailer
+  const squatRecovery = Number(
+    Math.min(initialSquat, (initialSquat * (rearRelieved / Math.max(1, unadjustedRearLoad)))).toFixed(2)
+  );
+
+  let falrStatus: FalrStatus = "optimal";
+  let statusLabel = "Optimal Balance (50%–75% FALR)";
+  let statusAdvice =
+    "Optimal steering traction and braking balance per SAE J2807 & OEM manufacturer specifications.";
+
+  if (falr < 50) {
+    falrStatus = "under_tensioned";
+    statusLabel = "Under-Tensioned (< 50% FALR)";
+    statusAdvice =
+      "Front wheels remain light. May cause headlight aim issues, reduced steering authority, and trailer sway.";
+  } else if (falr <= 75) {
+    falrStatus = "optimal";
+    statusLabel = "Optimal Balance (50%–75% FALR)";
+    statusAdvice =
+      "SAE J2807 & OEM standard: Restores steering feel without lifting drive axle traction.";
+  } else if (falr <= 100) {
+    falrStatus = "full";
+    statusLabel = "100% Full Front Restoration";
+    statusAdvice =
+      "Front fender height returned completely to unhitched measurement. Acceptable for heavy hauling.";
+  } else {
+    falrStatus = "over_tensioned";
+    statusLabel = "Over-Tensioned Warning (> 100% FALR)";
+    statusAdvice =
+      "Front axle is overloaded while rear drive axle is excessively lifted. Risk of reduced rear braking grip and fish-tailing.";
+  }
+
+  return {
+    unadjustedFrontLiftLbs: unadjustedFrontLift,
+    unadjustedRearLoadLbs: unadjustedRearLoad,
+    frontRestoredLbs: frontRestored,
+    rearRelievedLbs: rearRelieved,
+    trailerTransferredLbs: trailerTransferred,
+    netFrontChangeLbs: netFrontChange,
+    netRearChangeLbs: netRearChange,
+    falrStatus,
+    statusLabel,
+    statusAdvice,
+    squatRecoveryInches: squatRecovery,
+  };
+}
+
+

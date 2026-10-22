@@ -1,14 +1,23 @@
 "use client";
 
 import React, { useState } from "react";
-import { Chip, Button } from "@heroui/react";
-import { HitchDropResult, VehicleBodyType, BallDiameterSize } from "@/app/lib/utils/HitchDropCalculator";
+import { Chip, Button, Slider } from "@heroui/react";
+import {
+  HitchDropResult,
+  VehicleBodyType,
+  BallDiameterSize,
+  DEFAULT_VEHICLE_GEOMETRY,
+  calculateWdhTransfer,
+  WdhTransferResult,
+} from "@/app/lib/utils/HitchDropCalculator";
 
 interface HitchLevelingDiagramProps {
   vehicleName: string;
   vehicleBodyType: VehicleBodyType;
   hitchDropResult: HitchDropResult;
   ballSize?: BallDiameterSize;
+  grossTrailerWeight?: number;
+  tongueWeight?: number;
 }
 
 export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
@@ -16,6 +25,8 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   vehicleBodyType,
   hitchDropResult,
   ballSize,
+  grossTrailerWeight,
+  tongueWeight,
 }) => {
   // Toggle between previewing the corrected level stance vs the uncorrected tilted stance
   const [showCorrected, setShowCorrected] = useState<boolean>(true);
@@ -24,9 +35,40 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const effectiveBallSize = ballSize || hitchDropResult.ballDiameterRecommendation;
   const ballR = effectiveBallSize === '1-7/8"' ? 5.2 : effectiveBallSize === '2-5/16"' ? 7.8 : 6.5;
 
+  // WDH State & Geometry
+  const defaultGeometry = DEFAULT_VEHICLE_GEOMETRY[vehicleBodyType] || {
+    wheelbaseInches: 145,
+    rearOverhangInches: 48,
+  };
+  const [wdhEnabled, setWdhEnabled] = useState<boolean>(false);
+  const [falrPercent, setFalrPercent] = useState<number>(50); // Default 50% optimal SAE target
+  const [customWheelbase, setCustomWheelbase] = useState<number>(defaultGeometry.wheelbaseInches);
+  const [customOverhang, setCustomOverhang] = useState<number>(defaultGeometry.rearOverhangInches);
+  const [showAdvancedGeometry, setShowAdvancedGeometry] = useState<boolean>(false);
+
+  const effectiveTW =
+    tongueWeight && tongueWeight > 0 ? tongueWeight : Math.round((grossTrailerWeight || 4500) * 0.12);
+  const effectiveGTW = grossTrailerWeight || 4500;
+  const isWdhRecommended = effectiveGTW >= 5000 || effectiveTW >= 500;
+
+  // WDH Weight Transfer Calculation
+  const wdhTransfer: WdhTransferResult = calculateWdhTransfer({
+    tongueWeight: effectiveTW,
+    wheelbaseInches: customWheelbase,
+    rearOverhangInches: customOverhang,
+    falrPercent: wdhEnabled ? falrPercent : 0,
+    initialSquatInches: hitchDropResult.squatInches || 1.25,
+  });
+
+  // Dynamic squat recovery when WDH spring bars are tensioned
+  const dynamicSquatRecovery = wdhEnabled ? wdhTransfer.squatRecoveryInches : 0;
+  const activeEffectiveHitchHeight = Number(
+    (hitchDropResult.effectiveHitchHeight + dynamicSquatRecovery).toFixed(2)
+  );
+
   // Ground plane is Y = 135 in our 620x160 canvas
   const groundY = 135;
-  const simHitchY = Number((groundY - hitchDropResult.effectiveHitchHeight * 2.6).toFixed(1));
+  const simHitchY = Number((groundY - activeEffectiveHitchHeight * 2.6).toFixed(1));
   const simCouplerLevelY = Number((groundY - hitchDropResult.trailerCouplerHeight * 2.6).toFixed(1));
 
   // If uncorrected (straight line without drop/rise), coupler is forced to hitch height
@@ -37,7 +79,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const axleY = groundY - 17; // wheel radius ~17
 
   // Calculate tilt angle in degrees if uncorrected
-  const heightDifference = hitchDropResult.effectiveHitchHeight - hitchDropResult.trailerCouplerHeight;
+  const heightDifference = activeEffectiveHitchHeight - hitchDropResult.trailerCouplerHeight;
   const uncorrectedAngleDeg = Number((-heightDifference * 1.6).toFixed(1));
   const trailerRotationAngle = showCorrected ? 0 : uncorrectedAngleDeg;
 
@@ -149,6 +191,12 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <linearGradient id="tireGrad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#334155" />
               <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+
+            <linearGradient id="springBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#0F172A" />
+              <stop offset="45%" stopColor="#475569" />
+              <stop offset="100%" stopColor="#0284C7" />
             </linearGradient>
           </defs>
 
@@ -283,7 +331,93 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
 
           {/* 3. Ball Mount & Hitch Connection */}
           <g id="hitch-connection">
-            {showCorrected ? (
+            {wdhEnabled ? (
+              // Weight Distribution Hitch (WDH) Trunnion Assembly with Dynamic Tension Flex
+              <g id="wdh-trunnion-assembly">
+                {/* Heavy Duty Adjustable WDH Shank */}
+                <path
+                  d={`M 124 ${simHitchY} L 148 ${simHitchY} L 148 ${simCouplerY + 2} L 168 ${simCouplerY + 2}`}
+                  fill="none"
+                  stroke="#334155"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Forged WDH Head Unit with tilt adjustment holes */}
+                <rect
+                  x="146"
+                  y={simCouplerY - 8}
+                  width="20"
+                  height="22"
+                  rx="3"
+                  fill="#1E293B"
+                  stroke="#0284C7"
+                  strokeWidth="1.5"
+                />
+                <circle cx="151" cy={simCouplerY - 2} r="2" fill="#94A3B8" />
+                <circle cx="151" cy={simCouplerY + 6} r="2" fill="#94A3B8" />
+                {/* Trunnion Socket Pivot Pin */}
+                <circle cx="159" cy={simCouplerY + 5} r="3" fill="#F59E0B" />
+
+                {/* Hitch Ball Platform & Chrome Ball */}
+                <rect x="162" y={simCouplerY - 3} width="14" height="4" rx="1" fill="#CBD5E1" />
+                <circle
+                  cx="170"
+                  cy={simCouplerY - ballR - 1}
+                  r={ballR}
+                  fill="url(#chromeBallGrad)"
+                  stroke="#64748B"
+                  strokeWidth="1"
+                />
+
+                {/* Forged Steel Trunnion Spring Bar with dynamic tension flex */}
+                {(() => {
+                  const flexArch = Number(((falrPercent / 100) * 4.5).toFixed(1));
+                  return (
+                    <g id="trunnion-spring-bar">
+                      {/* Bar tension flex curve / subtle glow */}
+                      <path
+                        d={`M 159 ${simCouplerY + 5} Q 195 ${simCouplerY + 16 - flexArch} 234 ${simCouplerY + 12}`}
+                        fill="none"
+                        stroke="#38BDF8"
+                        strokeWidth={falrPercent > 75 ? "5.5" : "4.5"}
+                        strokeLinecap="round"
+                        opacity="0.35"
+                      />
+                      <path
+                        d={`M 159 ${simCouplerY + 5} Q 195 ${simCouplerY + 16 - flexArch} 234 ${simCouplerY + 12}`}
+                        fill="none"
+                        stroke="url(#springBarGrad)"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                      />
+                      {/* Rigid Friction L-Bracket on Trailer A-Frame at X=232 */}
+                      <rect
+                        x="230"
+                        y={simCouplerY + 4}
+                        width="6"
+                        height="18"
+                        rx="1"
+                        fill="#334155"
+                        stroke="#F59E0B"
+                        strokeWidth="1"
+                      />
+                      <line
+                        x1="228"
+                        y1={simCouplerY + 15}
+                        x2="238"
+                        y2={simCouplerY + 15}
+                        stroke="#F59E0B"
+                        strokeWidth="2.5"
+                      />
+                      <circle cx="228" cy={simCouplerY + 15} r="2" fill="#EF4444" />
+                      {/* Friction Sway Pad */}
+                      <rect x="231" y={simCouplerY + 11} width="4" height="2" fill="#38BDF8" />
+                    </g>
+                  );
+                })()}
+              </g>
+            ) : showCorrected ? (
               // Corrected: Uses recommended Drop or Rise Shank
               hitchDropResult.mountType === "drop" ? (
                 <g id="drop-shank">
@@ -461,6 +595,248 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
           <span>Trailer Coupler: Ground to Coupler Lip When Level</span>
         </span>
+      </div>
+
+      {/* 5. Weight Distribution Hitch (WDH) Simulator Section */}
+      <div className="mt-4 pt-3 border-t border-slate-800">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-slate-300">
+              Weight Distribution (WDH) & Sway Control
+            </span>
+            {isWdhRecommended && (
+              <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">
+                ★ WDH Recommended (&gt;5k lbs / 500 lbs TW)
+              </Chip>
+            )}
+            {wdhEnabled && (
+              <Chip
+                size="sm"
+                variant="dot"
+                color={
+                  wdhTransfer.falrStatus === "optimal"
+                    ? "success"
+                    : wdhTransfer.falrStatus === "full"
+                    ? "primary"
+                    : wdhTransfer.falrStatus === "under_tensioned"
+                    ? "warning"
+                    : "danger"
+                }
+                className="text-[11px] font-bold"
+              >
+                {wdhTransfer.statusLabel}
+              </Chip>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={wdhEnabled ? "solid" : "bordered"}
+              color={wdhEnabled ? "primary" : "default"}
+              className="text-xs font-bold h-7 px-3"
+              onPress={() => setWdhEnabled(!wdhEnabled)}
+            >
+              {wdhEnabled ? "✓ WDH Engaged" : "+ Engage WDH"}
+            </Button>
+          </div>
+        </div>
+
+        {wdhEnabled ? (
+          <div className="space-y-3 bg-slate-900/50 p-3 sm:p-4 rounded-xl border border-slate-800/80">
+            {/* Tension Slider */}
+            <div>
+              <div className="flex justify-between items-center mb-1.5 flex-wrap gap-1">
+                <label className="text-xs font-semibold text-slate-200">
+                  Front Axle Load Restoration (FALR):{" "}
+                  <span className="text-primary-400 font-extrabold text-sm">{falrPercent}%</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-slate-400">SAE J2807 Target: 50%–75%</span>
+                  {falrPercent !== 50 && (
+                    <Button
+                      size="sm"
+                      variant="light"
+                      color="primary"
+                      className="text-[10px] h-5 px-1.5 min-w-0"
+                      onPress={() => setFalrPercent(50)}
+                    >
+                      Reset to 50%
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <Slider
+                size="sm"
+                step={5}
+                minValue={0}
+                maxValue={120}
+                value={falrPercent}
+                onChange={(v) => setFalrPercent(typeof v === "number" ? v : v[0])}
+                color={
+                  wdhTransfer.falrStatus === "optimal"
+                    ? "success"
+                    : wdhTransfer.falrStatus === "full"
+                    ? "primary"
+                    : wdhTransfer.falrStatus === "under_tensioned"
+                    ? "warning"
+                    : "danger"
+                }
+                className="max-w-full"
+              />
+
+              <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+                <span>0% (Loose Bars)</span>
+                <span className="text-emerald-400 font-bold">50% (Recommended)</span>
+                <span>75%</span>
+                <span>100% (Full Return)</span>
+                <span className="text-rose-400">120% (Over-Tensioned)</span>
+              </div>
+            </div>
+
+            {/* OEM / SAE Status Notice */}
+            <div
+              className={`p-2.5 rounded-lg border text-xs leading-relaxed ${
+                wdhTransfer.falrStatus === "optimal"
+                  ? "bg-emerald-950/40 border-emerald-800/40 text-emerald-200"
+                  : wdhTransfer.falrStatus === "full"
+                  ? "bg-sky-950/40 border-sky-800/40 text-sky-200"
+                  : wdhTransfer.falrStatus === "under_tensioned"
+                  ? "bg-amber-950/40 border-amber-800/40 text-amber-200"
+                  : "bg-rose-950/40 border-rose-800/40 text-rose-200"
+              }`}
+            >
+              💡 <strong>{wdhTransfer.statusLabel}:</strong> {wdhTransfer.statusAdvice}
+            </div>
+
+            {/* Live Dynamic Axle Load Shift Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                  1. Front Axle Restored
+                </span>
+                <div className="text-base sm:text-lg font-black text-emerald-400 mt-0.5">
+                  +{wdhTransfer.frontRestoredLbs.toLocaleString()} lbs
+                </div>
+                <span className="text-[10px] text-slate-400 block mt-0.5">
+                  Recovers steering authority
+                </span>
+              </div>
+
+              <div className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                  2. Rear Axle Relieved
+                </span>
+                <div className="text-base sm:text-lg font-black text-sky-400 mt-0.5">
+                  -{wdhTransfer.rearRelievedLbs.toLocaleString()} lbs
+                </div>
+                <span className="text-[10px] text-slate-400 block mt-0.5">
+                  Lifts sag by {wdhTransfer.squatRecoveryInches}&quot;
+                </span>
+              </div>
+
+              <div className="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-center">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                  3. Trailer Axle Load
+                </span>
+                <div className="text-base sm:text-lg font-black text-amber-400 mt-0.5">
+                  +{wdhTransfer.trailerTransferredLbs.toLocaleString()} lbs
+                </div>
+                <span className="text-[10px] text-slate-400 block mt-0.5">
+                  Distributed back to trailer
+                </span>
+              </div>
+            </div>
+
+            {/* Expandable Advanced Vehicle Geometry */}
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)}
+                className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 font-semibold transition-colors"
+              >
+                <span>{showAdvancedGeometry ? "▼ Hide" : "▶ Show"} Advanced Geometry (Wheelbase & Overhang)</span>
+              </button>
+
+              {showAdvancedGeometry && (
+                <div className="mt-2 p-3 bg-slate-950/70 rounded-lg border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="text-slate-300 font-semibold block mb-1">
+                      Vehicle Wheelbase (WB)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="70"
+                        max="200"
+                        step="1"
+                        value={customWheelbase}
+                        onChange={(e) => setCustomWheelbase(Math.max(60, parseInt(e.target.value, 10) || 120))}
+                        className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white font-bold text-xs"
+                      />
+                      <span className="text-slate-400 text-xs">in</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
+                      Front axle center to rear axle center
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="text-slate-300 font-semibold block mb-1">
+                      Rear Hitch Overhang
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="20"
+                        max="80"
+                        step="1"
+                        value={customOverhang}
+                        onChange={(e) => setCustomOverhang(Math.max(20, parseInt(e.target.value, 10) || 45))}
+                        className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white font-bold text-xs"
+                      />
+                      <span className="text-slate-400 text-xs">in</span>
+                    </div>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">
+                      Rear axle center to hitch ball
+                    </span>
+                  </div>
+
+                  <div className="sm:col-span-2 flex justify-end">
+                    <Button
+                      size="sm"
+                      variant="light"
+                      color="default"
+                      className="text-[10px] h-6 px-2 text-slate-400"
+                      onPress={() => {
+                        setCustomWheelbase(defaultGeometry.wheelbaseInches);
+                        setCustomOverhang(defaultGeometry.rearOverhangInches);
+                      }}
+                    >
+                      Reset to {vehicleTypeLabel} Presets ({defaultGeometry.wheelbaseInches}&quot; / {defaultGeometry.rearOverhangInches}&quot;)
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="p-3 bg-slate-900/30 rounded-xl border border-slate-800/60 text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <span>
+              ℹ️ Standard weight-carrying hitch active. Spring bars and sway brackets are disengaged.
+            </span>
+            <Button
+              size="sm"
+              variant="flat"
+              color="primary"
+              className="text-[11px] font-semibold h-6 px-2.5"
+              onPress={() => setWdhEnabled(true)}
+            >
+              Simulate WDH Spring Bars
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

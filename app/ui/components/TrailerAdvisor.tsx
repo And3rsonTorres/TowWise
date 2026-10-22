@@ -788,6 +788,8 @@ export default function TrailerAdvisor({
                     vehicleBodyType={vehicleBodyType}
                     hitchDropResult={hitchDropResult}
                     ballSize={activeBallSize}
+                    grossTrailerWeight={trailerWeight}
+                    tongueWeight={tongueWeightResult.recommendedTongueWeight}
                   />
 
                   {/* Measurement Sliders & Inputs */}
