@@ -161,8 +161,16 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
               </h2>
             </div>
 
-            <div className="w-full overflow-hidden rounded-xl border border-slate-800">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={`${vehicle.Year} ${vehicle.Make} ${vehicle.Model} ${TrimName} specifications`}
+              className="w-full overflow-x-auto rounded-xl border border-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
               <table className="w-full text-left border-collapse">
+                <caption className="sr-only">
+                  {vehicle.Year} {vehicle.Make} {vehicle.Model} {TrimName} technical specifications
+                </caption>
                 <tbody>
                   {filteredEntries.map(([key, value], index) => {
                     return (
@@ -170,11 +178,14 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
                         key={`${uniqueKey}-${key}-${index}`}
                         className={index % 2 === 0 ? "bg-slate-800/40" : "bg-slate-800/20"}
                       >
-                        <td className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-slate-300 border-b border-slate-800/60">
+                        <th
+                          scope="row"
+                          className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-slate-300 border-b border-slate-800/60"
+                        >
                           <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700/60">
                             {key}
                           </Chip>
-                        </td>
+                        </th>
                         <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-white border-b border-slate-800/60">
                           {(() => {
                             switch (key) {

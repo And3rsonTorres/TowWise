@@ -138,8 +138,16 @@ export default function VinSearch() {
                   if (error) setError(null);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") handleDecode();
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    // IME composition safety check per modern web guidance (ime-safe-enter-submit)
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                    handleDecode();
+                  }
                 }}
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 variant="bordered"
                 color={error ? "danger" : vin.length === 17 ? "success" : "primary"}
                 isInvalid={!!error}
@@ -150,6 +158,7 @@ export default function VinSearch() {
                   label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
                   input: "text-white font-mono tracking-wider text-base font-semibold",
                   inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
+                  errorMessage: "aria-live-polite",
                 }}
               />
               <div className="absolute right-3 top-3 flex items-center gap-1.5 z-10">

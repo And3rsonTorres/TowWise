@@ -178,6 +178,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
                   label="Your Name"
                   placeholder="Enter your name"
                   id="Name"
+                  autoComplete="name"
                   variant="bordered"
                   isInvalid={!!errors.Name}
                   errorMessage={errors.Name?.message}
@@ -197,6 +198,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
                   type="email"
                   label="Email Address"
                   id="Email"
+                  autoComplete="email"
                   placeholder="name@example.com"
                   variant="bordered"
                   isInvalid={!!errors.Email}
@@ -215,17 +217,19 @@ const ContactForm: React.FC<ContactFormProps> = ({
 
             {/* Optional 5-Star Rating */}
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/40 border border-slate-800">
-              <span className="text-xs sm:text-sm text-slate-200 font-medium">
+              <span id="rating-label" className="text-xs sm:text-sm text-slate-200 font-medium">
                 App Satisfaction Rating (optional):
               </span>
-              <div className="flex gap-1">
+              <div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
+                    role="radio"
+                    aria-checked={rating === star}
                     onClick={() => setRating(rating === star ? undefined : star)}
-                    className="text-xl transition-transform hover:scale-125 focus:outline-none"
-                    aria-label={`${star} star`}
+                    className="text-xl transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                    aria-label={`${star} star${star > 1 ? "s" : ""}`}
                   >
                     {rating && rating >= star ? "⭐" : "☆"}
                   </button>
