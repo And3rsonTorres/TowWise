@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Card,
   CardHeader,
@@ -31,6 +31,7 @@ import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
 interface TrailerAdvisorProps {
   maxTowingCapacity: number;
   vehicleName: string;
+  scannedPayloadLbs?: number;
 }
 
 interface TrailerCategory {
@@ -88,6 +89,7 @@ const TRAILER_CATEGORIES: TrailerCategory[] = [
 export default function TrailerAdvisor({
   maxTowingCapacity,
   vehicleName,
+  scannedPayloadLbs,
 }: TrailerAdvisorProps) {
   // Unified Reactive State
   const [activeTab, setActiveTab] = useState<string>("compatibility");
@@ -100,7 +102,21 @@ export default function TrailerAdvisor({
     () => estimateVehiclePayload(vehicleName, maxTowingCapacity),
     [vehicleName, maxTowingCapacity]
   );
-  const [maxPayload, setMaxPayload] = useState<number>(estimatedPayload);
+  const [maxPayload, setMaxPayload] = useState<number>(
+    scannedPayloadLbs || estimatedPayload
+  );
+
+  useEffect(() => {
+    setTrailerWeight(Math.round(maxTowingCapacity * 0.7));
+  }, [maxTowingCapacity]);
+
+  useEffect(() => {
+    if (scannedPayloadLbs && scannedPayloadLbs > 0) {
+      setMaxPayload(scannedPayloadLbs);
+    } else {
+      setMaxPayload(estimatedPayload);
+    }
+  }, [scannedPayloadLbs, estimatedPayload]);
   const [adultCount, setAdultCount] = useState<number>(2);
   const [childCount, setChildCount] = useState<number>(0);
   const [cargoWeight, setCargoWeight] = useState<number>(150);
