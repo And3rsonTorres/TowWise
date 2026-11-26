@@ -331,7 +331,8 @@ TowWise is an independent, community-driven information tool developed solely fo
 
 ---
 
-## Authors
+## Authors & Development Note
 
 - [Anderson Torres](https://www.github.com/and3rsontorres)
+- **AI-Assisted Development (v1.2 → v3.0.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — progressing directly from `v1.2` straight to **`v3.0.0`** to unify the Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline interactive `/guides` hub, bilingual EN/ES launch media studio, and shared UI primitives.
 
