@@ -5,110 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>TowWise v3 — Telemetry Teal Opener (16:9)</title>
 <style>
-  :root {
-    --teal: #14b8a6;
-    --teal-lit: #2dd4bf;
-    --teal-soft: #5eead4;
-    --slate-deep: #070c17;
-    --slate-mid: #0b1120;
-    --slate-card: #111c33;
-    --ink: #f8fafc;
-  }
+  :root { --teal-lit: #2dd4bf; --teal-soft: #5eead4; --slate-deep: #070c17; --ink: #f8fafc; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 1920px;
-    height: 1080px;
-    overflow: hidden;
-    background: var(--slate-deep);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: var(--ink);
-  }
-  #stage {
-    position: relative;
-    width: 1920px;
-    height: 1080px;
-    overflow: hidden;
-    background: radial-gradient(ellipse 85% 75% at 50% 42%, #13253a 0%, #0b1120 52%, #060a14 100%);
-  }
-  #world {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 50%;
-    will-change: transform;
-  }
-  canvas#bg {
-    position: absolute;
-    inset: 0;
-    width: 1920px;
-    height: 1080px;
-  }
-  .pocket {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(58% 48% at 50% 50%, rgba(7, 12, 23, 0.72), transparent 76%);
-    pointer-events: none;
-  }
-  .center-rig {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-  }
-  #gauge-wrap {
-    width: 390px;
-    height: 390px;
-    filter: drop-shadow(0 24px 60px rgba(20, 184, 166, 0.28));
-    will-change: transform, opacity;
-  }
-  #title-lockup {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    will-change: transform, opacity;
-  }
-  .wordmark {
-    font-size: 132px;
-    font-weight: 900;
-    letter-spacing: -0.035em;
-    line-height: 0.95;
-    color: #ffffff;
-    text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65);
-  }
-  .wordmark span {
-    color: var(--teal-lit);
-  }
-  .tagline {
-    font-size: 38px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: #cbd5e1;
-  }
-  .tagline strong {
-    color: var(--teal-soft);
-    font-weight: 700;
-  }
-  .readout {
-    position: absolute;
-    bottom: 66px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 24px;
-    letter-spacing: 0.16em;
-    color: var(--teal-lit);
-    font-variant-numeric: tabular-nums;
-    opacity: 0;
-  }
-  .vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(ellipse 80% 74% at 50% 50%, transparent 45%, rgba(4, 7, 15, 0.85) 100%);
-  }
+  html, body, #stage, canvas#bg { width: 1920px; height: 1080px; overflow: hidden; }
+  html, body { background: var(--slate-deep); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  #stage { position: relative; background: radial-gradient(ellipse 85% 75% at 50% 42%, #13253a 0%, #0b1120 52%, #060a14 100%); }
+  #world, canvas#bg, .pocket, .center-rig, .vignette { position: absolute; inset: 0; }
+  #world { transform-origin: 50% 50%; will-change: transform; }
+  .pocket { background: radial-gradient(58% 48% at 50% 50%, rgba(7, 12, 23, 0.72), transparent 76%); pointer-events: none; }
+  .center-rig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+  #gauge-wrap { width: 390px; height: 390px; filter: drop-shadow(0 24px 60px rgba(20, 184, 166, 0.28)); will-change: transform, opacity; }
+  #title-lockup { display: flex; flex-direction: column; align-items: center; gap: 14px; will-change: transform, opacity; }
+  .wordmark { font-size: 132px; font-weight: 900; letter-spacing: -0.035em; line-height: 0.95; color: #fff; text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65); }
+  .wordmark span { color: var(--teal-lit); }
+  .tagline { font-size: 38px; font-weight: 500; letter-spacing: -0.01em; color: #cbd5e1; }
+  .tagline strong { color: var(--teal-soft); font-weight: 700; }
+  .readout { position: absolute; bottom: 66px; left: 50%; transform: translateX(-50%); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 24px; letter-spacing: 0.16em; color: var(--teal-lit); font-variant-numeric: tabular-nums; opacity: 0; }
+  .vignette { pointer-events: none; background: radial-gradient(ellipse 80% 74% at 50% 50%, transparent 45%, rgba(4, 7, 15, 0.85) 100%); }
 </style>
 </head>
 <body>
@@ -116,84 +29,33 @@
   <div id="world">
     <canvas id="bg" width="1920" height="1080"></canvas>
     <div class="pocket"></div>
-
     <div class="center-rig">
-      <div id="gauge-wrap">
-        <svg viewBox="0 0 512 512" width="390" height="390" fill="none">
-          <defs>
-            <linearGradient id="bgG" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#13223b" />
-              <stop offset="100%" stop-color="#070c17" />
-            </linearGradient>
-            <linearGradient id="arcG" x1="92" y1="364" x2="420" y2="148" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#0d9488" />
-              <stop offset="55%" stop-color="#14b8a6" />
-              <stop offset="100%" stop-color="#2dd4bf" />
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="112" fill="url(#bgG)" stroke="#1e293b" stroke-width="5" />
-          <path d="M 122 356 A 164 164 0 1 1 390 356" stroke="#1e293b" stroke-width="26" stroke-linecap="round" />
-          <path id="active-arc" d="M 122 356 A 164 164 0 1 1 404 188" stroke="url(#arcG)" stroke-width="26" stroke-linecap="round" stroke-dasharray="690" stroke-dashoffset="690" />
-          <line id="tick-80" x1="388" y1="196" x2="422" y2="178" stroke="#5eead4" stroke-width="8" stroke-linecap="round" opacity="0" />
-          <!-- Hitch Core -->
-          <g id="hitch-core" opacity="0">
-            <rect x="148" y="264" width="66" height="36" rx="8" fill="#1e293b" stroke="#2dd4bf" stroke-width="5" />
-            <circle cx="172" cy="282" r="5" fill="#2dd4bf" />
-            <path d="M 214 282 L 244 282 L 244 316 L 284 316" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="284" cy="292" r="18" fill="#2dd4bf" stroke="#0b1120" stroke-width="5" />
-            <path d="M 284 268 L 352 268 L 368 292 L 320 292" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="146" y1="364" x2="366" y2="364" stroke="#14b8a6" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round" stroke-dasharray="18 14" />
-          </g>
-          <!-- Sweeping Needle -->
-          <g id="needle-grp" transform="rotate(-145 256 226)">
-            <path d="M 256 226 L 346 184" stroke="#5eead4" stroke-width="10" stroke-linecap="round" />
-            <circle cx="256" cy="226" r="14" fill="#0b1120" stroke="#2dd4bf" stroke-width="7" />
-          </g>
-        </svg>
-      </div>
-
+      <div id="gauge-wrap"></div>
       <div id="title-lockup">
         <div class="wordmark">Tow<span>Wise</span></div>
         <div class="tagline" id="tagline">Know your real limit <strong>before you hitch</strong></div>
       </div>
     </div>
-
-    <div class="readout" id="readout">80% SAFE MARGIN · 00%</div>
+    <div class="readout" id="readout"></div>
   </div>
   <div class="vignette"></div>
 </div>
-
+<script src="./shared.js"></script>
 <script>
 (() => {
-  const params = new URLSearchParams(location.search);
-  const lang = params.get("lang") || "en";
-  if (lang === "es") {
-    document.getElementById("tagline").innerHTML = "Conoce tu límite real <strong>antes de enganchar</strong>";
-  }
-
-  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
-  const easeOut4 = (t) => 1 - Math.pow(1 - clamp(t), 4);
-  const easeInOut3 = (t) => {
-    const x = clamp(t);
-    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  };
-  const lerp = (a, b, t) => a + (b - a) * t;
-
-  const canvas = document.getElementById("bg");
-  const ctx = canvas.getContext("2d");
-  const world = document.getElementById("world");
+  const M = window.TowMotion;
+  const isEs = M.params.get("lang") === "es";
   const gaugeWrap = document.getElementById("gauge-wrap");
-  const activeArc = document.getElementById("active-arc");
-  const tick80 = document.getElementById("tick-80");
-  const hitchCore = document.getElementById("hitch-core");
-  const needleGrp = document.getElementById("needle-grp");
-  const titleLockup = document.getElementById("title-lockup");
-  const readout = document.getElementById("readout");
+  gaugeWrap.innerHTML = M.emblemSvg(390, { detailed: true });
+  if (isEs) document.getElementById("tagline").innerHTML = "Conoce tu límite real <strong>antes de enganchar</strong>";
 
-  // Deterministic rising telemetry particles (no Math.random())
+  const ctx = document.getElementById("bg").getContext("2d");
+  const [world, activeArc, tick80, hitchCore, needleGrp, titleLockup, readout] =
+    ["world", "active-arc", "tick-80", "hitch-core", "needle-grp", "title-lockup", "readout"].map((id) => document.getElementById(id));
+
   const particles = Array.from({ length: 34 }, (_, i) => ({
     x: ((i * 197 + 73) % 1840) + 40,
-    y0: ((i * 313 + 120) % 1080),
+    y0: (i * 313 + 120) % 1080,
     r: 1.8 + (i % 4) * 1.1,
     speed: 24 + (i % 5) * 11,
     alpha: 0.14 + (i % 3) * 0.08,
@@ -201,15 +63,12 @@
 
   function drawBg(t) {
     ctx.clearRect(0, 0, 1920, 1080);
-
-    // Slowly rotating concentric telemetry radar rings
     ctx.save();
     ctx.translate(960, 490);
     ctx.rotate(t * 0.06);
     for (let i = 0; i < 4; i++) {
-      const r = 240 + i * 165;
       ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.arc(0, 0, 240 + i * 165, 0, Math.PI * 2);
       ctx.strokeStyle = `rgba(45, 212, 191, ${0.09 - i * 0.017})`;
       ctx.lineWidth = i === 1 ? 2 : 1.2;
       ctx.setLineDash(i % 2 === 0 ? [12, 22] : [4, 18]);
@@ -218,80 +77,49 @@
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Horizon telemetry light bloom breathing smoothly
-    const bloomAlpha = 0.20 + Math.sin(t * 1.1) * 0.04;
+    const bloom = 0.2 + Math.sin(t * 1.1) * 0.04;
     const grd = ctx.createRadialGradient(960, 1140, 40, 960, 1140, 880);
-    grd.addColorStop(0, `rgba(20, 184, 166, ${bloomAlpha})`);
-    grd.addColorStop(0.55, `rgba(20, 184, 166, ${bloomAlpha * 0.28})`);
+    grd.addColorStop(0, `rgba(20, 184, 166, ${bloom})`);
+    grd.addColorStop(0.55, `rgba(20, 184, 166, ${bloom * 0.28})`);
     grd.addColorStop(1, "rgba(20, 184, 166, 0)");
     ctx.fillStyle = grd;
     ctx.fillRect(0, 0, 1920, 1080);
 
-    // Subtle rising particles
     for (const p of particles) {
-      const y = (p.y0 - t * p.speed + 2160) % 1080;
       ctx.beginPath();
-      ctx.arc(p.x, y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, (p.y0 - t * p.speed + 2160) % 1080, p.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(45, 212, 191, ${p.alpha})`;
       ctx.fill();
     }
   }
 
-  const DURATION = 7.0;
-
-  window.renderAt = function renderAt(t) {
+  M.mount(7.0, (t) => {
     drawBg(t);
+    const camIn = M.easeOut4(t / 1.3);
+    const camExit = M.easeInOut3((t - 6.15) / 0.85);
+    const camScale = M.lerp(1.16, 1.0, camIn) + Math.sin(t * 0.9) * 0.008 + camExit * 0.35;
+    world.style.transform = `translate3d(0,${(M.lerp(24, 0, camIn) - camExit * 30).toFixed(2)}px,0) scale(${camScale.toFixed(4)})`;
 
-    // Continuous camera breathing + push-through exit into live app
-    const camIn = easeOut4(t / 1.3);
-    const camExit = easeInOut3((t - 6.15) / 0.85);
-    const camScale = lerp(1.16, 1.0, camIn) + Math.sin(t * 0.9) * 0.008 + camExit * 0.35;
-    const camY = lerp(24, 0, camIn) - camExit * 30;
-    world.style.transform = `translate3d(0, ${camY.toFixed(2)}px, 0) scale(${camScale.toFixed(4)})`;
-
-    // Gauge entrance & needle sweep to 80% safe marker
-    const gIn = easeOut4((t - 0.1) / 0.95);
-    const arcProg = easeOut4((t - 0.45) / 1.65);
+    const gIn = M.easeOut4((t - 0.1) / 0.95);
+    const arcProg = M.easeOut4((t - 0.45) / 1.65);
     gaugeWrap.style.opacity = gIn.toFixed(3);
-    gaugeWrap.style.transform = `translate3d(0, ${lerp(36, 0, gIn).toFixed(1)}px, 0) scale(${lerp(0.84, 1.0, gIn).toFixed(4)})`;
+    gaugeWrap.style.transform = `translate3d(0,${M.lerp(36, 0, gIn).toFixed(1)}px,0) scale(${M.lerp(0.84, 1, gIn).toFixed(4)})`;
     activeArc.setAttribute("stroke-dashoffset", (690 * (1 - arcProg)).toFixed(1));
+    needleGrp.setAttribute("transform", `rotate(${M.lerp(-145, 0, arcProg).toFixed(2)} 256 226)`);
 
-    // Needle sweeps from -145 deg to 0 deg (pointing squarely at 80% tick)
-    const needleDeg = lerp(-145, 0, arcProg);
-    needleGrp.setAttribute("transform", `rotate(${needleDeg.toFixed(2)} 256 226)`);
+    const coreIn = M.easeOut4((t - 1.55) / 0.7).toFixed(3);
+    tick80.setAttribute("opacity", coreIn);
+    hitchCore.setAttribute("opacity", coreIn);
 
-    // 80% tick + hitch emblem lock in once arc settles
-    const coreIn = easeOut4((t - 1.55) / 0.7);
-    tick80.setAttribute("opacity", coreIn.toFixed(3));
-    hitchCore.setAttribute("opacity", coreIn.toFixed(3));
-
-    // Wordmark & tagline enter asymmetrically
-    const titleIn = easeOut4((t - 1.75) / 0.85);
-    const exitFade = 1 - easeInOut3((t - 6.25) / 0.65);
+    const titleIn = M.easeOut4((t - 1.75) / 0.85);
+    const exitFade = 1 - M.easeInOut3((t - 6.25) / 0.65);
     titleLockup.style.opacity = (titleIn * exitFade).toFixed(3);
-    titleLockup.style.transform = `translate3d(0, ${lerp(32, 0, titleIn).toFixed(1)}px, 0)`;
+    titleLockup.style.transform = `translate3d(0,${M.lerp(32, 0, titleIn).toFixed(1)}px,0)`;
 
-    // Live telemetry readout counter climbing to 80%
-    const pct = Math.round(arcProg * 80);
-    const readIn = easeOut4((t - 1.1) / 0.6);
-    readout.style.opacity = (readIn * exitFade).toFixed(3);
-    readout.textContent = lang === "es"
-      ? `MARGEN SEGURO · ${String(pct).padStart(2, "0")}% · 100% SIN CONEXIÓN`
-      : `SAFE MARGIN · ${String(pct).padStart(2, "0")}% · 100% OFFLINE`;
-  };
-
-  window.DURATION = DURATION;
-  window.renderAt(0);
-
-  if (!params.has("clean")) {
-    let start = performance.now();
-    function loop(now) {
-      const t = ((now - start) / 1000) % DURATION;
-      window.renderAt(t);
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-  }
+    const pct = String(Math.round(arcProg * 80)).padStart(2, "0");
+    readout.style.opacity = (M.easeOut4((t - 1.1) / 0.6) * exitFade).toFixed(3);
+    readout.textContent = isEs ? `MARGEN SEGURO · ${pct}% · 100% SIN CONEXIÓN` : `SAFE MARGIN · ${pct}% · 100% OFFLINE`;
+  });
 })();
 </script>
 </body>

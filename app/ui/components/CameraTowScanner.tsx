@@ -1,24 +1,11 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  Chip,
-  Input,
-  Tabs,
-  Tab,
-  Spinner,
-} from "@heroui/react";
-import {
-  parseStickerText,
-  StickerScanResult,
-} from "@/app/lib/utils/OemTowCodes";
+import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip, Input, Tabs, Tab, Spinner } from "@heroui/react";
+import { parseStickerText, StickerScanResult } from "@/app/lib/utils/OemTowCodes";
 import QuickGuideButton from "./guides/QuickGuideModal";
+import { isImeEnter } from "../primitives/hooks";
+import { DARK_MODAL_CLASSES, ChipTone } from "../primitives/TelemetryPrimitives";
 
 export type CameraScanMode = "door_jamb" | "rpo_sticker" | "hardware_check";
 
@@ -29,36 +16,39 @@ interface CameraTowScannerProps {
   onScanApplied: (result: StickerScanResult) => void;
 }
 
-const MODE_INFO: Record<
-  CameraScanMode,
-  { title: string; guide: string; badge: string }
-> = {
+const MODE_INFO: Record<CameraScanMode, { tab: string; title: string; guide: string; badge: string; prompt: string }> = {
   door_jamb: {
+    tab: "1. Door-Jamb Sticker",
     title: "Door-Jamb Sticker & VIN",
-    guide:
-      "Point at the driver-side B-pillar Tire & Loading sticker (yellow/white) or certification label to capture exact Payload, GVWR, VIN barcode, and AXLE code.",
+    guide: "Point at the driver-side B-pillar Tire & Loading sticker (yellow/white) or certification label to capture exact Payload, GVWR, VIN barcode, and AXLE code.",
     badge: "Payload + Axle Code",
+    prompt: "Read this vehicle door-jamb sticker. Return compact JSON: {vin, payloadLbs, gvwrLbs, axleCode, axleRatio, summary}.",
   },
   rpo_sticker: {
+    tab: "2. RPO / Window Sticker",
     title: "RPO / Window Sticker",
-    guide:
-      "Scan your glovebox RPO/SPID QR code or Monroney window sticker to detect factory Tow Packages (e.g. Ford 53T/53C, GM NHT/Z82, Ram AHC).",
+    guide: "Scan your glovebox RPO/SPID QR code or Monroney window sticker to detect factory Tow Packages (e.g. Ford 53T/53C, GM NHT/Z82, Ram AHC).",
     badge: "Tow Package Codes",
+    prompt: "Read this vehicle RPO or window sticker. Return compact JSON: {rpoCodes, towPackageName, axleRatio, summary}.",
   },
   hardware_check: {
+    tab: "3. Hitch & Hardware",
     title: "Hitch & Hardware Photo",
-    guide:
-      "Take a photo of your rear hitch receiver & 7-pin plug (or dash Trailer Brake Controller) to verify hitch class and factory tow prep.",
+    guide: "Take a photo of your rear hitch receiver & 7-pin plug (or dash Trailer Brake Controller) to verify hitch class and factory tow prep.",
     badge: "Visual Inspection",
+    prompt: "Inspect this vehicle hitch receiver or brake controller. Return compact JSON: {hitchClass, has7Pin, hasBrakeController, summary}.",
   },
 };
 
-export default function CameraTowScanner({
-  isOpen,
-  onClose,
-  vehicleLabel = "",
-  onScanApplied,
-}: CameraTowScannerProps) {
+const readAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", onScanApplied }: CameraTowScannerProps) {
   const [scanMode, setScanMode] = useState<CameraScanMode>("door_jamb");
   const [manualInput, setManualInput] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -69,204 +59,104 @@ export default function CameraTowScanner({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Detect Tier 1 (BarcodeDetector) & Tier 2 (On-Device Browser AI LanguageModel) capabilities
   useEffect(() => {
     if (typeof window === "undefined") return;
     setBarcodeApiAvailable("BarcodeDetector" in window);
-
-    const checkDeviceAi = async () => {
+    (async () => {
       try {
         const lm = (window as any).LanguageModel;
-        if (lm && typeof lm.availability === "function") {
-          const avail = await lm.availability({
-            expectedInputs: [{ type: "image" }],
-          });
-          setDeviceAiAvailable(avail === "available" || avail === "readily");
-        }
+        const avail = await lm?.availability?.({ expectedInputs: [{ type: "image" }] });
+        setDeviceAiAvailable(avail === "available" || avail === "readily");
       } catch {
         setDeviceAiAvailable(false);
       }
-    };
-    checkDeviceAi();
+    })();
   }, []);
 
-  /**
-   * Tier 1: Native Browser BarcodeDetector (100% offline)
-   */
-  const tryOfflineBarcode = async (
-    file: File
-  ): Promise<StickerScanResult | null> => {
-    if (typeof window === "undefined" || !("BarcodeDetector" in window)) {
-      return null;
-    }
+  const tryOfflineBarcode = async (file: File): Promise<StickerScanResult | null> => {
+    if (typeof window === "undefined" || !("BarcodeDetector" in window)) return null;
     try {
-      const Detector = (window as any).BarcodeDetector;
-      const detector = new Detector({
-        formats: ["qr_code", "code_39", "code_128", "pdf417", "data_matrix"],
-      });
+      const detector = new (window as any).BarcodeDetector({ formats: ["qr_code", "code_39", "code_128", "pdf417", "data_matrix"] });
       const bitmap = await createImageBitmap(file);
       const barcodes = await detector.detect(bitmap);
       bitmap.close?.();
-
-      if (barcodes && barcodes.length > 0) {
-        const combinedRaw = barcodes
-          .map((b: any) => b.rawValue || "")
-          .filter(Boolean)
-          .join(" ");
-        if (combinedRaw) {
-          const parsed = parseStickerText(combinedRaw, "barcode");
-          if (parsed.vin || parsed.axleRatio || parsed.towPackageName || parsed.payloadLbs) {
-            return parsed;
-          }
-        }
-      }
+      const raw = (barcodes || []).map((b: any) => b.rawValue || "").filter(Boolean).join(" ");
+      if (!raw) return null;
+      const parsed = parseStickerText(raw, "barcode");
+      return parsed.vin || parsed.axleRatio || parsed.towPackageName || parsed.payloadLbs ? parsed : null;
     } catch {
-      // Fallback to next tier
+      return null;
     }
-    return null;
   };
 
-  /**
-   * Tier 2: On-Device Browser AI (Chrome Built-in LanguageModel multimodal, 100% offline & private)
-   */
-  const tryOnDeviceAi = async (
-    file: File,
-    mode: CameraScanMode
-  ): Promise<StickerScanResult | null> => {
-    if (!deviceAiAvailable || typeof window === "undefined") return null;
-    const lm = (window as any).LanguageModel;
-    if (!lm || typeof lm.create !== "function") return null;
-
+  const tryOnDeviceAi = async (file: File, mode: CameraScanMode): Promise<StickerScanResult | null> => {
+    const lm = typeof window !== "undefined" ? (window as any).LanguageModel : null;
+    if (!deviceAiAvailable || !lm?.create) return null;
     let session: any = null;
     try {
-      session = await lm.create({
-        expectedInputs: [{ type: "image" }, { type: "text" }],
-      });
-      const prompt =
-        mode === "door_jamb"
-          ? "Read this vehicle door-jamb sticker. Return compact JSON: {vin, payloadLbs, gvwrLbs, axleCode, axleRatio, summary}."
-          : mode === "rpo_sticker"
-          ? "Read this vehicle RPO or window sticker. Return compact JSON: {rpoCodes, towPackageName, axleRatio, summary}."
-          : "Inspect this vehicle hitch receiver or brake controller. Return compact JSON: {hitchClass, has7Pin, hasBrakeController, summary}.";
-
-      const rawResp = await session.prompt([
-        {
-          role: "user",
-          content: [
-            { type: "text", value: prompt },
-            { type: "image", value: file },
-          ],
-        },
-      ]);
-
-      const jsonMatch = String(rawResp).match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        const offlineEnriched = parseStickerText(
-          `${parsed.vin || ""} ${parsed.axleCode || ""} ${
-            Array.isArray(parsed.rpoCodes) ? parsed.rpoCodes.join(" ") : ""
-          } ${parsed.axleRatio || ""}`,
-          "device_ai"
-        );
-        return {
-          ...offlineEnriched,
-          source: "device_ai",
-          payloadLbs: parsed.payloadLbs || offlineEnriched.payloadLbs,
-          gvwrLbs: parsed.gvwrLbs || offlineEnriched.gvwrLbs,
-          towPackageName: parsed.towPackageName || offlineEnriched.towPackageName,
-          hitchClass: parsed.hitchClass || undefined,
-          has7Pin: typeof parsed.has7Pin === "boolean" ? parsed.has7Pin : undefined,
-          hasBrakeController:
-            typeof parsed.hasBrakeController === "boolean"
-              ? parsed.hasBrakeController
-              : offlineEnriched.hasBrakeController,
-          confidence: "high",
-          summary: parsed.summary || offlineEnriched.summary,
-        };
-      }
+      session = await lm.create({ expectedInputs: [{ type: "image" }, { type: "text" }] });
+      const rawResp = await session.prompt([{ role: "user", content: [{ type: "text", value: MODE_INFO[mode].prompt }, { type: "image", value: file }] }]);
+      const match = String(rawResp).match(/\{[\s\S]*\}/);
+      if (!match) return null;
+      const parsed = JSON.parse(match[0]);
+      const base = parseStickerText(`${parsed.vin || ""} ${parsed.axleCode || ""} ${Array.isArray(parsed.rpoCodes) ? parsed.rpoCodes.join(" ") : ""} ${parsed.axleRatio || ""}`, "device_ai");
+      return {
+        ...base,
+        source: "device_ai",
+        payloadLbs: parsed.payloadLbs || base.payloadLbs,
+        gvwrLbs: parsed.gvwrLbs || base.gvwrLbs,
+        towPackageName: parsed.towPackageName || base.towPackageName,
+        hitchClass: parsed.hitchClass || undefined,
+        has7Pin: typeof parsed.has7Pin === "boolean" ? parsed.has7Pin : undefined,
+        hasBrakeController: typeof parsed.hasBrakeController === "boolean" ? parsed.hasBrakeController : base.hasBrakeController,
+        confidence: "high",
+        summary: parsed.summary || base.summary,
+      };
     } catch {
-      // Fall through to Tier 3 Cloud Vision
+      return null;
     } finally {
       session?.destroy?.();
     }
-    return null;
   };
 
-  /**
-   * Tier 3: Cloud Gemini Vision API (/api/vision/tow-package)
-   */
-  const tryCloudVision = async (
-    file: File,
-    mode: CameraScanMode
-  ): Promise<StickerScanResult | null> => {
+  const tryCloudVision = async (file: File, mode: CameraScanMode): Promise<StickerScanResult | null> => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return null;
-
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-
     const resp = await fetch("/api/vision/tow-package", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        imageBase64: base64,
-        mimeType: file.type || "image/jpeg",
-        mode,
-        vehicleHint: vehicleLabel,
-      }),
+      body: JSON.stringify({ imageBase64: await readAsDataUrl(file), mimeType: file.type || "image/jpeg", mode, vehicleHint: vehicleLabel }),
     });
-
     if (!resp.ok) return null;
     const data = await resp.json();
-    if (data.fallbackToOffline) return null;
-    return data as StickerScanResult;
+    return data.fallbackToOffline ? null : (data as StickerScanResult);
   };
 
   const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(URL.createObjectURL(file));
     setIsAnalyzing(true);
     setScanResult(null);
 
-    try {
-      // Tier 1: Offline Native Barcode / QR
-      setStatusMessage("Tier 1: Checking offline VIN / RPO barcodes...");
-      const barcodeRes = await tryOfflineBarcode(file);
-      if (barcodeRes) {
-        setScanResult(barcodeRes);
-        setStatusMessage("Decoded instantaneously offline via native BarcodeDetector.");
-        return;
-      }
+    const tiers = [
+      { enabled: true, msg: "Tier 1: Checking offline VIN / RPO barcodes...", ok: "Decoded instantaneously offline via native BarcodeDetector.", run: () => tryOfflineBarcode(file) },
+      { enabled: deviceAiAvailable, msg: "Tier 2: Analyzing photo locally with On-Device Browser AI...", ok: "Analyzed 100% privately with On-Device Browser AI.", run: () => tryOnDeviceAi(file, scanMode) },
+      { enabled: true, msg: "Tier 3: Analyzing photo with TowWise Cloud Vision...", ok: "Analyzed via Cloud Vision & verified against OEM code database.", run: () => tryCloudVision(file, scanMode) },
+    ];
 
-      // Tier 2: On-Device Browser AI
-      if (deviceAiAvailable) {
-        setStatusMessage("Tier 2: Analyzing photo locally with On-Device Browser AI...");
-        const localAiRes = await tryOnDeviceAi(file, scanMode);
-        if (localAiRes) {
-          setScanResult(localAiRes);
-          setStatusMessage("Analyzed 100% privately with On-Device Browser AI.");
+    try {
+      for (const tier of tiers) {
+        if (!tier.enabled) continue;
+        setStatusMessage(tier.msg);
+        const res = await tier.run();
+        if (res) {
+          setScanResult(res);
+          setStatusMessage(tier.ok);
           return;
         }
       }
-
-      // Tier 3: Cloud Vision API
-      setStatusMessage("Tier 3: Analyzing photo with TowWise Cloud Vision...");
-      const cloudRes = await tryCloudVision(file, scanMode);
-      if (cloudRes) {
-        setScanResult(cloudRes);
-        setStatusMessage("Analyzed via Cloud Vision & verified against OEM code database.");
-        return;
-      }
-
-      setStatusMessage(
-        "No barcode detected and Cloud Vision is offline/unconfigured. Type your Door-Jamb Axle Code (e.g. L6) or RPO code (e.g. NHT, 53T) below for instant offline decoding!"
-      );
+      setStatusMessage("No barcode detected and Cloud Vision is offline/unconfigured. Type your Door-Jamb Axle Code (e.g. L6) or RPO code (e.g. NHT, 53T) below for instant offline decoding!");
     } finally {
       setIsAnalyzing(false);
     }
@@ -277,136 +167,83 @@ export default function CameraTowScanner({
     const parsed = parseStickerText(manualInput, "manual_code");
     setScanResult(parsed);
     setStatusMessage(
-      parsed.matchedCodes.length > 0 || parsed.payloadLbs || parsed.axleRatio
+      parsed.matchedCodes.length || parsed.payloadLbs || parsed.axleRatio
         ? "Decoded offline using TowWise OEM Axle & RPO Dictionary!"
         : "Try entering a known code like Ford 'L6' or '53T', GM 'NHT' or 'GT4', Ram 'DMH', or 'Payload 1650 lbs'."
     );
   };
 
+  const detectedBadges: { label: string; color: ChipTone }[] = scanResult
+    ? [
+        scanResult.axleRatio && { label: `Axle: ${scanResult.axleRatio}`, color: "warning" as ChipTone },
+        scanResult.towPackageName && { label: `Package: ${scanResult.towPackageName}`, color: "primary" as ChipTone },
+        scanResult.payloadLbs && { label: `Door-Jamb Payload: ${scanResult.payloadLbs.toLocaleString()} lbs`, color: "success" as ChipTone },
+        scanResult.hitchClass && { label: `Hitch: ${scanResult.hitchClass}`, color: "secondary" as ChipTone },
+        scanResult.hasBrakeController && { label: "✓ Brake Controller", color: "success" as ChipTone },
+      ].filter((x): x is { label: string; color: ChipTone } => Boolean(x))
+    : [];
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="2xl"
-      scrollBehavior="inside"
-      classNames={{
-        base: "bg-slate-900 border border-slate-700 text-white",
-        header: "border-b border-slate-800",
-        footer: "border-t border-slate-800",
-      }}
-    >
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" scrollBehavior="inside" classNames={DARK_MODAL_CLASSES}>
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1">
           <div className="flex items-center justify-between pr-6">
-            <h3 className="text-lg font-bold flex items-center gap-2">
-              <span>📷 V3 Tow Package Camera &amp; Code Scanner</span>
-            </h3>
+            <h3 className="text-lg font-bold">📷 V3 Tow Package Camera &amp; Code Scanner</h3>
             <div className="flex items-center gap-1.5">
-              {barcodeApiAvailable && (
-                <Chip size="sm" color="success" variant="flat" className="text-[10px]">
-                  Offline Barcode
-                </Chip>
-              )}
-              {deviceAiAvailable && (
-                <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">
-                  On-Device AI Ready
-                </Chip>
-              )}
+              {barcodeApiAvailable && <Chip size="sm" color="success" variant="flat" className="text-[10px]">Offline Barcode</Chip>}
+              {deviceAiAvailable && <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">On-Device AI Ready</Chip>}
             </div>
           </div>
           <p className="text-xs font-normal text-slate-400">
-            Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload
-            {vehicleLabel ? ` for ${vehicleLabel}` : ""}.
+            Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload{vehicleLabel ? ` for ${vehicleLabel}` : ""}.
           </p>
         </ModalHeader>
 
         <ModalBody className="gap-4 py-4">
-          {/* 3 Guided Scan Modes */}
           <Tabs
             selectedKey={scanMode}
             onSelectionChange={(k) => setScanMode(k as CameraScanMode)}
             color="primary"
             variant="bordered"
             size="sm"
-            classNames={{
-              tabList: "w-full bg-slate-950/70 border-slate-800",
-              tabContent: "text-xs font-semibold",
-            }}
+            classNames={{ tabList: "w-full bg-slate-950/70 border-slate-800", tabContent: "text-xs font-semibold" }}
           >
-            <Tab key="door_jamb" title="1. Door-Jamb Sticker" />
-            <Tab key="rpo_sticker" title="2. RPO / Window Sticker" />
-            <Tab key="hardware_check" title="3. Hitch & Hardware" />
+            {(Object.keys(MODE_INFO) as CameraScanMode[]).map((k) => (
+              <Tab key={k} title={MODE_INFO[k].tab} />
+            ))}
           </Tabs>
 
-          {/* Active Mode Guide + Camera Upload Trigger */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-white">
-                {MODE_INFO[scanMode].title}
-              </span>
+              <span className="text-sm font-bold text-white">{MODE_INFO[scanMode].title}</span>
               <div className="flex items-center gap-2">
                 <QuickGuideButton guideId="sticker-scan" label="Where to find labels" compact />
-                <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">
-                  {MODE_INFO[scanMode].badge}
-                </Chip>
+                <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">{MODE_INFO[scanMode].badge}</Chip>
               </div>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {MODE_INFO[scanMode].guide}
-            </p>
+            <p className="text-xs text-slate-300 leading-relaxed">{MODE_INFO[scanMode].guide}</p>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handlePhotoSelected}
-              className="hidden"
-              aria-label="Capture or upload vehicle sticker or hitch photo"
-            />
+            <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="hidden" aria-label="Capture or upload vehicle sticker or hitch photo" />
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button
-                color="primary"
-                variant="shadow"
-                size="sm"
-                isDisabled={isAnalyzing}
-                onPress={() => fileInputRef.current?.click()}
-                className="font-semibold"
-              >
-                {isAnalyzing ? (
-                  <>
-                    <Spinner size="sm" color="current" /> Analyzing...
-                  </>
-                ) : (
-                  "📸 Take Photo / Upload Image"
-                )}
+              <Button color="primary" variant="shadow" size="sm" isDisabled={isAnalyzing} onPress={() => fileInputRef.current?.click()} className="font-semibold">
+                {isAnalyzing ? <><Spinner size="sm" color="current" /> Analyzing...</> : "📸 Take Photo / Upload Image"}
               </Button>
-              <span className="text-[11px] text-slate-400">
-                3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision
-              </span>
+              <span className="text-[11px] text-slate-400">3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision</span>
             </div>
 
             {previewUrl && (
               <div className="mt-2 rounded-lg overflow-hidden border border-slate-800 max-h-40 flex justify-center bg-black">
-                <img
-                  src={previewUrl}
-                  alt="Captured sticker or hitch preview"
-                  className="max-h-40 object-contain"
-                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="Captured sticker or hitch preview" className="max-h-40 object-contain" />
               </div>
             )}
           </div>
 
-          {/* Offline Quick OEM Code / Sticker Text Entry */}
           <div className="bg-slate-800/40 border border-slate-700/70 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                ⚡ Instant 100% Offline Code Lookup
-              </span>
-              <span className="text-[11px] text-slate-400">
-                Ford • GM • Ram • Toyota
-              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">⚡ Instant 100% Offline Code Lookup</span>
+              <span className="text-[11px] text-slate-400">Ford • GM • Ram • Toyota</span>
             </div>
             <div className="flex gap-2">
               <Input
@@ -415,37 +252,22 @@ export default function CameraTowScanner({
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (isImeEnter(e)) {
                     e.preventDefault();
-                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                     handleManualDecode();
                   }
                 }}
                 aria-label="Enter OEM axle or RPO tow package code"
-                classNames={{
-                  input: "text-white font-mono text-xs",
-                  inputWrapper: "bg-slate-950/70 border-slate-700",
-                }}
+                classNames={{ input: "text-white font-mono text-xs", inputWrapper: "bg-slate-950/70 border-slate-700" }}
               />
-              <Button
-                size="sm"
-                color="secondary"
-                variant="flat"
-                onPress={handleManualDecode}
-                className="font-semibold shrink-0"
-              >
+              <Button size="sm" color="secondary" variant="flat" onPress={handleManualDecode} className="font-semibold shrink-0">
                 Decode Offline
               </Button>
             </div>
           </div>
 
-          {/* Status & Parsed Result Card */}
           {statusMessage && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="text-xs text-sky-300 bg-sky-950/40 border border-sky-800/60 rounded-lg px-3 py-2"
-            >
+            <div role="status" aria-live="polite" className="text-xs text-sky-300 bg-sky-950/40 border border-sky-800/60 rounded-lg px-3 py-2">
               {statusMessage}
             </div>
           )}
@@ -453,49 +275,21 @@ export default function CameraTowScanner({
           {scanResult && (
             <div className="bg-emerald-950/30 border border-emerald-700/60 rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                  ✓ Detected Vehicle &amp; Tow Specs
-                </span>
-                <Chip size="sm" color="success" variant="flat" className="text-[10px] uppercase">
-                  {scanResult.source.replace("_", " ")}
-                </Chip>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">✓ Detected Vehicle &amp; Tow Specs</span>
+                <Chip size="sm" color="success" variant="flat" className="text-[10px] uppercase">{scanResult.source.replace("_", " ")}</Chip>
               </div>
               <p className="text-sm font-semibold text-white">{scanResult.summary}</p>
               <div className="flex flex-wrap gap-2 pt-1">
-                {scanResult.axleRatio && (
-                  <Chip size="sm" variant="flat" color="warning">
-                    Axle: {scanResult.axleRatio}
-                  </Chip>
-                )}
-                {scanResult.towPackageName && (
-                  <Chip size="sm" variant="flat" color="primary">
-                    Package: {scanResult.towPackageName}
-                  </Chip>
-                )}
-                {scanResult.payloadLbs && (
-                  <Chip size="sm" variant="flat" color="success">
-                    Door-Jamb Payload: {scanResult.payloadLbs.toLocaleString()} lbs
-                  </Chip>
-                )}
-                {scanResult.hitchClass && (
-                  <Chip size="sm" variant="flat" color="secondary">
-                    Hitch: {scanResult.hitchClass}
-                  </Chip>
-                )}
-                {scanResult.hasBrakeController && (
-                  <Chip size="sm" variant="flat" color="success">
-                    ✓ Brake Controller
-                  </Chip>
-                )}
+                {detectedBadges.map((b) => (
+                  <Chip key={b.label} size="sm" variant="flat" color={b.color}>{b.label}</Chip>
+                ))}
               </div>
             </div>
           )}
         </ModalBody>
 
         <ModalFooter>
-          <Button variant="light" color="default" onPress={onClose}>
-            Cancel
-          </Button>
+          <Button variant="light" color="default" onPress={onClose}>Cancel</Button>
           <Button
             color="success"
             variant="shadow"

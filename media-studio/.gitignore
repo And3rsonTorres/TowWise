@@ -1,6 +1,7 @@
 # Heavy generated media intermediates (final web-optimized MP4s live in public/media/)
 .rendered-clips/
 **/audio/
+**/build/
 **/out/
 **/stills/
 **/sheet*.png
