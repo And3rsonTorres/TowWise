@@ -197,12 +197,12 @@ export default function TrailerAdvisor({
               </h3>
             </div>
             <Chip color="primary" variant="flat" size="sm" className="hidden sm:flex font-semibold">
-              v1.1 Unified Suite
+              v3 Telemetry Suite
             </Chip>
           </div>
           <p className="text-sm text-slate-300">
             Real-time multi-metric calculations for{" "}
-            <span className="text-amber-400 font-semibold">{vehicleName}</span>{" "}
+            <span className="text-teal-400 font-semibold">{vehicleName}</span>{" "}
             ({maxTowingCapacity.toLocaleString()} lbs rated).
           </p>
         </CardHeader>
@@ -254,7 +254,7 @@ export default function TrailerAdvisor({
               <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold block">
                 Hitch Class Required
               </span>
-              <p className="text-xl font-extrabold text-amber-400 mt-0.5">
+              <p className="text-xl font-extrabold text-teal-400 mt-0.5">
                 {hitchClassResult.hitchClass}
               </p>
               <span className="text-[11px] text-slate-300 block mt-1 font-medium">
@@ -906,7 +906,7 @@ export default function TrailerAdvisor({
                       <div>
                         <h5 className="text-sm font-bold text-white flex items-center gap-2">
                           <span>⚪ Hitch Ball Size:</span>
-                          <Chip size="sm" variant="flat" color="warning" className="font-bold text-xs">
+                          <Chip size="sm" variant="flat" color="primary" className="font-bold text-xs">
                             Active: {activeBallSize}
                           </Chip>
                         </h5>
@@ -918,7 +918,7 @@ export default function TrailerAdvisor({
                         <Button
                           size="sm"
                           variant="light"
-                          color="warning"
+                          color="primary"
                           className="text-xs h-7 font-semibold"
                           onPress={() => setSelectedBallSize(null)}
                         >
@@ -940,18 +940,18 @@ export default function TrailerAdvisor({
                             onClick={() => setSelectedBallSize(opt.size)}
                             className={`cursor-pointer text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between group ${
                               isSelected
-                                ? "bg-slate-900 border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/10"
+                                ? "bg-slate-900 border-teal-400 ring-2 ring-teal-400/40 shadow-lg shadow-teal-500/10"
                                 : "bg-slate-900/60 border-slate-700/80 hover:bg-slate-900 hover:border-slate-500"
                             }`}
                           >
                             <div>
                               <div className="flex justify-between items-start gap-1 mb-1.5">
-                                <span className="text-xs font-bold text-white group-hover:text-amber-200 transition-colors flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-white group-hover:text-teal-200 transition-colors flex items-center gap-1.5">
                                   <span className="text-sm">⚪</span> {opt.label}
                                 </span>
                                 <div className="flex items-center gap-1">
                                   {isRecommended && (
-                                    <Chip size="sm" color="warning" variant="solid" className="text-[10px] font-extrabold h-5 px-1">
+                                    <Chip size="sm" color="primary" variant="solid" className="text-[10px] font-extrabold h-5 px-1">
                                       ★ Recommended
                                     </Chip>
                                   )}

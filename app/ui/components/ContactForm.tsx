@@ -123,8 +123,8 @@ const ContactForm: React.FC<ContactFormProps> = ({
 
           {/* If feedback relates to a specific vehicle */}
           {vehicleContext && (vehicleContext.Make || vehicleContext.Model) && (
-            <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-200">
+            <div className="mb-4 p-3 bg-teal-500/10 border border-teal-500/30 rounded-xl flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-200">
                 <span>📌</span>
                 <span>
                   Referencing: <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong>
@@ -133,7 +133,7 @@ const ContactForm: React.FC<ContactFormProps> = ({
               <Button
                 size="sm"
                 variant="light"
-                color="warning"
+                color="primary"
                 className="h-6 text-xs"
                 onPress={() => {
                   setVehicleContext(null);

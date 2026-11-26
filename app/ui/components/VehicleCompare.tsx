@@ -87,7 +87,7 @@ export default function VehicleCompare({
                           <p className="font-bold text-white text-base">
                             {v.Year} {v.Make} {v.Model}
                           </p>
-                          <p className="text-xs text-amber-400 font-medium">
+                          <p className="text-xs text-teal-400 font-medium">
                             {v.Trim?.[0]?.TrimName || "Standard"}
                           </p>
                         </div>

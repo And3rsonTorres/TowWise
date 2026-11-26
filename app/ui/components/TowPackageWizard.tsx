@@ -292,10 +292,10 @@ export default function TowPackageWizard({
               {/* Potential Max with Tow Package (when range exists) */}
               {!summary.isExactMatch && (
                 <div className="sm:border-l sm:border-slate-800 sm:pl-4">
-                  <span className="text-[11px] uppercase tracking-wider font-bold text-amber-400 block">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-teal-400 block">
                     Potential Max with Factory Tow Package
                   </span>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-teal-300 mt-1">
                     Up to {formatWeight(summary.potentialMaxCapacity)}
                   </p>
                 </div>

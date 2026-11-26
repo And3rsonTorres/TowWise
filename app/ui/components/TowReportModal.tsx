@@ -102,7 +102,7 @@ export default function TowReportModal({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 bg-slate-800/40 rounded-lg border border-slate-700 text-center">
               <span className="text-xs text-slate-400 block font-bold">Max Rated Capacity</span>
-              <p className="text-xl font-bold text-amber-400 mt-0.5">{maxTow.toLocaleString()} lbs</p>
+              <p className="text-xl font-bold text-teal-400 mt-0.5">{maxTow.toLocaleString()} lbs</p>
             </div>
             <div className="p-3 bg-slate-800/40 rounded-lg border border-slate-700 text-center">
               <span className="text-xs text-slate-400 block font-bold">80% Safety Ceiling</span>

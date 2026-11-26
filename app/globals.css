@@ -2,12 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --tow-teal: #14b8a6;
+  --tow-teal-bright: #2dd4bf;
+  --tow-slate-canvas: #0b1120;
+  --tow-slate-surface: #0f172a;
+  --tow-slate-border: #1e293b;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(7 12 23 / 0.78);
+  backdrop-filter: blur(6px);
+}
+
+/* Top-layer discrete entry/exit transitions when motion is preferred */
+dialog.tow-guide-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-inline-size: min(94dvw, 48rem);
+  max-block-size: 90dvh;
+  overflow: visible;
+}
+
+dialog.tow-guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.tow-guide-dialog {
+    opacity: 0;
+    translate: 0 12px;
+    transition:
+      opacity 0.2s ease-out,
+      translate 0.2s ease-out,
+      display 0.2s ease-out,
+      overlay 0.2s ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.tow-guide-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    dialog.tow-guide-dialog[open] {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}
+
 @media print {
   body {
     background: white !important;
     color: black !important;
   }
 
+  header,
   nav,
   footer,
   button,
@@ -32,4 +95,3 @@
     background: transparent !important;
   }
 }
-

@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "TowWise · Vehicle Towing & Safety Advisor",
     short_name: "TowWise",
     description:
-      "Instant offline towing capacity advisor, 80% safety rule, trailer compatibility, hitch drop calculator, and US VIN decoder.",
+      "Instant offline towing capacity advisor, 80% safety rule, door-jamb sticker scanner, WDH hitch leveling simulator, and US VIN decoder.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0B1D28",
-    theme_color: "#1E3A47",
+    background_color: "#0B1120",
+    theme_color: "#0B1120",
     orientation: "portrait-primary",
     icons: [
       {

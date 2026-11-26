@@ -191,7 +191,7 @@ const TowingTable: React.FC<TowingTableProps> = ({ vehicle }) => {
                   {vehicle.Year} {vehicle.Make} {vehicle.Model}
                 </h1>
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-                  <h2 className="text-lg sm:text-xl font-semibold text-warning px-4 py-1 bg-amber-500/10 rounded-full inline-block border border-amber-500/20">
+                  <h2 className="text-lg sm:text-xl font-semibold text-teal-300 px-4 py-1 bg-teal-500/15 rounded-full inline-block border border-teal-500/35">
                     {TrimName}
                   </h2>
                   <Button

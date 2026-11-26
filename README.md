@@ -18,13 +18,13 @@
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
   <a href="https://vpic.nhtsa.dot.gov/"><img src="https://img.shields.io/badge/NHTSA_vPIC-0284C7?style=for-the-badge&logo=speedtest&logoColor=white" alt="NHTSA vPIC" /></a>
-  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-1E3A47?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
+  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-14B8A6?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
 </p>
 
 <p align="center">
   <!-- Verified Performance & Stats Badges with Official Colors -->
   <img src="https://img.shields.io/badge/Verified_Vehicles-2%2C510%2B-00ED64?style=flat-square&logo=mongodb&logoColor=white" alt="2510+ Verified Vehicles" />
-  <img src="https://img.shields.io/badge/Model_Years-2000--2026-F59E0B?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
+  <img src="https://img.shields.io/badge/Model_Years-2000--2026-14B8A6?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
   <img src="https://img.shields.io/badge/Automakers-30_Brands-0055FF?style=flat-square&logo=subaru&logoColor=white" alt="30 Automakers" />
   <img src="https://img.shields.io/badge/Offline_Engine-100%25_Local-0284C7?style=flat-square&logo=cloudflarepages&logoColor=white" alt="100% Offline Engine" />
   <img src="https://img.shields.io/badge/SSR_Shell_Latency-%3C_2.5ms-8B5CF6?style=flat-square&logo=fastapi&logoColor=white" alt="Sub-2.5ms Latency" />
@@ -34,16 +34,16 @@
 ---
 
 > [!NOTE]
-> ### 🚀 Upcoming Milestone: TowWise v2.0
+> ### 🚀 TowWise v3 · Telemetry Teal Suite
 > <p align="center">
->   <img src="Rebrand/media/towwise-retro-adventure.jpg" alt="TowWise v2.0" width="620" style="border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.35);" />
+>   <img src="public/opengraph-image.png" alt="TowWise v3 Towing Telemetry & Safety Suite" width="680" style="border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.35);" />
 > </p>
 >
-> Following our v1.2 release and official brand refresh, development is underway for **TowWise v2.0**! The next major milestone expands TowWise into a complete trailering companion:
-> - 🚗 **"My Saved Rigs" (Local Storage Garage)**: Save personal vehicles, trailer setups, tongue weights, and gear presets locally for instant 1-click retrieval without retyping specs.
-> - 📋 **Interactive Pre-Departure Safety Checklist**: Guided mobile checklist with interactive confirmations (crossed safety chains, breakaway cable test, emergency electric brake battery check, cold tire PSI, lights test).
-> - ⛰️ **Tow Route Elevation & Grade Warning Engine**: Visual grade advisory predicting transmission fluid heat-soak and brake fade on steep mountain passes.
-> - 📦 **Offline Fleet & Comparison Manager**: Compare multiple vehicle configurations side-by-side with full offline PWA caching.
+> **TowWise v3** unifies vehicle towing telemetry, field hardware verification, and offline safety tools in a clean **Telemetry Teal & Deep Slate** design system:
+> - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos.
+> - 🧩 **Adaptive Multi-Package Tow Wizard**: Narrow down factory tow packages, drivetrains, cab/bed configs, and axle ratios with conservative safe defaults.
+> - ⚖️ **Weight Distribution Hitch (WDH) & Drop Simulator**: Interactive trunnion-bar tensioning, Front Axle Load Restoration (FALR), and selectable commercial ball mount hardware.
+> - 🌲 **100% Offline PWA Field Mode**: Pre-cached application shell, local NHTSA vPIC VIN decoding, and offline safety calculations.
 
 ---
 
