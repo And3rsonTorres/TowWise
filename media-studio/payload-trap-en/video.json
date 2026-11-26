@@ -1,0 +1,26 @@
+{
+  "title": "The 10,000 lb Payload Trap",
+  "theme": "midnight",
+  "size": "shorts",
+  "language": "en",
+  "voice": "am_michael",
+  "pace": 1.14,
+  "music": true,
+  "captions": "bold",
+  "transition": "push",
+  "watermark": false,
+  "cover": "hook@1.5",
+  "targetSeconds": 50,
+  "brand": {
+    "background": "#0B1120",
+    "accent": "#14B8A6",
+    "headline": "Inter"
+  },
+  "heard": {
+    "towwise": ["tow wise", "toe wise", "tall wise", "toweyes"],
+    "four": ["for"],
+    "jamb": ["jam"],
+    "a thousand": ["1000", "1,000"]
+  },
+  "defaults": "0.6"
+}

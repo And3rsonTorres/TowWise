@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>TowWise Stick-Figure Cartoon — The 10,000 lb Payload Trap (9:16)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #7dd3fc; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/**
+ * Code-rendered 9:16 stick-figure cartoon engine (shorts-and-guides / stick-figure style).
+ * Bright cartoon daylight world, thick #221c22 ink outlines, expressive big-head stick characters,
+ * slow push-in + handheld camera drift, whip transition, impact burst + camera shake + flash.
+ * All faces & key props stay inside Instagram/Shorts safe area (x 100..980, y 220..1200)
+ * leaving y 1240..1500 clear for burned-in synced captions.
+ */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const lang = params.get("lang") || "en";
+  const isEs = lang === "es";
+
+  const TEXT = {
+    brochureTop: isEs ? "FOLLETO OFICIAL" : "TRUCK BROCHURE",
+    brochureBig: "10,000 LB",
+    brochureSub: isEs ? "REMOLQUE MÁX." : "MAX TOW RATING",
+    trailerTag: "9,000 LB",
+    familyTag: isEs ? "FAMILIA +600 LB" : "FAMILY +600 LB",
+    gearTag: isEs ? "EQUIPO +250 LB" : "GEAR +250 LB",
+    hitchTag: isEs ? "WDH +100 LB" : "WDH +100 LB",
+    tongueTag: isEs ? "LENGUA +1,080 LB" : "TONGUE +1,080 LB",
+    meterTitle: isEs ? "CARGA ÚTIL (PUERTA): 1,650 LB" : "DOOR-JAMB PAYLOAD: 1,650 LB",
+    overloaded: isEs ? "¡SOBRECARGA! +380 LB" : "OVERLOADED! +380 LB",
+    safeCheck: isEs ? "9,000 < 10,000 ✓" : "9,000 < 10,000 ✓",
+  };
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const W = 1080, H = 1920;
+  const INK = "#221c22";
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOut3 = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutBack = (t) => {
+    const x = clamp(t);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  function roundRect(x, y, w, h, r, fill, stroke = INK, lw = 7) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function drawSkyAndRoad(t, roadY = 1130) {
+    // Bright cartoon daylight sky
+    const sky = ctx.createLinearGradient(0, 0, 0, roadY);
+    sky.addColorStop(0, "#38bdf8");
+    sky.addColorStop(0.55, "#7dd3fc");
+    sky.addColorStop(1, "#e0f2fe");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sun with playful cartoon rays
+    ctx.save();
+    ctx.translate(880, 310);
+    ctx.rotate(t * 0.15);
+    ctx.fillStyle = "#fde047";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 70, Math.sin(a) * 70);
+      ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Fluffy cartoon clouds drifting deterministically
+    const clouds = [
+      { x: ((180 + t * 14) % 1300) - 110, y: 310, s: 1.0 },
+      { x: ((620 + t * 9) % 1300) - 110, y: 390, s: 0.78 },
+    ];
+    for (const cl of clouds) {
+      ctx.save();
+      ctx.translate(cl.x, cl.y);
+      ctx.scale(cl.s, cl.s);
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.arc(42, -14, 44, 0, Math.PI * 2);
+      ctx.arc(88, 0, 34, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-10, -2, 108, 36);
+      ctx.restore();
+    }
+
+    // Green rolling hills
+    ctx.fillStyle = "#4ade80";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-40, roadY);
+    ctx.quadraticCurveTo(260, roadY - 220, 580, roadY - 80);
+    ctx.quadraticCurveTo(860, roadY - 210, 1140, roadY - 40);
+    ctx.lineTo(1140, roadY + 40);
+    ctx.lineTo(-40, roadY + 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Foreground meadow & asphalt road
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(0, roadY - 30, W, H - roadY + 30);
+
+    // Asphalt highway
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(0, roadY, W, 190);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(0, roadY); ctx.lineTo(W, roadY);
+    ctx.moveTo(0, roadY + 190); ctx.lineTo(W, roadY + 190);
+    ctx.stroke();
+
+    // Road center stripes
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 10;
+    ctx.setLineDash([48, 38]);
+    ctx.beginPath();
+    ctx.moveTo(0, roadY + 95);
+    ctx.lineTo(W, roadY + 95);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Darker clean lower apron below road for captions contrast
+    const apron = ctx.createLinearGradient(0, roadY + 190, 0, H);
+    apron.addColorStop(0, "#0f172a");
+    apron.addColorStop(1, "#070c17");
+    ctx.fillStyle = apron;
+    ctx.fillRect(0, roadY + 190, W, H - (roadY + 190));
+  }
+
+  function drawStickPerson(x, y, scale = 1, opts = {}) {
+    const {
+      mood = "happy", // happy | proud | shocked
+      leftArmAngle = -0.6,
+      rightArmAngle = 0.6,
+      bounce = 0,
+      hat = false,
+    } = opts;
+
+    ctx.save();
+    ctx.translate(x, y + bounce);
+    ctx.scale(scale, scale);
+
+    // Soft contact shadow
+    ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 128, 42, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = INK;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 11;
+
+    // Legs
+    ctx.beginPath();
+    ctx.moveTo(0, 48); ctx.lineTo(-26, 124);
+    ctx.moveTo(0, 48); ctx.lineTo(26, 124);
+    ctx.stroke();
+
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(0, -34); ctx.lineTo(0, 48);
+    ctx.stroke();
+
+    // Left Arm
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(Math.cos(leftArmAngle) * 58, -18 + Math.sin(leftArmAngle) * 58);
+    ctx.stroke();
+
+    // Right Arm
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(Math.cos(rightArmAngle) * 58, -18 + Math.sin(rightArmAngle) * 58);
+    ctx.stroke();
+
+    // Big White Cartoon Head
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, -78, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    // Cap
+    if (hat) {
+      ctx.fillStyle = "#14b8a6";
+      ctx.beginPath();
+      ctx.arc(0, -90, 44, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(22, -90); ctx.lineTo(66, -90);
+      ctx.lineWidth = 10;
+      ctx.stroke();
+    }
+
+    // Face Expressions
+    ctx.fillStyle = INK;
+    ctx.lineWidth = 5;
+    if (mood === "shocked") {
+      // Wide scared eyes + O mouth + sweat drop
+      ctx.beginPath();
+      ctx.arc(-14, -84, 7, 0, Math.PI * 2);
+      ctx.arc(16, -84, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-26, -104); ctx.lineTo(-4, -96);
+      ctx.moveTo(28, -104); ctx.lineTo(6, -96);
+      ctx.stroke();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.ellipse(2, -58, 12, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Sweat drop
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(-54, -92); ctx.lineTo(-62, -74); ctx.arc(-54, -74, 8, Math.PI, 0, true); ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    } else {
+      // Happy / proud eyes & grin
+      ctx.beginPath();
+      ctx.arc(-13, -84, 5.5, 0, Math.PI * 2);
+      ctx.arc(15, -84, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(1, -72, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawTruckAndTrailer(x, y, squatDeg = 0, rearDropPx = 0, showPassengers = 0, showGear = false, showHitch = false) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Contact shadow on asphalt
+    ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(380, 140, 390, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // PICKUP TRUCK (left side, x: 40..390) pivoted around front axle (115, 118) when overloaded!
+    ctx.save();
+    ctx.translate(115, 118);
+    ctx.rotate((squatDeg * Math.PI) / 180);
+    ctx.translate(-115, -118 + rearDropPx * 0.25);
+
+    // Truck body (Teal-slate pickup so it matches brand without Chevy gold)
+    ctx.fillStyle = "#0d9488";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(26, 108);
+    ctx.lineTo(26, 42);
+    ctx.lineTo(95, 36);
+    ctx.lineTo(135, -24);
+    ctx.lineTo(246, -24);
+    ctx.lineTo(262, 32);
+    ctx.lineTo(385, 32);
+    ctx.lineTo(392, 108);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Windows
+    ctx.fillStyle = "#bae6fd";
+    ctx.beginPath();
+    ctx.moveTo(142, -12); ctx.lineTo(234, -12); ctx.lineTo(246, 32); ctx.lineTo(116, 32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Family stick heads inside truck cab!
+    for (let i = 0; i < showPassengers; i++) {
+      const px = 148 + i * 28;
+      const py = 12 - (i % 2) * 5;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(px, py, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(px - 4, py - 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(px + 4, py - 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cooler & camping gear inside truck bed!
+    if (showGear) {
+      roundRect(274, -4, 52, 36, 6, "#ef4444", INK, 6);
+      roundRect(330, 4, 42, 28, 5, "#fb923c", INK, 6);
+    }
+
+    // Rear Hitch & WDH bar
+    roundRect(386, 84, 34, 18, 4, showHitch ? "#2dd4bf" : "#475569", INK, 6);
+    ctx.restore();
+
+    // Truck wheels (stay anchored on road!)
+    for (const wx of [115, 325]) {
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(wx, 118, 36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(wx, 118, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // TRAVEL TRAILER (right side, x: 455..755)
+    ctx.save();
+    ctx.translate(615, 118);
+    ctx.rotate((-squatDeg * 0.65 * Math.PI) / 180);
+    ctx.translate(-615, -118);
+
+    // Tongue bar connecting to truck hitch
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(412, 95 + rearDropPx);
+    ctx.lineTo(476, 95);
+    ctx.stroke();
+
+    // Big Box Camper Body
+    roundRect(474, -44, 286, 146, 22, "#f8fafc", INK, 8);
+    // Teal stripe on camper
+    ctx.fillStyle = "#14b8a6";
+    ctx.fillRect(480, 42, 274, 20);
+    // Camper window
+    roundRect(584, -18, 72, 42, 8, "#bae6fd", INK, 6);
+    // Big 9,000 LB weight badge on trailer
+    roundRect(496, -24, 134, 38, 8, "#0f172a", INK, 5);
+    ctx.fillStyle = "#2dd4bf";
+    ctx.font = "900 24px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(TEXT.trailerTag, 563, 3);
+    ctx.restore();
+
+    // Trailer wheels
+    for (const wx of [595, 650]) {
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(wx, 118, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(wx, 118, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawImpactBurst(cx, cy, prog) {
+    if (prog <= 0 || prog >= 1) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    const scale = lerp(0.4, 1.35, easeOut3(prog));
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 1 - prog;
+    ctx.fillStyle = "#f43f5e";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    const spikes = 10;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? 115 : 58;
+      const a = (i * Math.PI) / spikes;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Beat 1 (0..5s): Proud driver with 10,000 LB brochure + huge trailer
+  // Beat 2 (5..14s): Whip cut -> family + gear + WDH + 1,080 lb tongue anvil slam -> OVERLOADED!
+  const DURATION = 14.0;
+
+  window.renderAt = function renderAt(t) {
+    ctx.clearRect(0, 0, W, H);
+
+    // Handheld camera drift (pure sin/cos deterministic)
+    const driftX = Math.sin(t * 1.4) * 5;
+    const driftY = Math.cos(t * 1.1) * 4;
+
+    if (t < 5.0) {
+      // ===== BEAT 1: HOOK (0.0s - 5.0s) =====
+      const lt = t;
+      const push = lerp(1.0, 1.07, clamp(lt / 5.0));
+
+      ctx.save();
+      ctx.translate(W / 2 + driftX, H / 2 + driftY);
+      ctx.scale(push, push);
+      ctx.translate(-W / 2, -H / 2);
+
+      drawSkyAndRoad(t, 1080);
+
+      // Truck + trailer sitting right behind driver
+      drawTruckAndTrailer(180, 960, 0, 0, 0, false, false);
+
+      // Expressive proud stick-figure driver in foreground left (inside safe zone x: 250, y: 950)
+      const wave = Math.sin(lt * 5.2) * 0.25;
+      drawStickPerson(240, 1020, 1.35, {
+        mood: "proud",
+        leftArmAngle: 2.3,
+        rightArmAngle: -0.75 + wave,
+        bounce: Math.abs(Math.sin(lt * 4.2)) * -7,
+        hat: true,
+      });
+
+      // Giant Truck Brochure Card popping in at t=0.2s (y: 350..620, well inside safe area!)
+      const cardPop = easeOutBack(clamp((lt - 0.15) / 0.55));
+      ctx.save();
+      ctx.translate(540, 485);
+      ctx.scale(cardPop, cardPop);
+      ctx.rotate(-0.04);
+      roundRect(-310, -130, 620, 260, 26, "#ffffff", INK, 9);
+      roundRect(-286, -108, 572, 54, 12, "#0f172a", null, 0);
+      ctx.fillStyle = "#2dd4bf";
+      ctx.font = "800 28px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(TEXT.brochureTop, 0, -72);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 84px Inter, sans-serif";
+      ctx.fillText(TEXT.brochureBig, 0, 32);
+
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "800 32px Inter, sans-serif";
+      ctx.fillText(TEXT.brochureSub, 0, 88);
+
+      // Green checkmark pill pops at t=2.1s ("9,000 < 10,000 ✓") clearly below MAX TOW RATING
+      if (lt > 2.1) {
+        const chkPop = easeOutBack(clamp((lt - 2.1) / 0.4));
+        ctx.save();
+        ctx.translate(155, 152);
+        ctx.scale(chkPop, chkPop);
+        ctx.rotate(0.06);
+        roundRect(-170, -34, 340, 68, 16, "#10b981", INK, 6);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 30px Inter, sans-serif";
+        ctx.fillText(TEXT.safeCheck, 0, 10);
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.restore();
+
+      // Whip transition blur out during 4.75..5.0s
+      if (lt > 4.75) {
+        const wp = (lt - 4.75) / 0.25;
+        ctx.fillStyle = `rgba(11, 17, 32, ${wp * 0.85})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    } else {
+      // ===== BEAT 2: MECHANISM — THE PAYLOAD CRUSH (5.0s - 14.0s) =====
+      const lt = t - 5.0; // 0..9s
+
+      // Load arrival timings
+      const famOn = lt >= 0.8;
+      const gearOn = lt >= 2.2;
+      const hitchOn = lt >= 3.4;
+      const tongueDrop = clamp((lt - 4.4) / 0.45);
+      const impacted = lt >= 4.85;
+      const impactAge = Math.max(0, lt - 4.85);
+
+      // Shake camera on heavy tongue anvil impact!
+      const shakeDecay = impacted ? Math.exp(-impactAge * 5.2) : 0;
+      const shakeX = Math.sin(impactAge * 62) * 26 * shakeDecay;
+      const shakeY = Math.cos(impactAge * 48) * 20 * shakeDecay;
+
+      const push = lerp(1.02, 1.09, clamp(lt / 9.0));
+
+      ctx.save();
+      ctx.translate(W / 2 + driftX + shakeX, H / 2 + driftY + shakeY);
+      ctx.scale(push, push);
+      ctx.translate(-W / 2, -H / 2);
+
+      drawSkyAndRoad(t, 1080);
+
+      // Compute progressive squat & payload total
+      let payload = 0;
+      if (famOn) payload += 600 * easeOut3((lt - 0.8) / 0.45);
+      if (gearOn) payload += 250 * easeOut3((lt - 2.2) / 0.45);
+      if (hitchOn) payload += 100 * easeOut3((lt - 3.4) / 0.35);
+      if (impacted) payload += 1080 * easeOut3(impactAge / 0.35);
+
+      const squatDeg = impacted
+        ? lerp(3.5, 11.5, easeOut3(impactAge / 0.3))
+        : (payload / 1650) * 3.5;
+      const rearDropPx = impacted
+        ? lerp(10, 34, easeOut3(impactAge / 0.3))
+        : (payload / 1650) * 10;
+
+      // Truck & Trailer centered clearly
+      drawTruckAndTrailer(145, 960, squatDeg, rearDropPx, famOn ? 4 : 0, gearOn, hitchOn);
+
+      // Shocked driver standing to the left of the truck
+      drawStickPerson(155, 1035, 1.15, {
+        mood: impacted ? "shocked" : "happy",
+        leftArmAngle: impacted ? -2.2 : 2.3,
+        rightArmAngle: impacted ? -0.9 : 0.7,
+        bounce: impacted ? Math.sin(impactAge * 18) * 6 * shakeDecay : 0,
+        hat: true,
+      });
+
+      // Giant dropping 1,080 LB TONGUE weight block slamming onto the hitch!
+      if (lt >= 4.35) {
+        const anvilY = lerp(520, 935, Math.pow(tongueDrop, 2));
+        ctx.save();
+        ctx.translate(548, anvilY);
+        roundRect(-156, -42, 312, 82, 16, "#f43f5e", INK, 8);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 26px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(TEXT.tongueTag, 0, 9);
+        ctx.restore();
+      }
+
+      // Impact comic burst!
+      if (impacted) {
+        drawImpactBurst(548, 1020, clamp(impactAge / 0.75));
+      }
+
+      // TOP SAFE-ZONE PAYLOAD TELEMETRY METER (y: 290..560)
+      roundRect(120, 290, 840, 255, 28, "#0f172a", INK, 9);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "800 26px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(TEXT.meterTitle, 160, 342);
+
+      // Live numeric counter
+      ctx.fillStyle = payload > 1650 ? "#fb7185" : "#2dd4bf";
+      ctx.font = "900 42px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`${Math.round(payload).toLocaleString()} LB`, 920, 346);
+
+      // Meter bar track
+      roundRect(160, 372, 760, 56, 16, "#1e293b", "#334155", 4);
+      const fillW = clamp(payload / 1650, 0, 1.0) * 752;
+      if (fillW > 8) {
+        roundRect(164, 376, fillW, 48, 12, payload > 1650 ? "#f43f5e" : "#14b8a6", null, 0);
+      }
+
+      // Weight chips row
+      const pills = [
+        { show: famOn, label: TEXT.familyTag, bg: "#0284c7" },
+        { show: gearOn, label: TEXT.gearTag, bg: "#f97316" },
+        { show: hitchOn, label: TEXT.hitchTag, bg: "#64748b" },
+      ];
+      let px = 160;
+      for (const pl of pills) {
+        if (!pl.show) continue;
+        roundRect(px, 452, 238, 54, 14, pl.bg, INK, 5);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 23px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pl.label, px + 119, 487);
+        px += 254;
+      }
+
+      // Giant RED OVERLOADED STAMP slamming onto frame after impact!
+      if (impacted) {
+        const stampPop = easeOutBack(clamp(impactAge / 0.35));
+        ctx.save();
+        ctx.translate(540, 675);
+        ctx.scale(stampPop, stampPop);
+        ctx.rotate(-0.06);
+        roundRect(-320, -64, 640, 128, 22, "#e11d48", INK, 9);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 50px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(TEXT.overloaded, 0, 18);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Brief impact flash (under 3 flashes/sec limit: single 0.15s flash)
+      if (impacted && impactAge < 0.16) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(1 - impactAge / 0.16) * 0.45})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+  };
+
+  window.DURATION = DURATION;
+  window.renderAt(0);
+})();
+</script>
+</body>
+</html>

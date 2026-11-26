@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TowWise v3 — Telemetry Teal End Card (16:9)</title>
+<style>
+  :root {
+    --teal: #14b8a6;
+    --teal-lit: #2dd4bf;
+    --slate-deep: #070c17;
+    --ink: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--slate-deep);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 75% at 50% 48%, #13283d 0%, #0b1120 54%, #060a14 100%);
+  }
+  #world {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    transform-origin: 50% 50%;
+  }
+  .headline {
+    font-size: 98px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-align: center;
+    color: #ffffff;
+    max-width: 1460px;
+  }
+  .headline span {
+    color: var(--teal-lit);
+  }
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 48px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid rgba(45, 212, 191, 0.65);
+    box-shadow: 0 22px 60px rgba(20, 184, 166, 0.25);
+  }
+  .cta-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--teal-lit);
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.9);
+  }
+  .cta-url {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  .cta-meta {
+    font-size: 30px;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.02em;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 80% 74% at 50% 50%, transparent 45%, rgba(4, 7, 15, 0.82) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div class="headline" id="headline">Tow confident.<br/><span>100% offline.</span></div>
+    <div class="cta-pill" id="pill">
+      <span class="cta-dot"></span>
+      <span class="cta-url">TowWise</span>
+    </div>
+    <div class="cta-meta" id="meta">Free PWA · Zero Account · Interactive Guides Built In</div>
+  </div>
+  <div class="vignette"></div>
+</div>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const lang = params.get("lang") || "en";
+  if (lang === "es") {
+    document.getElementById("headline").innerHTML = "Remolca seguro.<br/><span>100% sin conexión.</span>";
+    document.getElementById("meta").textContent = "PWA Gratis · Sin Cuenta · Guías Interactivas Incluidas";
+  }
+
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOut4 = (t) => 1 - Math.pow(1 - clamp(t), 4);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const world = document.getElementById("world");
+  const headline = document.getElementById("headline");
+  const pill = document.getElementById("pill");
+  const meta = document.getElementById("meta");
+
+  const DURATION = 7.0;
+
+  window.renderAt = function renderAt(t) {
+    const camScale = lerp(0.95, 1.03, clamp(t / DURATION));
+    world.style.transform = `scale(${camScale.toFixed(4)})`;
+
+    const hIn = easeOut4((t - 0.15) / 0.85);
+    headline.style.opacity = hIn.toFixed(3);
+    headline.style.transform = `translate3d(0, ${lerp(36, 0, hIn).toFixed(1)}px, 0)`;
+
+    const pIn = easeOut4((t - 0.85) / 0.85);
+    pill.style.opacity = pIn.toFixed(3);
+    pill.style.transform = `translate3d(0, ${lerp(28, 0, pIn).toFixed(1)}px, 0) scale(${lerp(0.9, 1, pIn).toFixed(4)})`;
+
+    const mIn = easeOut4((t - 1.45) / 0.75);
+    meta.style.opacity = mIn.toFixed(3);
+    meta.style.transform = `translate3d(0, ${lerp(20, 0, mIn).toFixed(1)}px, 0)`;
+  };
+
+  window.DURATION = DURATION;
+  window.renderAt(0);
+  if (!params.has("clean")) {
+    let start = performance.now();
+    (function loop(now) {
+      window.renderAt(((now - start) / 1000) % DURATION);
+      requestAnimationFrame(loop);
+    })(start);
+  }
+})();
+</script>
+</body>
+</html>

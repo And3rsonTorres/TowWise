@@ -77,7 +77,7 @@ function LazyBilingualVideoCard({
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/35">
-            {item.aspect} · ~{item.durationSec}s · {lang.toUpperCase()}
+            {item.aspect} · {track.durationSec}s · {lang.toUpperCase()}
           </span>
           <span className="text-[11px] font-mono text-slate-400">
             {item.enginesBadge}
@@ -164,14 +164,14 @@ export default function GuidesHubClient() {
   return (
     <main className="w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-10 flex-1">
       {/* Page Hero */}
-      <section className="space-y-3 text-center max-w-3xl mx-auto">
+      <section className="space-y-3 text-center max-w-3xl mx-auto bg-[#0B1120]/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
         <span className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-teal-400">
           TowWise Field Training &amp; Visual Studio
         </span>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white">
           Interactive Towing <span className="text-teal-400">Guides</span>
         </h1>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
           Master door-jamb payload limits, trailer sway physics, hitch drop measurement, and WDH leveling. Interactive micro-guides run 100% offline in the field; narrated EN &amp; ES walkthroughs stream on demand.
         </p>
         <div className="pt-1">
@@ -186,7 +186,7 @@ export default function GuidesHubClient() {
 
       {/* Section 1: 4 Offline-First Interactive Micro-Guides */}
       <section aria-labelledby="offline-guides-heading" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3 bg-[#0B1120]/75 backdrop-blur-md border border-slate-800/70 rounded-xl px-4 py-3">
           <div>
             <h2
               id="offline-guides-heading"
@@ -194,11 +194,11 @@ export default function GuidesHubClient() {
             >
               Offline-Ready Interactive Micro-Guides
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
               Cached directly in your browser — zero buffering at boat ramps, dealerships, or trailheads.
             </p>
           </div>
-          <span className="text-[11px] font-mono font-bold text-teal-300 bg-teal-500/15 border border-teal-500/35 px-3 py-1 rounded-full">
+          <span className="text-[11px] font-mono font-bold text-teal-300 bg-[#0B2529] border border-teal-500/50 px-3 py-1 rounded-full">
             4 / 4 · 100% Offline Ready
           </span>
         </div>
@@ -221,8 +221,8 @@ export default function GuidesHubClient() {
                 onClick={() => setActiveGuide(id)}
                 className={`text-left p-3.5 rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
                   selected
-                    ? "bg-teal-500/15 border-teal-400/70 text-white shadow-lg shadow-black/30"
-                    : "bg-[#0F172A]/90 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white"
+                    ? "bg-[#0B262B]/95 border-teal-400 text-white shadow-lg shadow-black/40"
+                    : "bg-[#0F172A]/95 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] font-mono mb-1">
@@ -270,7 +270,7 @@ export default function GuidesHubClient() {
 
       {/* Section 2: Bilingual Narrated Walkthrough & Short Showcase */}
       <section aria-labelledby="video-studio-heading" className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0B1120]/75 backdrop-blur-md border border-slate-800/70 rounded-xl px-4 py-3">
           <div>
             <h2
               id="video-studio-heading"
@@ -278,7 +278,7 @@ export default function GuidesHubClient() {
             >
               Narrated Walkthrough &amp; Safety Short
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
               Bilingual English &amp; Spanish local Kokoro voiceover with synced captions. Lazy-loaded to conserve mobile bandwidth.
             </p>
           </div>

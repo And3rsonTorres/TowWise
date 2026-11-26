@@ -1,0 +1,26 @@
+{
+  "title": "Guía Completa de TowWise v3",
+  "theme": "midnight",
+  "size": "16:9",
+  "fps": 24,
+  "language": "es",
+  "voice": "em_alex",
+  "pace": 1.05,
+  "music": true,
+  "captions": "auto",
+  "transition": "push",
+  "watermark": false,
+  "targetSeconds": 88,
+  "brand": {
+    "background": "#0B1120",
+    "accent": "#14B8A6",
+    "headline": "Inter"
+  },
+  "heard": {
+    "towwise": ["tow wise", "to wise", "touais", "toguais", "tauais", "toweis", "todo guais", "tou guais"],
+    "rpo": ["r p o", "erre pe o"],
+    "vin": ["v i n", "bin", "fin"],
+    "listas": ["lista"]
+  },
+  "defaults": "0.6"
+}

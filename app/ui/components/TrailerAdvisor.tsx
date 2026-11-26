@@ -559,7 +559,7 @@ export default function TrailerAdvisor({
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-base font-bold text-white flex items-center gap-2">
+                        <h4 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
                           <span>📦 Total Vehicle Payload Utilization</span>
                           <Chip
                             color={
@@ -571,7 +571,7 @@ export default function TrailerAdvisor({
                             }
                             variant="flat"
                             size="sm"
-                            className="font-semibold"
+                            className="font-semibold max-w-full"
                           >
                             {payloadResult.statusText}
                           </Chip>

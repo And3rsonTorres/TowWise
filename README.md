@@ -43,7 +43,8 @@
 > - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos.
 > - 🧩 **Adaptive Multi-Package Tow Wizard**: Narrow down factory tow packages, drivetrains, cab/bed configs, and axle ratios with conservative safe defaults.
 > - ⚖️ **Weight Distribution Hitch (WDH) & Drop Simulator**: Interactive trunnion-bar tensioning, Front Axle Load Restoration (FALR), and selectable commercial ball mount hardware.
-> - 🌲 **100% Offline PWA Field Mode**: Pre-cached application shell, local NHTSA vPIC VIN decoding, and offline safety calculations.
+> - 🧭 **Offline Interactive Micro-Guides & `/guides` Hub**: 4 contextual native `<dialog>` micro-guides (Door-Jamb/RPO Scan, Sway Physics, Hitch Drop & WDH, 80% & Payload Trap) plus bilingual EN/ES narrated videos.
+> - 🌲 **100% Offline PWA Field Mode**: Pre-cached application shell, local NHTSA vPIC VIN decoding, and offline safety calculations (narrated MP4s stream on demand to keep offline cache tiny).
 
 ---
 
@@ -67,7 +68,7 @@
 ---
 
 ## Table of Contents
-* [🚀 Upcoming Milestone: TowWise v2.0](#-upcoming-milestone-towwise-v20)
+* [Interactive Guides & Bilingual Launch Media](#interactive-guides--bilingual-launch-media)
 * [Background](#background)
 * [Features](#features)
 * [Brand Coverage Matrix (30 Automakers)](#brand-coverage-matrix-30-automakers)
@@ -79,6 +80,28 @@
 * [Annual NHTSA vPIC Maintenance](#annual-nhtsa-vpic-maintenance)
 * [Trim Accuracy & Generation Integrity](#trim-accuracy--generation-integrity)
 * [Authors](#authors)
+
+---
+
+## Interactive Guides & Bilingual Launch Media
+
+### 1. Offline Interactive Micro-Guides (`/guides` & Contextual `<dialog>` Triggers)
+Four lightweight, reduced-motion-aware interactive SVG guides work **100% offline** in both the dedicated `/guides` hub and contextual **"Quick Guide"** buttons inside TowWise v3 tools:
+1. **Door-Jamb, RPO & Hitch Scan Guide** — embedded inside the 3-Tier Camera Tow Scanner (`CameraTowScanner`).
+2. **Tongue Weight & Trailer Sway Physics** — interactive cargo-balance slider inside the Tongue Weight & Hitch Advisor (`TrailerAdvisor` Tab 2).
+3. **Hitch Drop Measurement & WDH Leveling** — 3-step physical tape-measure check and trunnion-bar FALR explainer inside `HitchLevelingDiagram`.
+4. **The 80% Safety Rule & Payload Trap** — stacked payload breakdown inside `TrailerAdvisor` Tab 3 & `TowPackageWizard`.
+
+### 2. Bilingual Narrated Videos (English & Español)
+Compressed, faststart web-optimized H.264 MP4s, `.vtt` caption tracks, and posters live in `public/media/` (explicitly bypassed by `public/sw.js` so offline PWA precaching remains lightweight), while full-bitrate 1080p broadcast masters for YouTube, Instagram Reels, and TikTok are archived in Google Drive:
+
+| Video | Aspect | EN (`am_michael`) | ES (`em_alex`) | Engines |
+| :--- | :---: | :--- | :--- | :--- |
+| **TowWise v3 Complete Walkthrough** | `16:9` | `public/media/towwise-v3-walkthrough-en.mp4` | `public/media/towwise-v3-walkthrough-es.mp4` | `bang-motion` + `explainroo` |
+| **The 10,000 lb Payload Trap (Short)** | `9:16` | `public/media/towwise-payload-trap-short-en.mp4` | `public/media/towwise-payload-trap-short-es.mp4` | `stick-figure` + `explainroo` + `bang-motion` |
+
+- **1080p Broadcast Masters (MP4 + SRT + VTT)**: [TowWise v3 - Bilingual Videos & Shorts (Google Drive)](https://drive.google.com/drive/folders/1BKMofTJUV-o-k8mgM8_rsRidZqS8y6zo)
+- **Reproducible Video Studio**: All deterministic HTML motion clips (`media-studio/bang-motion/`, `media-studio/stick-figure/`), bilingual scripts, and `explainroo` scene definitions live in [`media-studio/`](media-studio/README.md) with free local Kokoro TTS + Whisper alignment.
 
 ---
 
