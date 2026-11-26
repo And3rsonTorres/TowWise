@@ -1,22 +1,64 @@
 /**
- * NavBar component renders a navigation bar.
- *
- * It returns a nav element with some contents:
- * - HomeIcon component
- * - ThemeSwitcher component rendered absolutely positioned to top right
- *
+ * NavBar component renders the semantic site header and primary navigation landmark.
  */
+"use client";
+
 import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import HomeIcon from "./HomeIcon";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
+const NAV_LINKS = [
+  { href: "/", label: "Lookup" },
+  { href: "/guides", label: "Guides" },
+];
+
 export default function NavBar() {
+  const pathname = usePathname();
+
   return (
-    <nav className="bg-[#52001F] py-1 flex justify-center group">
-      <HomeIcon />
-      <div className="absolute top-2 right-4 group-hover:rotate-45 dark:group-hover:rotate-12">
-        <ThemeSwitcher />
+    <header className="sticky top-0 z-40 bg-[#0B1120]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/25">
+      <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+        <HomeIcon />
+
+        <div className="flex items-center gap-3 sm:gap-5">
+          <nav aria-label="Primary">
+            <ul className="flex items-center gap-1 sm:gap-2">
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1120] ${
+                        isActive
+                          ? "bg-teal-500/15 text-teal-300 border border-teal-500/35"
+                          : "text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-teal-400"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <ThemeSwitcher />
+        </div>
       </div>
-    </nav>
+    </header>
   );
 }

@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 const { heroui } = require("@heroui/react");
+
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -7,6 +8,26 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        telemetry: {
+          50: "#F0FDFA",
+          100: "#CCFBF1",
+          200: "#99F6E4",
+          300: "#5EEAD4",
+          400: "#2DD4BF",
+          500: "#14B8A6",
+          600: "#0D9488",
+          700: "#0F766E",
+          800: "#115E59",
+          900: "#134E4A",
+        },
+        canvas: {
+          950: "#070C17",
+          900: "#0B1120",
+          850: "#0F172A",
+          800: "#162033",
+        },
+      },
       backgroundImage: {
         LightModeBG: "url('/assets/aiden-frazier-EKNVOn3zWUw-unsplash.jpg')",
         DarkModeBG: "url('/assets/eugene-chystiakov-Iib52-P3NO4-unsplash.jpg')",
@@ -14,7 +35,30 @@ const config: Config = {
     },
   },
   darkMode: "class",
-  plugins: [heroui()],
+  plugins: [
+    heroui({
+      themes: {
+        dark: {
+          colors: {
+            primary: {
+              DEFAULT: "#14B8A6",
+              foreground: "#042F2E",
+            },
+            focus: "#2DD4BF",
+          },
+        },
+        light: {
+          colors: {
+            primary: {
+              DEFAULT: "#0D9488",
+              foreground: "#FFFFFF",
+            },
+            focus: "#14B8A6",
+          },
+        },
+      },
+    }),
+  ],
 };
 
 export default config;

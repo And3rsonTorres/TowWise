@@ -1,22 +1,17 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ContactSchema } from "@/app/lib/utils/Validations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import toast, { Toaster } from "react-hot-toast";
-import { Button, Input, Textarea, Card, CardBody, Select, SelectItem, Chip } from "@heroui/react";
+import toast from "react-hot-toast";
+import { Button, Input, Textarea, Card, CardBody, Select, SelectItem } from "@heroui/react";
+import { DARK_SELECT_CLASSES } from "../primitives/TelemetryPrimitives";
 
 type ContactFormData = z.infer<typeof ContactSchema>;
 
 interface ContactFormProps {
-  initialVehicleContext?: {
-    Year?: number;
-    Make?: string;
-    Model?: string;
-    Trim?: string;
-    VIN?: string;
-  } | null;
+  initialVehicleContext?: { Year?: number; Make?: string; Model?: string; Trim?: string; VIN?: string } | null;
   onClearVehicleContext?: () => void;
 }
 
@@ -27,79 +22,49 @@ const FEEDBACK_TYPES = [
   { key: "feature_request", label: "💡 Feature or Improvement Idea" },
 ];
 
-const ContactForm: React.FC<ContactFormProps> = ({
-  initialVehicleContext,
-  onClearVehicleContext,
-}) => {
+const FIELD_CLASSES = {
+  label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
+  input: "text-white font-medium text-base",
+  inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
+};
+
+const TOAST_OPTS = { duration: 4000, position: "bottom-center" as const };
+
+const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClearVehicleContext }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedbackType, setFeedbackType] = useState<string>("general");
-  const [rating, setRating] = useState<number | undefined>(undefined);
+  const [feedbackType, setFeedbackType] = useState("general");
+  const [rating, setRating] = useState<number | undefined>();
   const [vehicleContext, setVehicleContext] = useState(initialVehicleContext);
 
-  // Sync if prop changes
-  React.useEffect(() => {
-    if (initialVehicleContext) {
-      setVehicleContext(initialVehicleContext);
-    }
+  useEffect(() => {
+    if (initialVehicleContext) setVehicleContext(initialVehicleContext);
   }, [initialVehicleContext]);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<ContactFormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ContactFormData>({
     resolver: zodResolver(ContactSchema),
-    defaultValues: {
-      FeedbackType: "general",
-    },
+    defaultValues: { FeedbackType: "general" },
   });
 
   const onSubmit = async (data: ContactFormData) => {
     setIsSubmitting(true);
     try {
-      const payload = {
-        ...data,
-        FeedbackType: (feedbackType as any) || "general",
-        Rating: rating,
-        VehicleContext: vehicleContext || undefined,
-      };
-
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, FeedbackType: (feedbackType as any) || "general", Rating: rating, VehicleContext: vehicleContext || undefined }),
       });
-
       const result = await response.json();
-
       if (response.ok) {
-        toast.success(
-          result.savedToDatabase
-            ? "Your feedback was saved to the database! Thank you!"
-            : "Your feedback has been received! Thank you!",
-          {
-            duration: 4000,
-            position: "bottom-center",
-          }
-        );
+        toast.success(result.savedToDatabase ? "Your feedback was saved to the database! Thank you!" : "Your feedback has been received! Thank you!", TOAST_OPTS);
         reset();
         setRating(undefined);
-        if (onClearVehicleContext) onClearVehicleContext();
+        onClearVehicleContext?.();
         setVehicleContext(null);
       } else {
-        toast.error(result.error?.message || "Failed to send feedback. Please try again.", {
-          duration: 4000,
-          position: "bottom-center",
-        });
+        toast.error(result.error?.message || "Failed to send feedback. Please try again.", TOAST_OPTS);
       }
     } catch {
-      toast.error("Network error while submitting feedback. Please check your connection.", {
-        duration: 4000,
-        position: "bottom-center",
-      });
+      toast.error("Network error while submitting feedback. Please check your connection.", TOAST_OPTS);
     } finally {
       setIsSubmitting(false);
     }
@@ -110,116 +75,59 @@ const ContactForm: React.FC<ContactFormProps> = ({
       <Card className="bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-md p-4 sm:p-8">
         <CardBody>
           <div className="text-center mb-6">
-            <span className="text-xs uppercase tracking-widest text-primary font-bold">
-              User Feedback & Inquiries
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-              Feedback & Contact
-            </h2>
+            <span className="text-xs uppercase tracking-widest text-primary font-bold">User Feedback &amp; Inquiries</span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">Feedback &amp; Contact</h2>
             <p className="text-sm text-slate-300 mt-2">
               Help us expand TowWise! Request missing vehicle models, suggest new features, or let us know how your towing experience went.
             </p>
           </div>
 
-          {/* If feedback relates to a specific vehicle */}
           {vehicleContext && (vehicleContext.Make || vehicleContext.Model) && (
-            <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-amber-200">
+            <div className="mb-4 p-3 bg-teal-500/10 border border-teal-500/30 rounded-xl flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-200">
                 <span>📌</span>
-                <span>
-                  Referencing: <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong>
-                </span>
+                <span>Referencing: <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
               </div>
-              <Button
-                size="sm"
-                variant="light"
-                color="warning"
-                className="h-6 text-xs"
-                onPress={() => {
-                  setVehicleContext(null);
-                  if (onClearVehicleContext) onClearVehicleContext();
-                }}
-              >
+              <Button size="sm" variant="light" color="primary" className="h-6 text-xs" onPress={() => { setVehicleContext(null); onClearVehicleContext?.(); }}>
                 Clear
               </Button>
             </div>
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Feedback Category Selector */}
-            <div>
-              <Select
-                label="Feedback Category"
-                placeholder="Choose category"
-                variant="bordered"
-                color="primary"
-                selectedKeys={[feedbackType]}
-                onChange={(e) => setFeedbackType(e.target.value)}
-                className="text-base"
-                classNames={{
-                  label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-                  value: "text-white font-semibold",
-                  trigger: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary data-[focus=true]:border-primary text-white",
-                  popoverContent: "bg-slate-900 border border-slate-700 text-white shadow-2xl",
-                }}
-              >
-                {FEEDBACK_TYPES.map((type) => (
-                  <SelectItem key={type.key} value={type.key} textValue={type.label} className="text-slate-100 data-[hover=true]:bg-slate-800 data-[hover=true]:text-white font-medium">
-                    {type.label}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
+            <Select label="Feedback Category" placeholder="Choose category" variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
+              {FEEDBACK_TYPES.map((t) => (
+                <SelectItem key={t.key} value={t.key} textValue={t.label} className="text-slate-100 data-[hover=true]:bg-slate-800 data-[hover=true]:text-white font-medium">
+                  {t.label}
+                </SelectItem>
+              ))}
+            </Select>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+              {([
+                { name: "Name", type: "text", label: "Your Name", placeholder: "Enter your name", autoComplete: "name" },
+                { name: "Email", type: "email", label: "Email Address", placeholder: "name@example.com", autoComplete: "email" },
+              ] as const).map((f) => (
                 <Input
-                  type="text"
-                  label="Your Name"
-                  placeholder="Enter your name"
-                  id="Name"
-                  autoComplete="name"
+                  key={f.name}
+                  type={f.type}
+                  label={f.label}
+                  placeholder={f.placeholder}
+                  id={f.name}
+                  autoComplete={f.autoComplete}
                   variant="bordered"
-                  isInvalid={!!errors.Name}
-                  errorMessage={errors.Name?.message}
-                  color={errors.Name ? "danger" : "primary"}
-                  {...register("Name")}
+                  isInvalid={!!errors[f.name]}
+                  errorMessage={errors[f.name]?.message}
+                  color={errors[f.name] ? "danger" : "primary"}
+                  {...register(f.name)}
                   className="w-full text-base"
-                  classNames={{
-                    label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-                    input: "text-white font-medium text-base",
-                    inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
-                  }}
+                  classNames={FIELD_CLASSES}
                 />
-              </div>
-
-              <div>
-                <Input
-                  type="email"
-                  label="Email Address"
-                  id="Email"
-                  autoComplete="email"
-                  placeholder="name@example.com"
-                  variant="bordered"
-                  isInvalid={!!errors.Email}
-                  errorMessage={errors.Email?.message}
-                  color={errors.Email ? "danger" : "primary"}
-                  {...register("Email")}
-                  className="w-full text-base"
-                  classNames={{
-                    label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-                    input: "text-white font-medium text-base",
-                    inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
-                  }}
-                />
-              </div>
+              ))}
             </div>
 
-            {/* Optional 5-Star Rating */}
             <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/40 border border-slate-800">
-              <span id="rating-label" className="text-xs sm:text-sm text-slate-200 font-medium">
-                App Satisfaction Rating (optional):
-              </span>
+              <span id="rating-label" className="text-xs sm:text-sm text-slate-200 font-medium">App Satisfaction Rating (optional):</span>
               <div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -237,44 +145,26 @@ const ContactForm: React.FC<ContactFormProps> = ({
               </div>
             </div>
 
-            <div>
-              <Textarea
-                label="Your Message or Vehicle Request Details"
-                id="Message"
-                variant="bordered"
-                placeholder={
-                  feedbackType === "missing_vehicle"
-                    ? "Provide vehicle Year, Make, Model, Trim, Engine, or VIN that you would like added to TowWise..."
-                    : "Share your questions, feedback, or ideas..."
-                }
-                isInvalid={!!errors.Message}
-                errorMessage={errors.Message?.message}
-                color={errors.Message ? "danger" : "primary"}
-                {...register("Message")}
-                minRows={4}
-                className="w-full text-base"
-                classNames={{
-                  label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-                  input: "text-white font-medium text-base",
-                  inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
-                }}
-              />
-            </div>
+            <Textarea
+              label="Your Message or Vehicle Request Details"
+              id="Message"
+              variant="bordered"
+              placeholder={feedbackType === "missing_vehicle" ? "Provide vehicle Year, Make, Model, Trim, Engine, or VIN that you would like added to TowWise..." : "Share your questions, feedback, or ideas..."}
+              isInvalid={!!errors.Message}
+              errorMessage={errors.Message?.message}
+              color={errors.Message ? "danger" : "primary"}
+              {...register("Message")}
+              minRows={4}
+              className="w-full text-base"
+              classNames={FIELD_CLASSES}
+            />
 
-            <Button
-              type="submit"
-              color="primary"
-              className="w-full font-bold text-base py-6 shadow-lg"
-              size="lg"
-              variant="shadow"
-              isLoading={isSubmitting}
-            >
+            <Button type="submit" color="primary" className="w-full font-bold text-base py-6 shadow-lg" size="lg" variant="shadow" isLoading={isSubmitting}>
               {isSubmitting ? "Submitting Feedback..." : "Submit Feedback"}
             </Button>
           </form>
         </CardBody>
       </Card>
-      <Toaster />
     </div>
   );
 };

@@ -1,22 +1,9 @@
 "use client";
 import React from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  Chip,
-  Table,
-  TableHeader,
-  TableColumn,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@heroui/react";
+import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import { getHitchClass, estimateVehiclePayload } from "@/app/lib/utils/TowCalculations";
+import { DARK_MODAL_CLASSES } from "../primitives/TelemetryPrimitives";
 
 interface VehicleCompareProps {
   isOpen: boolean;
@@ -26,50 +13,46 @@ interface VehicleCompareProps {
   onClearAll: () => void;
 }
 
-export default function VehicleCompare({
-  isOpen,
-  onClose,
-  vehicles,
-  onRemoveVehicle,
-  onClearAll,
-}: VehicleCompareProps) {
-  if (vehicles.length === 0) return null;
+export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehicle, onClearAll }: VehicleCompareProps) {
+  if (!vehicles.length) return null;
+  const maxTow = Math.max(...vehicles.map((v) => v.Trim?.[0]?.["Max Towing Capacity"] || 0));
 
-  // Find highest tow capacity
-  const maxTow = Math.max(
-    ...vehicles.map((v) => v.Trim?.[0]?.["Max Towing Capacity"] || 0)
-  );
+  const rows: { label: string; render: (v: Vehicles, cap: number) => React.ReactNode }[] = [
+    {
+      label: "Max Tow Capacity",
+      render: (_v, cap) => {
+        const winner = cap === maxTow && cap > 0;
+        return (
+          <div className="flex items-center gap-2">
+            <span className={`text-lg font-black ${winner ? "text-emerald-400" : "text-white"}`}>{cap.toLocaleString()} lbs</span>
+            {winner && <Chip size="sm" color="success" variant="flat" className="h-5 text-[10px]">Highest</Chip>}
+          </div>
+        );
+      },
+    },
+    { label: "80% Safe Tow Limit", render: (_v, cap) => <span className="font-semibold text-emerald-400">{Math.round(cap * 0.8).toLocaleString()} lbs</span> },
+    { label: "Est. Payload Rating", render: (v, cap) => <span className="font-medium text-slate-200">~{estimateVehiclePayload(`${v.Make} ${v.Model}`, cap).toLocaleString()} lbs</span> },
+    {
+      label: "Hitch Receiver",
+      render: (_v, cap) => {
+        const h = getHitchClass(cap);
+        return <Chip size="sm" color="warning" variant="flat">{h.hitchClass} ({h.receiverSize})</Chip>;
+      },
+    },
+    { label: "Powertrain / Engine", render: (v) => <span className="text-slate-300">{v.Trim?.[0]?.Engine || "Standard Spec"}</span> },
+    { label: "Drivetrain", render: (v) => <span className="text-slate-300">{v.Trim?.[0]?.Drivetrain || "Standard"}</span> },
+    { label: "Manufacturer Notes", render: (v) => <span className="text-xs text-slate-400 leading-relaxed">{v.Trim?.[0]?.Notes || "Standard factory equipment."}</span> },
+  ];
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="4xl"
-      scrollBehavior="inside"
-      classNames={{
-        base: "bg-slate-900 border border-slate-700 text-white",
-        header: "border-b border-slate-800",
-        footer: "border-t border-slate-800",
-      }}
-    >
+    <Modal isOpen={isOpen} onClose={onClose} size="4xl" scrollBehavior="inside" classNames={DARK_MODAL_CLASSES}>
       <ModalContent>
         <ModalHeader className="flex justify-between items-center pr-8">
           <div>
-            <h3 className="text-xl font-bold flex items-center gap-2">
-              <span>⚖️ Side-by-Side Vehicle Comparison</span>
-            </h3>
-            <p className="text-xs text-slate-400 font-normal mt-0.5">
-              Comparing {vehicles.length} vehicle{vehicles.length > 1 ? "s" : ""}
-            </p>
+            <h3 className="text-xl font-bold">⚖️ Side-by-Side Vehicle Comparison</h3>
+            <p className="text-xs text-slate-400 font-normal mt-0.5">Comparing {vehicles.length} vehicle{vehicles.length > 1 ? "s" : ""}</p>
           </div>
-          <Button
-            size="sm"
-            color="danger"
-            variant="light"
-            onPress={onClearAll}
-          >
-            Clear All
-          </Button>
+          <Button size="sm" color="danger" variant="light" onPress={onClearAll}>Clear All</Button>
         </ModalHeader>
 
         <ModalBody className="py-4">
@@ -77,28 +60,15 @@ export default function VehicleCompare({
             <table className="w-full text-left text-sm border-collapse">
               <thead>
                 <tr className="border-b border-slate-800">
-                  <th className="p-3 text-xs uppercase tracking-wider text-slate-400 font-bold w-40">
-                    Specification
-                  </th>
+                  <th className="p-3 text-xs uppercase tracking-wider text-slate-400 font-bold w-40">Specification</th>
                   {vehicles.map((v, idx) => (
                     <th key={idx} className="p-3 text-left">
                       <div className="flex justify-between items-start gap-2">
                         <div>
-                          <p className="font-bold text-white text-base">
-                            {v.Year} {v.Make} {v.Model}
-                          </p>
-                          <p className="text-xs text-amber-400 font-medium">
-                            {v.Trim?.[0]?.TrimName || "Standard"}
-                          </p>
+                          <p className="font-bold text-white text-base">{v.Year} {v.Make} {v.Model}</p>
+                          <p className="text-xs text-teal-400 font-medium">{v.Trim?.[0]?.TrimName || "Standard"}</p>
                         </div>
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          variant="light"
-                          color="danger"
-                          onPress={() => onRemoveVehicle(idx)}
-                          className="h-6 w-6 min-w-6 text-slate-400 hover:text-rose-400"
-                        >
+                        <Button isIconOnly size="sm" variant="light" color="danger" onPress={() => onRemoveVehicle(idx)} className="h-6 w-6 min-w-6 text-slate-400 hover:text-rose-400">
                           ✕
                         </Button>
                       </div>
@@ -107,117 +77,21 @@ export default function VehicleCompare({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">
-                {/* Max Towing Capacity */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Max Tow Capacity</td>
-                  {vehicles.map((v, idx) => {
-                    const cap = v.Trim?.[0]?.["Max Towing Capacity"] || 0;
-                    const isWinner = cap === maxTow && cap > 0;
-                    return (
-                      <td key={idx} className="p-3">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-lg font-black ${
-                              isWinner ? "text-emerald-400" : "text-white"
-                            }`}
-                          >
-                            {cap.toLocaleString()} lbs
-                          </span>
-                          {isWinner && (
-                            <Chip size="sm" color="success" variant="flat" className="h-5 text-[10px]">
-                              Highest
-                            </Chip>
-                          )}
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* 80% Safe Tow Limit */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">80% Safe Tow Limit</td>
-                  {vehicles.map((v, idx) => {
-                    const cap = v.Trim?.[0]?.["Max Towing Capacity"] || 0;
-                    return (
-                      <td key={idx} className="p-3 font-semibold text-emerald-400">
-                        {Math.round(cap * 0.8).toLocaleString()} lbs
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* Estimated Payload */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Est. Payload Rating</td>
-                  {vehicles.map((v, idx) => {
-                    const cap = v.Trim?.[0]?.["Max Towing Capacity"] || 0;
-                    const payload = estimateVehiclePayload(
-                      `${v.Make} ${v.Model}`,
-                      cap
-                    );
-                    return (
-                      <td key={idx} className="p-3 font-medium text-slate-200">
-                        ~{payload.toLocaleString()} lbs
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* Hitch Class */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Hitch Receiver</td>
-                  {vehicles.map((v, idx) => {
-                    const cap = v.Trim?.[0]?.["Max Towing Capacity"] || 0;
-                    const hitch = getHitchClass(cap);
-                    return (
-                      <td key={idx} className="p-3">
-                        <Chip size="sm" color="warning" variant="flat">
-                          {hitch.hitchClass} ({hitch.receiverSize})
-                        </Chip>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* Engine */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Powertrain / Engine</td>
-                  {vehicles.map((v, idx) => (
-                    <td key={idx} className="p-3 text-slate-300">
-                      {v.Trim?.[0]?.Engine || "Standard Spec"}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Drivetrain */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Drivetrain</td>
-                  {vehicles.map((v, idx) => (
-                    <td key={idx} className="p-3 text-slate-300">
-                      {v.Trim?.[0]?.Drivetrain || "Standard"}
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Notes */}
-                <tr>
-                  <td className="p-3 text-xs font-semibold text-slate-400">Manufacturer Notes</td>
-                  {vehicles.map((v, idx) => (
-                    <td key={idx} className="p-3 text-xs text-slate-400 leading-relaxed">
-                      {v.Trim?.[0]?.Notes || "Standard factory equipment."}
-                    </td>
-                  ))}
-                </tr>
+                {rows.map((row) => (
+                  <tr key={row.label}>
+                    <td className="p-3 text-xs font-semibold text-slate-400">{row.label}</td>
+                    {vehicles.map((v, idx) => (
+                      <td key={idx} className="p-3">{row.render(v, v.Trim?.[0]?.["Max Towing Capacity"] || 0)}</td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </ModalBody>
 
         <ModalFooter>
-          <Button color="primary" onPress={onClose} size="sm">
-            Close Comparison
-          </Button>
+          <Button color="primary" onPress={onClose} size="sm">Close Comparison</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>TowWise Stick-Figure Cartoon — The 10,000 lb Payload Trap (9:16)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body, canvas { width: 1080px; height: 1920px; overflow: hidden; background: #7dd3fc; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../bang-motion/shared.js"></script>
+<script>
+(() => {
+  const M = window.TowMotion;
+  const isEs = M.params.get("lang") === "es";
+  const TEXT = {
+    brochureTop: isEs ? "FOLLETO OFICIAL" : "TRUCK BROCHURE",
+    brochureBig: "10,000 LB",
+    brochureSub: isEs ? "REMOLQUE MÁX." : "MAX TOW RATING",
+    trailerTag: "9,000 LB",
+    familyTag: isEs ? "FAMILIA +600 LB" : "FAMILY +600 LB",
+    gearTag: isEs ? "EQUIPO +250 LB" : "GEAR +250 LB",
+    hitchTag: isEs ? "WDH +100 LB" : "WDH +100 LB",
+    tongueTag: isEs ? "LENGUA +1,080 LB" : "TONGUE +1,080 LB",
+    meterTitle: isEs ? "CARGA ÚTIL (PUERTA): 1,650 LB" : "DOOR-JAMB PAYLOAD: 1,650 LB",
+    overloaded: isEs ? "¡SOBRECARGA! +380 LB" : "OVERLOADED! +380 LB",
+    safeCheck: "9,000 < 10,000 ✓",
+  };
+
+  const ctx = document.getElementById("c").getContext("2d");
+  const W = 1080, H = 1920, INK = "#221c22";
+
+  const rrect = (x, y, w, h, r, fill, stroke = INK, lw = 7) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  };
+
+  const label = (txt, x, y, font, fill, align = "center") => {
+    ctx.fillStyle = fill;
+    ctx.font = font;
+    ctx.textAlign = align;
+    ctx.fillText(txt, x, y);
+  };
+
+  const wheel = (wx, wy, r, hubR, lw, hubFill) => {
+    ctx.strokeStyle = INK; ctx.lineWidth = lw;
+    ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(wx, wy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hubFill; ctx.beginPath(); ctx.arc(wx, wy, hubR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  };
+
+  const drawSkyAndRoad = (t, roadY = 1080) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, roadY);
+    sky.addColorStop(0, "#38bdf8"); sky.addColorStop(0.55, "#7dd3fc"); sky.addColorStop(1, "#e0f2fe");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    ctx.save(); ctx.translate(880, 310); ctx.rotate(t * 0.15);
+    ctx.fillStyle = "#fde047"; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * 70, Math.sin(a) * 70); ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90); ctx.stroke();
+    }
+    ctx.restore();
+
+    for (const [bx, y, s, spd] of [[180, 310, 1, 14], [620, 390, 0.78, 9]]) {
+      ctx.save(); ctx.translate(((bx + t * spd) % 1300) - 110, y); ctx.scale(s, s);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.arc(42, -14, 44, 0, Math.PI * 2); ctx.arc(88, 0, 34, 0, Math.PI * 2); ctx.closePath();
+      ctx.fill(); ctx.stroke(); ctx.fillRect(-10, -2, 108, 36); ctx.restore();
+    }
+
+    ctx.fillStyle = "#4ade80"; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-40, roadY); ctx.quadraticCurveTo(260, roadY - 220, 580, roadY - 80); ctx.quadraticCurveTo(860, roadY - 210, 1140, roadY - 40); ctx.lineTo(1140, roadY + 40); ctx.lineTo(-40, roadY + 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(0, roadY - 30, W, H - roadY + 30);
+    ctx.fillStyle = "#334155"; ctx.fillRect(0, roadY, W, 190);
+    ctx.strokeStyle = INK; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(0, roadY); ctx.lineTo(W, roadY); ctx.moveTo(0, roadY + 190); ctx.lineTo(W, roadY + 190); ctx.stroke();
+
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 10; ctx.setLineDash([48, 38]);
+    ctx.beginPath(); ctx.moveTo(0, roadY + 95); ctx.lineTo(W, roadY + 95); ctx.stroke(); ctx.setLineDash([]);
+
+    const apron = ctx.createLinearGradient(0, roadY + 190, 0, H);
+    apron.addColorStop(0, "#0f172a"); apron.addColorStop(1, "#070c17");
+    ctx.fillStyle = apron; ctx.fillRect(0, roadY + 190, W, H - (roadY + 190));
+  };
+
+  const drawStickPerson = (x, y, scale, { mood = "happy", la = -0.6, ra = 0.6, bounce = 0 }) => {
+    ctx.save(); ctx.translate(x, y + bounce); ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.22)"; ctx.beginPath(); ctx.ellipse(0, 128, 42, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(0, 48); ctx.lineTo(-26, 124); ctx.moveTo(0, 48); ctx.lineTo(26, 124);
+    ctx.moveTo(0, -34); ctx.lineTo(0, 48);
+    ctx.moveTo(0, -18); ctx.lineTo(Math.cos(la) * 58, -18 + Math.sin(la) * 58);
+    ctx.moveTo(0, -18); ctx.lineTo(Math.cos(ra) * 58, -18 + Math.sin(ra) * 58);
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, -78, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#14b8a6"; ctx.beginPath(); ctx.arc(0, -90, 44, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(22, -90); ctx.lineTo(66, -90); ctx.stroke();
+
+    ctx.fillStyle = INK; ctx.lineWidth = 5;
+    const eyeR = mood === "shocked" ? 7 : 5.5;
+    ctx.beginPath(); ctx.arc(-13, -84, eyeR, 0, Math.PI * 2); ctx.arc(15, -84, eyeR, 0, Math.PI * 2); ctx.fill();
+    if (mood === "shocked") {
+      ctx.beginPath(); ctx.moveTo(-26, -104); ctx.lineTo(-4, -96); ctx.moveTo(28, -104); ctx.lineTo(6, -96); ctx.stroke();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.ellipse(2, -58, 12, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#38bdf8"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-54, -92); ctx.lineTo(-62, -74); ctx.arc(-54, -74, 8, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(1, -72, 18, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const drawRig = (x, y, squatDeg, rearDropPx, pax, gear, hitch) => {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.35)"; ctx.beginPath(); ctx.ellipse(380, 140, 390, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save(); ctx.translate(115, 118); ctx.rotate((squatDeg * Math.PI) / 180); ctx.translate(-115, -118 + rearDropPx * 0.25);
+    ctx.fillStyle = "#0d9488"; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(26, 108); ctx.lineTo(26, 42); ctx.lineTo(95, 36); ctx.lineTo(135, -24); ctx.lineTo(246, -24); ctx.lineTo(262, 32); ctx.lineTo(385, 32); ctx.lineTo(392, 108); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#bae6fd"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(142, -12); ctx.lineTo(234, -12); ctx.lineTo(246, 32); ctx.lineTo(116, 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    for (let i = 0; i < pax; i++) {
+      const [px, py] = [148 + i * 28, 12 - (i % 2) * 5];
+      ctx.fillStyle = "#fff"; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px - 4, py - 2, 2.2, 0, Math.PI * 2); ctx.arc(px + 4, py - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    if (gear) { rrect(274, -4, 52, 36, 6, "#ef4444", INK, 6); rrect(330, 4, 42, 28, 5, "#fb923c", INK, 6); }
+    rrect(386, 84, 34, 18, 4, hitch ? "#2dd4bf" : "#475569", INK, 6);
+    ctx.restore();
+
+    for (const wx of [115, 325]) wheel(wx, 118, 36, 15, 8, "#e2e8f0");
+
+    ctx.save(); ctx.translate(615, 118); ctx.rotate((-squatDeg * 0.65 * Math.PI) / 180); ctx.translate(-615, -118);
+    ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(412, 95 + rearDropPx); ctx.lineTo(476, 95); ctx.stroke();
+    rrect(474, -44, 286, 146, 22, "#f8fafc", INK, 8);
+    ctx.fillStyle = "#14b8a6"; ctx.fillRect(480, 42, 274, 20);
+    rrect(584, -18, 72, 42, 8, "#bae6fd", INK, 6);
+    rrect(496, -24, 134, 38, 8, "#0f172a", INK, 5);
+    label(TEXT.trailerTag, 563, 3, "900 24px Inter, sans-serif", "#2dd4bf");
+    ctx.restore();
+
+    for (const wx of [595, 650]) wheel(wx, 118, 28, 10, 7, "#cbd5e1");
+    ctx.restore();
+  };
+
+  const drawBurst = (cx, cy, prog) => {
+    if (prog <= 0 || prog >= 1) return;
+    ctx.save(); ctx.translate(cx, cy);
+    const sc = M.lerp(0.4, 1.35, M.easeOut3(prog));
+    ctx.scale(sc, sc); ctx.globalAlpha = 1 - prog; ctx.fillStyle = "#f43f5e"; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+    ctx.beginPath();
+    for (let i = 0; i < 20; i++) {
+      const r = i % 2 === 0 ? 115 : 58, a = (i * Math.PI) / 10;
+      i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  };
+
+  M.mount(14.0, (t) => {
+    ctx.clearRect(0, 0, W, H);
+    const [dx, dy] = [Math.sin(t * 1.4) * 5, Math.cos(t * 1.1) * 4];
+
+    if (t < 5.0) {
+      const push = M.lerp(1.0, 1.07, M.clamp(t / 5.0));
+      ctx.save(); ctx.translate(W / 2 + dx, H / 2 + dy); ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
+      drawSkyAndRoad(t);
+      drawRig(180, 960, 0, 0, 0, false, false);
+      drawStickPerson(240, 1020, 1.35, { mood: "proud", la: 2.3, ra: -0.75 + Math.sin(t * 5.2) * 0.25, bounce: Math.abs(Math.sin(t * 4.2)) * -7 });
+
+      const pop = M.easeOutBack(M.clamp((t - 0.15) / 0.55));
+      ctx.save(); ctx.translate(540, 485); ctx.scale(pop, pop); ctx.rotate(-0.04);
+      rrect(-310, -130, 620, 260, 26, "#fff", INK, 9);
+      rrect(-286, -108, 572, 54, 12, "#0f172a", null, 0);
+      label(TEXT.brochureTop, 0, -72, "800 28px Inter, sans-serif", "#2dd4bf");
+      label(TEXT.brochureBig, 0, 32, "900 84px Inter, sans-serif", "#0f172a");
+      label(TEXT.brochureSub, 0, 88, "800 32px Inter, sans-serif", "#0d9488");
+      if (t > 2.1) {
+        const cPop = M.easeOutBack(M.clamp((t - 2.1) / 0.4));
+        ctx.save(); ctx.translate(155, 152); ctx.scale(cPop, cPop); ctx.rotate(0.06);
+        rrect(-170, -34, 340, 68, 16, "#10b981", INK, 6);
+        label(TEXT.safeCheck, 0, 10, "900 30px Inter, sans-serif", "#fff");
+        ctx.restore();
+      }
+      ctx.restore(); ctx.restore();
+      if (t > 4.75) { ctx.fillStyle = `rgba(11, 17, 32, ${((t - 4.75) / 0.25) * 0.85})`; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+
+    const lt = t - 5.0;
+    const [famOn, gearOn, hitchOn, impacted] = [lt >= 0.8, lt >= 2.2, lt >= 3.4, lt >= 4.85];
+    const impactAge = Math.max(0, lt - 4.85);
+    const decay = impacted ? Math.exp(-impactAge * 5.2) : 0;
+    const push = M.lerp(1.02, 1.09, M.clamp(lt / 9.0));
+
+    ctx.save();
+    ctx.translate(W / 2 + dx + Math.sin(impactAge * 62) * 26 * decay, H / 2 + dy + Math.cos(impactAge * 48) * 20 * decay);
+    ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
+    drawSkyAndRoad(t);
+
+    const payload =
+      (famOn ? 600 * M.easeOut3((lt - 0.8) / 0.45) : 0) +
+      (gearOn ? 250 * M.easeOut3((lt - 2.2) / 0.45) : 0) +
+      (hitchOn ? 100 * M.easeOut3((lt - 3.4) / 0.35) : 0) +
+      (impacted ? 1080 * M.easeOut3(impactAge / 0.35) : 0);
+    const squatDeg = impacted ? M.lerp(3.5, 11.5, M.easeOut3(impactAge / 0.3)) : (payload / 1650) * 3.5;
+    const rearDropPx = impacted ? M.lerp(10, 34, M.easeOut3(impactAge / 0.3)) : (payload / 1650) * 10;
+
+    drawRig(145, 960, squatDeg, rearDropPx, famOn ? 4 : 0, gearOn, hitchOn);
+    drawStickPerson(155, 1035, 1.15, { mood: impacted ? "shocked" : "happy", la: impacted ? -2.2 : 2.3, ra: impacted ? -0.9 : 0.7, bounce: impacted ? Math.sin(impactAge * 18) * 6 * decay : 0 });
+
+    if (lt >= 4.35) {
+      ctx.save(); ctx.translate(548, M.lerp(520, 935, Math.pow(M.clamp((lt - 4.4) / 0.45), 2)));
+      rrect(-156, -42, 312, 82, 16, "#f43f5e", INK, 8);
+      label(TEXT.tongueTag, 0, 9, "900 26px Inter, sans-serif", "#fff");
+      ctx.restore();
+    }
+    if (impacted) drawBurst(548, 1020, M.clamp(impactAge / 0.75));
+
+    rrect(120, 290, 840, 255, 28, "#0f172a", INK, 9);
+    label(TEXT.meterTitle, 160, 342, "800 26px Inter, sans-serif", "#94a3b8", "left");
+    label(`${Math.round(payload).toLocaleString()} LB`, 920, 346, "900 42px Inter, sans-serif", payload > 1650 ? "#fb7185" : "#2dd4bf", "right");
+    rrect(160, 372, 760, 56, 16, "#1e293b", "#334155", 4);
+    const fillW = M.clamp(payload / 1650) * 752;
+    if (fillW > 8) rrect(164, 376, fillW, 48, 12, payload > 1650 ? "#f43f5e" : "#14b8a6", null, 0);
+
+    let px = 160;
+    for (const [show, txt, bg] of [[famOn, TEXT.familyTag, "#0284c7"], [gearOn, TEXT.gearTag, "#f97316"], [hitchOn, TEXT.hitchTag, "#64748b"]]) {
+      if (!show) continue;
+      rrect(px, 452, 238, 54, 14, bg, INK, 5);
+      label(txt, px + 119, 487, "800 23px Inter, sans-serif", "#fff");
+      px += 254;
+    }
+
+    if (impacted) {
+      const sPop = M.easeOutBack(M.clamp(impactAge / 0.35));
+      ctx.save(); ctx.translate(540, 675); ctx.scale(sPop, sPop); ctx.rotate(-0.06);
+      rrect(-320, -64, 640, 128, 22, "#e11d48", INK, 9);
+      label(TEXT.overloaded, 0, 18, "900 50px Inter, sans-serif", "#fff");
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (impacted && impactAge < 0.16) { ctx.fillStyle = `rgba(255,255,255,${(1 - impactAge / 0.16) * 0.45})`; ctx.fillRect(0, 0, W, H); }
+  });
+})();
+</script>
+</body>
+</html>

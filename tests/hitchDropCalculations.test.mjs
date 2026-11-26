@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import {
   calculateHitchDrop,
   getVehicleDefaultHitchHeight,
+  detectVehicleBodyType,
+  getRecommendedMountHardware,
+  BALL_MOUNT_HARDWARE_OPTIONS,
+  HITCH_BALL_SIZE_OPTIONS,
 } from "../app/lib/utils/HitchDropCalculator.ts";
 
 console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
@@ -93,4 +97,52 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
   console.log("  ✓ Vehicle class factory hitch height baselines verified");
 }
 
-console.log("\n🎉 All 6 Hitch Drop Calculation Engine Tests Passed Successfully!");
+// 7. Mount Hardware Selection & Smart Recommendation Tests
+{
+  assert.equal(BALL_MOUNT_HARDWARE_OPTIONS.length, 4);
+
+  // When rise is required
+  const riseResult = calculateHitchDrop({ hitchReceiverHeight: 14, trailerCouplerHeight: 18 });
+  assert.equal(getRecommendedMountHardware(riseResult, 2000), "inverted_rise");
+
+  // When deep drop is required (> 4.5" drop)
+  const deepDropResult = calculateHitchDrop({ hitchReceiverHeight: 24, trailerCouplerHeight: 17 });
+  assert.equal(getRecommendedMountHardware(deepDropResult, 4000), "adjustable");
+
+  // When standard drop is required
+  const standardDropResult = calculateHitchDrop({ hitchReceiverHeight: 20, trailerCouplerHeight: 17 });
+  assert.equal(getRecommendedMountHardware(standardDropResult, 4500), "fixed_drop");
+
+  // When heavy duty / multi-ball utility is required
+  assert.equal(getRecommendedMountHardware(standardDropResult, 8000), "tri_ball");
+
+  console.log("  ✓ Mount hardware catalog and recommendation engine verified");
+}
+
+// 8. Vehicle Body Type Detection Tests
+{
+  assert.equal(detectVehicleBodyType("Ford F-150 SuperCrew"), "truck");
+  assert.equal(detectVehicleBodyType("Chevrolet Silverado 1500"), "truck");
+  assert.equal(detectVehicleBodyType("Toyota Tacoma TRD"), "truck");
+  assert.equal(detectVehicleBodyType("Chevrolet Tahoe Premier"), "suv");
+  assert.equal(detectVehicleBodyType("Ford Explorer ST"), "suv");
+  assert.equal(detectVehicleBodyType("Ford Transit-350 Passenger Van"), "van");
+  assert.equal(detectVehicleBodyType("Honda Odyssey Elite"), "van");
+  assert.equal(detectVehicleBodyType("Subaru Outback Touring"), "crossover_car");
+  assert.equal(detectVehicleBodyType("Toyota RAV4 Hybrid"), "crossover_car");
+  console.log("  ✓ Vehicle body type detection verified (truck, suv, van, crossover_car)");
+}
+
+// 9. Ball Size Options and Ratings Test
+{
+  assert.equal(HITCH_BALL_SIZE_OPTIONS.length, 3);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[0].size, '1-7/8"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[0].maxGrossWeightLbs, 2000);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[1].size, '2"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[1].maxGrossWeightLbs, 7000);
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[2].size, '2-5/16"');
+  assert.equal(HITCH_BALL_SIZE_OPTIONS[2].maxGrossWeightLbs, 21000);
+  console.log("  ✓ Standard hitch ball size catalog and ratings verified");
+}
+
+console.log("\n🎉 All 9 Hitch Drop Calculation Engine Tests Passed Successfully!");

@@ -1,10 +1,5 @@
 /**
  * ThemeSwitcher component allows the user to switch between light and dark themes.
- *
- * It uses the useTheme hook from next-themes to get the current theme and set a new theme.
- *
- * There is also useState and useEffect used to handle mounting of the component.
- *
  */
 
 "use client";
@@ -23,19 +18,19 @@ export function ThemeSwitcher() {
 
   if (!mounted) return null;
 
+  const isDark = theme === "dark";
+
   return (
-    <Tooltip content="switch themes" color="foreground">
+    <Tooltip content={isDark ? "Switch to light theme" : "Switch to dark theme"} color="foreground">
       <Button
         isIconOnly
         size="sm"
-        aria-label="themes"
+        aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
         radius="full"
-        className="text-amber-400 bg-white/10 hover:bg-white/20 border border-white/20 shadow-sm"
-        onClick={() =>
-          theme === "dark" ? setTheme("light") : setTheme("dark")
-        }
+        className="text-teal-400 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 shadow-sm focus-visible:ring-2 focus-visible:ring-teal-400"
+        onPress={() => setTheme(isDark ? "light" : "dark")}
       >
-        <ThemeIcon dark={theme === "dark"} />
+        <ThemeIcon dark={isDark} />
       </Button>
     </Tooltip>
   );

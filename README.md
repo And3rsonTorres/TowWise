@@ -18,13 +18,13 @@
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
   <a href="https://vpic.nhtsa.dot.gov/"><img src="https://img.shields.io/badge/NHTSA_vPIC-0284C7?style=for-the-badge&logo=speedtest&logoColor=white" alt="NHTSA vPIC" /></a>
-  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-52001F?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
+  <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-14B8A6?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
 </p>
 
 <p align="center">
   <!-- Verified Performance & Stats Badges with Official Colors -->
   <img src="https://img.shields.io/badge/Verified_Vehicles-2%2C510%2B-00ED64?style=flat-square&logo=mongodb&logoColor=white" alt="2510+ Verified Vehicles" />
-  <img src="https://img.shields.io/badge/Model_Years-2000--2026-F59E0B?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
+  <img src="https://img.shields.io/badge/Model_Years-2000--2026-14B8A6?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
   <img src="https://img.shields.io/badge/Automakers-30_Brands-0055FF?style=flat-square&logo=subaru&logoColor=white" alt="30 Automakers" />
   <img src="https://img.shields.io/badge/Offline_Engine-100%25_Local-0284C7?style=flat-square&logo=cloudflarepages&logoColor=white" alt="100% Offline Engine" />
   <img src="https://img.shields.io/badge/SSR_Shell_Latency-%3C_2.5ms-8B5CF6?style=flat-square&logo=fastapi&logoColor=white" alt="Sub-2.5ms Latency" />
@@ -34,17 +34,17 @@
 ---
 
 > [!NOTE]
-> ### 🌄 Upcoming Evolution: The TowWise Vintage Adventure Rebrand
+> ### 🚀 TowWise v3 · Telemetry Teal Suite
 > <p align="center">
->   <img src="Rebrand/media/towwise-retro-adventure.jpg" alt="TowWise Vintage Adventure Rebrand" width="620" style="border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.35);" />
+>   <img src="public/opengraph-image.png" alt="TowWise v3 Towing Telemetry & Safety Suite" width="680" style="border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.35);" />
 > </p>
 >
-> We are excited to announce the upcoming **TowWise Vintage Adventure Rebrand**! Inspired by the timeless heritage of American road trips, mountain trailheads, and classic trailering, our upcoming evolution will introduce:
-> - 🌲 **Classic Coupe & Teardrop Camper Heritage**: A handcrafted retro emblem celebrating vehicles and trailers traversing open dirt ridges and mountain passes.
-> - 🎨 **Vintage Adventure Palette**: Transitioning to Classic Coupe Teal (`#1E3A47` / `#244B5A`), Sunset Amber (`#E58A3C`), and Canyon Cream (`#FDF3E3`).
-> - ✍️ **Retro Script Typography & Illustrated Badges**: Warm script branding, full-scene PWA app icons, and an adventure-themed hero experience.
->
-> *Detailed design blueprints and asset specifications are staged in [`Rebrand/`](Rebrand/README.md).*
+> **TowWise v3** unifies vehicle towing telemetry, field hardware verification, and offline safety tools in a clean **Telemetry Teal & Deep Slate** design system:
+> - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos.
+> - 🧩 **Adaptive Multi-Package Tow Wizard**: Narrow down factory tow packages, drivetrains, cab/bed configs, and axle ratios with conservative safe defaults.
+> - ⚖️ **Weight Distribution Hitch (WDH) & Drop Simulator**: Interactive trunnion-bar tensioning, Front Axle Load Restoration (FALR), and selectable commercial ball mount hardware.
+> - 🧭 **Offline Interactive Micro-Guides & `/guides` Hub**: 4 contextual native `<dialog>` micro-guides (Door-Jamb/RPO Scan, Sway Physics, Hitch Drop & WDH, 80% & Payload Trap) plus bilingual EN/ES narrated videos.
+> - 🌲 **100% Offline PWA Field Mode**: Pre-cached application shell, local NHTSA vPIC VIN decoding, and offline safety calculations (narrated MP4s stream on demand to keep offline cache tiny).
 
 ---
 
@@ -68,7 +68,7 @@
 ---
 
 ## Table of Contents
-* [🌄 Upcoming Rebrand Announcement](#-upcoming-evolution-the-towwise-vintage-adventure-rebrand)
+* [Interactive Guides & Bilingual Launch Media](#interactive-guides--bilingual-launch-media)
 * [Background](#background)
 * [Features](#features)
 * [Brand Coverage Matrix (30 Automakers)](#brand-coverage-matrix-30-automakers)
@@ -80,6 +80,28 @@
 * [Annual NHTSA vPIC Maintenance](#annual-nhtsa-vpic-maintenance)
 * [Trim Accuracy & Generation Integrity](#trim-accuracy--generation-integrity)
 * [Authors](#authors)
+
+---
+
+## Interactive Guides & Bilingual Launch Media
+
+### 1. Offline Interactive Micro-Guides (`/guides` & Contextual `<dialog>` Triggers)
+Four lightweight, reduced-motion-aware interactive SVG guides work **100% offline** in both the dedicated `/guides` hub and contextual **"Quick Guide"** buttons inside TowWise v3 tools:
+1. **Door-Jamb, RPO & Hitch Scan Guide** — embedded inside the 3-Tier Camera Tow Scanner (`CameraTowScanner`).
+2. **Tongue Weight & Trailer Sway Physics** — interactive cargo-balance slider inside the Tongue Weight & Hitch Advisor (`TrailerAdvisor` Tab 2).
+3. **Hitch Drop Measurement & WDH Leveling** — 3-step physical tape-measure check and trunnion-bar FALR explainer inside `HitchLevelingDiagram`.
+4. **The 80% Safety Rule & Payload Trap** — stacked payload breakdown inside `TrailerAdvisor` Tab 3 & `TowPackageWizard`.
+
+### 2. Bilingual Narrated Videos (English & Español)
+Compressed, faststart web-optimized H.264 MP4s, `.vtt` caption tracks, and posters live in `public/media/` (explicitly bypassed by `public/sw.js` so offline PWA precaching remains lightweight), while full-bitrate 1080p broadcast masters for YouTube, Instagram Reels, and TikTok are archived in Google Drive:
+
+| Video | Aspect | EN (`am_michael`) | ES (`em_alex`) | Engines |
+| :--- | :---: | :--- | :--- | :--- |
+| **TowWise v3 Complete Walkthrough** | `16:9` | `public/media/towwise-v3-walkthrough-en.mp4` | `public/media/towwise-v3-walkthrough-es.mp4` | `bang-motion` + `explainroo` |
+| **The 10,000 lb Payload Trap (Short)** | `9:16` | `public/media/towwise-payload-trap-short-en.mp4` | `public/media/towwise-payload-trap-short-es.mp4` | `stick-figure` + `explainroo` + `bang-motion` |
+
+- **1080p Broadcast Masters (MP4 + SRT + VTT)**: [TowWise v3 - Bilingual Videos & Shorts (Google Drive)](https://drive.google.com/drive/folders/1BKMofTJUV-o-k8mgM8_rsRidZqS8y6zo)
+- **Reproducible Video Studio**: All deterministic HTML motion clips (`media-studio/bang-motion/`, `media-studio/stick-figure/`), bilingual scripts, and `explainroo` scene definitions live in [`media-studio/`](media-studio/README.md) with free local Kokoro TTS + Whisper alignment.
 
 ---
 
@@ -309,7 +331,8 @@ TowWise is an independent, community-driven information tool developed solely fo
 
 ---
 
-## Authors
+## Authors & Development Note
 
 - [Anderson Torres](https://www.github.com/and3rsontorres)
+- **AI-Assisted Development (v1.2 → v3.0.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — progressing directly from `v1.2` straight to **`v3.0.0`** to unify the Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline interactive `/guides` hub, bilingual EN/ES launch media studio, and shared UI primitives.
 

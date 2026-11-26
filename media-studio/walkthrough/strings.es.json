@@ -1,0 +1,19 @@
+{
+  "problemHeadline": "Misma camioneta. *5,000 lb* de diferencia.",
+  "baseCard": "Versión Base\nEje Estándar",
+  "basePill": "7,700 lb Remolque Máx.",
+  "maxCard": "Paquete Max Tow\nEje 3.73 + Carga Pesada",
+  "maxPill": "13,500 lb Remolque Máx.",
+  "gapArrow": "+5,800 lb",
+  "problemToast": "La etiqueta de la puerta y códigos RPO confirman tu capacidad",
+  "wizardHeadline": "Búsqueda y *Asistente de Paquetes*",
+  "wizardToast1": "Modelos 2000–2026 · Decodificador VIN 100% Offline",
+  "wizardToast2": "Mínimo Seguro Garantizado: 7,700 lb → Hasta 13,500 lb",
+  "scannerHeadline": "Escáner de *Etiquetas de 3 Niveles*",
+  "scannerToast1": "Etiqueta de Puerta · Códigos RPO · Enganche y Conector 7 Pines",
+  "scannerToast2": "Diccionario Offline Instantáneo: Ford · GM · Ram · Toyota",
+  "safetyHeadline": "*Regla 80%*, WDH y Guías Offline",
+  "safetyToast1": "Regla 80% · Peso de Lengua 10%–15% · Margen de Carga Útil",
+  "safetyToast2": "Barras de Distribución WDH · Restauración de Eje Delantero",
+  "ctaToast": "4 Guías Interactivas sin Conexión + Videos Bilingües"
+}

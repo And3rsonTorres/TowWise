@@ -1,0 +1,19 @@
+{
+  "problemHeadline": "Same truck. *5,000 lb* difference.",
+  "baseCard": "Base Trim\nStandard Axle",
+  "basePill": "7,700 lbs Max Tow",
+  "maxCard": "Max Tow Package\n3.73 Axle + Heavy Payload",
+  "maxPill": "13,500 lbs Max Tow",
+  "gapArrow": "+5,800 lbs",
+  "problemToast": "Door-jamb payload & RPO codes verify your exact build",
+  "wizardHeadline": "Lookup & *Adaptive Tow Wizard*",
+  "wizardToast1": "2000–2026 Models · 100% Offline NHTSA VIN Decode",
+  "wizardToast2": "Guaranteed Conservative Safe Minimum: 7,700 lbs → Up to 13,500 lbs",
+  "scannerHeadline": "*3-Tier* Camera Sticker Scanner",
+  "scannerToast1": "Door-Jamb Payload · Glovebox RPO Codes · Rear Hitch & 7-Pin",
+  "scannerToast2": "Instant 100% Offline Ford · GM · Ram · Toyota Code Dictionary",
+  "safetyHeadline": "*80% Safety*, WDH & Offline Guides",
+  "safetyToast1": "80% Rule · 10%–15% Tongue Weight · Live Payload Headroom",
+  "safetyToast2": "WDH Trunnion Bars · FALR Front Axle Load Restoration",
+  "ctaToast": "4 Offline Interactive Field Guides + Bilingual Walkthroughs"
+}

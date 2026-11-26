@@ -1,0 +1,30 @@
+{
+  "title": "TowWise v3 Complete Walkthrough",
+  "theme": "midnight",
+  "size": "16:9",
+  "fps": 24,
+  "language": "en",
+  "voice": "am_michael",
+  "pace": 1.05,
+  "music": true,
+  "captions": "auto",
+  "transition": "push",
+  "watermark": false,
+  "targetSeconds": 105,
+  "brand": { "background": "#0B1120", "accent": "#14B8A6", "headline": "Inter" },
+  "heard": {
+    "towwise": ["tow wise", "toe wise", "tall wise", "toweyes", "toll wise", "to wise", "touais", "toguais", "tauais", "toweis", "todo guais", "tou guais"],
+    "towwise free": ["toll-wise-free", "toll wise free"],
+    "tow": ["toll"],
+    "type a": ["type of"],
+    "jamb": ["jam"],
+    "falr": ["faler", "faller", "f a l r"],
+    "rpo": ["r p o", "erre pe o"],
+    "vin": ["v i n", "bin", "fin"],
+    "listas": ["lista"]
+  },
+  "languages": {
+    "es": { "title": "Guía Completa de TowWise v3", "voice": "em_alex", "targetSeconds": 88 }
+  },
+  "defaults": "0.6"
+}

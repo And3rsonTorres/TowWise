@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TowWise v3 — Telemetry Teal End Card (16:9 &amp; 9:16)</title>
+<style>
+  :root { --teal-lit: #2dd4bf; --slate-deep: #070c17; --ink: #f8fafc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #stage { overflow: hidden; background: var(--slate-deep); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  body.a16, body.a16 #stage { width: 1920px; height: 1080px; }
+  body.a9, body.a9 #stage { width: 1080px; height: 1920px; }
+  #stage { position: relative; background: radial-gradient(ellipse 85% 70% at 50% 44%, #13283d 0%, #0b1120 54%, #060a14 100%); }
+  #rig { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+  body.a16 #rig { inset: 0; gap: 36px; }
+  body.a9 #rig { left: 100px; top: 260px; width: 880px; height: 920px; gap: 44px; }
+  #emblem { width: 240px; height: 240px; filter: drop-shadow(0 24px 48px rgba(20, 184, 166, 0.35)); display: none; }
+  body.a9 #emblem { display: block; }
+  .headline { font-weight: 900; letter-spacing: -0.03em; text-align: center; color: #fff; }
+  body.a16 .headline { font-size: 98px; line-height: 1.05; max-width: 1460px; }
+  body.a9 .headline { font-size: 76px; line-height: 1.08; }
+  .headline span, .brand span { color: var(--teal-lit); }
+  .card { background: rgba(15, 23, 42, 0.94); border: 2px solid rgba(45, 212, 191, 0.68); text-align: center; }
+  body.a16 .card { display: inline-flex; align-items: center; gap: 22px; padding: 24px 48px; border-radius: 999px; box-shadow: 0 22px 60px rgba(20, 184, 166, 0.25); }
+  body.a9 .card { border-radius: 28px; padding: 30px 54px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--teal-lit); box-shadow: 0 0 18px rgba(45, 212, 191, 0.9); }
+  body.a9 .dot, body.a9 #meta { display: none; }
+  body.a16 .sub { display: none; }
+  .brand { font-weight: 900; letter-spacing: -0.02em; color: #fff; }
+  body.a16 .brand { font-size: 40px; }
+  body.a9 .brand { font-size: 56px; }
+  .sub { font-size: 28px; font-weight: 600; color: #94a3b8; margin-top: 10px; }
+  #meta { font-size: 30px; font-weight: 600; color: #94a3b8; letter-spacing: 0.02em; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 74% at 50% 50%, transparent 45%, rgba(4, 7, 15, 0.82) 100%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rig">
+    <div id="emblem"></div>
+    <div class="headline" id="headline"></div>
+    <div class="card" id="card">
+      <span class="dot"></span>
+      <div class="brand">Tow<span>Wise</span></div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div id="meta"></div>
+  </div>
+  <div class="vignette"></div>
+</div>
+<script src="./shared.js"></script>
+<script>
+(() => {
+  const M = window.TowMotion;
+  const isVertical = M.params.get("aspect") === "9x16";
+  const isEs = M.params.get("lang") === "es";
+  document.body.className = isVertical ? "a9" : "a16";
+
+  const copy = isVertical
+    ? { h: isEs ? "Revisa tu carga útil<br/><span>antes de enganchar</span>" : "Check payload<br/><span>before you hitch</span>", sub: isEs ? "Gratis · PWA 100% Sin Conexión" : "Free · 100% Offline PWA", meta: "" }
+    : { h: isEs ? "Remolca seguro.<br/><span>100% sin conexión.</span>" : "Tow confident.<br/><span>100% offline.</span>", sub: "", meta: isEs ? "PWA Gratis · Sin Cuenta · Guías Interactivas Incluidas" : "Free PWA · Zero Account · Interactive Guides Built In" };
+
+  const emblem = document.getElementById("emblem");
+  if (isVertical) emblem.innerHTML = M.emblemSvg(240);
+  const headline = document.getElementById("headline");
+  const card = document.getElementById("card");
+  const meta = document.getElementById("meta");
+  const rig = document.getElementById("rig");
+  headline.innerHTML = copy.h;
+  document.getElementById("sub").textContent = copy.sub;
+  meta.textContent = copy.meta;
+  const arc = document.getElementById("active-arc");
+  const dur = isVertical ? 6.0 : 7.0;
+
+  M.mount(dur, (t) => {
+    rig.style.transform = `scale(${M.lerp(isVertical ? 0.96 : 0.95, 1.03, M.clamp(t / dur)).toFixed(4)})`;
+    if (isVertical && arc) {
+      const eIn = M.easeOut4((t - 0.05) / 0.7);
+      emblem.style.opacity = eIn.toFixed(3);
+      emblem.style.transform = `translate3d(0,${M.lerp(30, 0, eIn).toFixed(1)}px,0) scale(${M.lerp(0.85, 1, eIn).toFixed(4)})`;
+      arc.setAttribute("stroke-dashoffset", (690 * (1 - M.easeOut4((t - 0.1) / 1.1))).toFixed(1));
+    }
+    const hIn = M.easeOut4((t - (isVertical ? 0.45 : 0.15)) / (isVertical ? 0.75 : 0.85));
+    headline.style.opacity = hIn.toFixed(3);
+    headline.style.transform = `translate3d(0,${M.lerp(36, 0, hIn).toFixed(1)}px,0)`;
+    const cIn = M.easeOut4((t - (isVertical ? 1.0 : 0.85)) / (isVertical ? 0.75 : 0.85));
+    card.style.opacity = cIn.toFixed(3);
+    card.style.transform = `translate3d(0,${M.lerp(isVertical ? 42 : 28, 0, cIn).toFixed(1)}px,0) scale(${M.lerp(isVertical ? 1 : 0.9, 1, cIn).toFixed(4)})`;
+    if (!isVertical) {
+      const mIn = M.easeOut4((t - 1.45) / 0.75);
+      meta.style.opacity = mIn.toFixed(3);
+      meta.style.transform = `translate3d(0,${M.lerp(20, 0, mIn).toFixed(1)}px,0)`;
+    }
+  });
+})();
+</script>
+</body>
+</html>
