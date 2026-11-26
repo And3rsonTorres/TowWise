@@ -10,6 +10,7 @@ import {
   calculateWdhTransfer,
   WdhTransferResult,
 } from "@/app/lib/utils/HitchDropCalculator";
+import QuickGuideButton from "./guides/QuickGuideModal";
 
 interface HitchLevelingDiagramProps {
   vehicleName: string;
@@ -114,7 +115,8 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <QuickGuideButton guideId="hitch-wdh" label="Measure & WDH Guide" compact />
           {hitchDropResult.mountType !== "level" && (
             <Button
               size="sm"

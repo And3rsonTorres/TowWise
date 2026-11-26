@@ -5,9 +5,10 @@
  * without bloating offline PWA cache storage.
  */
 
-const CACHE_NAME = "towwise-v3.0.0";
+const CACHE_NAME = "towwise-v3.1.0";
 const PRECACHE_ASSETS = [
   "/",
+  "/guides",
   "/manifest.webmanifest",
   "/favicon.ico",
   "/apple-touch-icon.png",

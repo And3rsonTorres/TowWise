@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/utils/TrimSimplifier";
 import { StickerScanResult } from "@/app/lib/utils/OemTowCodes";
 import CameraTowScanner from "./CameraTowScanner";
+import QuickGuideButton from "./guides/QuickGuideModal";
 
 interface TowPackageWizardProps {
   vehicle: Vehicles;
@@ -317,19 +318,22 @@ export default function TowPackageWizard({
                 </strong>
                 .
               </span>
-              <Button
-                size="sm"
-                variant="bordered"
-                color="default"
-                onPress={() => setShowAllTable(!showAllTable)}
-                className="text-xs font-semibold text-slate-200 border-slate-700"
-              >
-                {showAllTable
-                  ? "Hide Comparison Table"
-                  : `View All ${summary.matchingTrims.length} Matching ${
-                      summary.matchingTrims.length === 1 ? "Spec" : "Specs"
-                    }`}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <QuickGuideButton guideId="payload-trap" label="Payload Trap Guide" compact />
+                <Button
+                  size="sm"
+                  variant="bordered"
+                  color="default"
+                  onPress={() => setShowAllTable(!showAllTable)}
+                  className="text-xs font-semibold text-slate-200 border-slate-700"
+                >
+                  {showAllTable
+                    ? "Hide Comparison Table"
+                    : `View All ${summary.matchingTrims.length} Matching ${
+                        summary.matchingTrims.length === 1 ? "Spec" : "Specs"
+                      }`}
+                </Button>
+              </div>
             </div>
           </div>
 

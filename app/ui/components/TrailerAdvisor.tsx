@@ -27,6 +27,7 @@ import {
   BallDiameterSize,
 } from "@/app/lib/utils/HitchDropCalculator";
 import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
+import QuickGuideButton from "./guides/QuickGuideModal";
 
 interface TrailerAdvisorProps {
   maxTowingCapacity: number;
@@ -459,24 +460,27 @@ export default function TrailerAdvisor({
               <div className="space-y-5 pt-3">
                 {/* Tongue Weight Explanation Card */}
                 <div className="bg-slate-800/50 p-5 rounded-xl border border-slate-700/80">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <h4 className="text-base font-bold text-white flex items-center gap-2">
                       <span>🎯 10%–15% Tongue Weight Target Range</span>
                     </h4>
-                    <Chip
-                      color={
-                        tongueWeightResult.status === "optimal"
-                          ? "success"
-                          : tongueWeightResult.status === "sway_risk"
-                          ? "danger"
-                          : "warning"
-                      }
-                      variant="flat"
-                      size="sm"
-                      className="font-semibold"
-                    >
-                      {tongueWeightResult.statusText}
-                    </Chip>
+                    <div className="flex items-center gap-2">
+                      <QuickGuideButton guideId="tongue-sway" label="Sway Physics Guide" compact />
+                      <Chip
+                        color={
+                          tongueWeightResult.status === "optimal"
+                            ? "success"
+                            : tongueWeightResult.status === "sway_risk"
+                            ? "danger"
+                            : "warning"
+                        }
+                        variant="flat"
+                        size="sm"
+                        className="font-semibold"
+                      >
+                        {tongueWeightResult.statusText}
+                      </Chip>
+                    </div>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed mb-4">
                     {tongueWeightResult.advice}
@@ -521,7 +525,7 @@ export default function TrailerAdvisor({
                     <h4 className="text-base font-bold text-white flex items-center gap-2">
                       <span>🔩 Required Hitch Receiver Class: {hitchClassResult.hitchClass}</span>
                     </h4>
-                    <Chip color="warning" variant="flat" size="sm" className="font-semibold">
+                    <Chip color="primary" variant="flat" size="sm" className="font-semibold">
                       {hitchClassResult.receiverSize}
                     </Chip>
                   </div>
@@ -554,23 +558,26 @@ export default function TrailerAdvisor({
                 <div className="bg-slate-800/50 p-5 rounded-xl border border-slate-700/80">
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
                     <div>
-                      <h4 className="text-base font-bold text-white flex items-center gap-2">
-                        <span>📦 Total Vehicle Payload Utilization</span>
-                        <Chip
-                          color={
-                            payloadResult.status === "safe"
-                              ? "success"
-                              : payloadResult.status === "caution"
-                              ? "warning"
-                              : "danger"
-                          }
-                          variant="flat"
-                          size="sm"
-                          className="font-semibold"
-                        >
-                          {payloadResult.statusText}
-                        </Chip>
-                      </h4>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-base font-bold text-white flex items-center gap-2">
+                          <span>📦 Total Vehicle Payload Utilization</span>
+                          <Chip
+                            color={
+                              payloadResult.status === "safe"
+                                ? "success"
+                                : payloadResult.status === "caution"
+                                ? "warning"
+                                : "danger"
+                            }
+                            variant="flat"
+                            size="sm"
+                            className="font-semibold"
+                          >
+                            {payloadResult.statusText}
+                          </Chip>
+                        </h4>
+                        <QuickGuideButton guideId="payload-trap" label="Why Payload Runs Out First" compact />
+                      </div>
                       <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                         {payloadResult.advice}
                       </p>

@@ -7,6 +7,15 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="w-full flex flex-col justify-center items-center bg-[#0B1120] text-slate-200 font-medium py-5 px-4 border-t border-slate-800/90">
+      <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
+        <Link href="/" className="text-slate-300 hover:text-teal-300 transition-colors font-semibold">
+          Vehicle Lookup
+        </Link>
+        <span aria-hidden="true" className="text-slate-600">·</span>
+        <Link href="/guides" className="text-teal-400 hover:text-teal-300 transition-colors font-semibold">
+          Interactive Towing Guides &amp; Videos
+        </Link>
+      </div>
       <p className="text-sm text-white">
         © 2024-{new Date().getFullYear()} · Anderson Torres ·{" "}
         <span className="text-teal-400 font-semibold">TowWise</span>

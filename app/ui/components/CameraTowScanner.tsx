@@ -18,6 +18,7 @@ import {
   parseStickerText,
   StickerScanResult,
 } from "@/app/lib/utils/OemTowCodes";
+import QuickGuideButton from "./guides/QuickGuideModal";
 
 export type CameraScanMode = "door_jamb" | "rpo_sticker" | "hardware_check";
 
@@ -339,13 +340,16 @@ export default function CameraTowScanner({
 
           {/* Active Mode Guide + Camera Upload Trigger */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-bold text-white">
                 {MODE_INFO[scanMode].title}
               </span>
-              <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">
-                {MODE_INFO[scanMode].badge}
-              </Chip>
+              <div className="flex items-center gap-2">
+                <QuickGuideButton guideId="sticker-scan" label="Where to find labels" compact />
+                <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">
+                  {MODE_INFO[scanMode].badge}
+                </Chip>
+              </div>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
               {MODE_INFO[scanMode].guide}
