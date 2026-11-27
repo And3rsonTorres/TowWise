@@ -2,6 +2,7 @@ import { ConnectFeedbackDB } from "@/app/lib/mongo/index";
 import { getFeedbackModel } from "@/app/models/Contact";
 import { NextRequest, NextResponse } from "next/server";
 import { ContactSchema } from "@/app/lib/utils/Validations";
+import { guardRequest } from "@/app/lib/utils/guard";
 
 /**
  * Handles POST requests for user feedback, inquiries, and missing vehicle requests.
@@ -9,6 +10,8 @@ import { ContactSchema } from "@/app/lib/utils/Validations";
  * Falls back to serverless logging if no database connection string is configured.
  */
 export async function POST(req: NextRequest) {
+  const blocked = guardRequest(req, "contact", { maxBytes: 16_384 });
+  if (blocked) return blocked;
   try {
     const body = await req.json();
     const parsed = ContactSchema.safeParse(body);

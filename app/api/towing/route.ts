@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { TowingSchema } from "@/app/lib/utils/Validations";
 import { SERVERLESS_VEHICLES } from "@/app/lib/data/vehicleData";
 import { Vehicles } from "@/app/lib/Types";
+import { exactCi, guardRequest } from "@/app/lib/utils/guard";
 
 /**
  * Calculates estimated safe towing capacity based on vehicle class, engine, and drive type
@@ -145,6 +146,8 @@ function estimateCapacityByVehicleClass(
  * Fully serverless with embedded catalog + dynamic NHTSA Auto-Enrichment fallback.
  */
 export async function GET(req: NextRequest) {
+  const blocked = guardRequest(req, "lookup");
+  if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
   const params = {
     Year: parseInt(searchParams.get("year") || "0", 10),
@@ -203,8 +206,8 @@ export async function GET(req: NextRequest) {
         if (parsed.success) {
           const query: Record<string, any> = {
             Year: params.Year,
-            Make: new RegExp(`^${params.Make}$`, "i"),
-            Model: new RegExp(`^${params.Model}$`, "i"),
+            Make: exactCi(params.Make),
+            Model: exactCi(params.Model),
           };
           if (params.TrimName) {
             query["Trim.TrimName"] = params.TrimName;
