@@ -5,7 +5,7 @@
  * without bloating offline PWA cache storage.
  */
 
-const CACHE_NAME = "towwise-v3.1.0";
+const CACHE_NAME = "towwise-v3.1.1";
 const PRECACHE_ASSETS = [
   "/",
   "/guides",
