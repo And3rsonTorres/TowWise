@@ -73,36 +73,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
-/**
- * Handles GET requests to retrieve submitted feedback (recent entries).
- */
-export async function GET(req: NextRequest) {
-  try {
-    const feedbackConn = await ConnectFeedbackDB();
-    if (!feedbackConn) {
-      return NextResponse.json({
-        databaseConnected: false,
-        message: "FEEDBACK_DB_URI is not configured in .env. Feedback is currently logged serverless.",
-        feedback: [],
-      });
-    }
-
-    const FeedbackModel = getFeedbackModel(feedbackConn);
-    const recentFeedback = await FeedbackModel.find({})
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean();
-
-    return NextResponse.json({
-      databaseConnected: true,
-      count: recentFeedback.length,
-      feedback: recentFeedback,
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: "Failed to query feedback database", details: error.message },
-      { status: 500 }
-    );
-  }
-}
