@@ -117,15 +117,15 @@ In vehicle and trailer rentals, customers frequently overestimate their vehicle'
 
 ## Features
 
-* **Hitch Drop / Rise & Ball Mount Leveling Calculator (v1.2)**:
+* **Hitch Drop / Rise & Ball Mount Leveling Calculator**:
   * 📐 **Dynamic Leveling Visualizer**: Interactive side-profile diagram showing vehicle receiver, ball mount drop/rise shank, and trailer frame leveling angle.
   * ⚖️ **Suspension Squat Compensation**: Factoring in 1"–1.5" vehicle suspension drop under tongue weight for loaded towing precision.
   * 🔩 **Ball Mount & Ball Size Matching**: Recommends exact commercial drop/rise shank (2", 4", 6", 8" Drop or Rise) and required ball diameter (1-7/8", 2", 2-5/16").
-* **Progressive Web App (PWA) & 100% Offline Field Mode (v1.2)**:
+* **Progressive Web App (PWA) & 100% Offline Field Mode**:
   * 📲 **Installable Standalone App**: One-click install prompt to add TowWise directly to iOS, Android, macOS, or Windows home screens.
   * 🌲 **Off-Grid Field Ready**: Service worker pre-caches application shell, photography, and vehicle catalogs for lookups at remote boat ramps and trailheads with zero cellular reception.
   * ⚡ **Live Connectivity Status**: Real-time indicator notifying when the app transitions into 100% offline mode.
-* **Advanced Towing & Weight Calculator Suite (v1.1)**:
+* **Advanced Towing & Weight Calculator Suite**:
   * ⚖️ **Multi-Metric Safety Dashboard**: Instant live gauges for 80% Towing Margin, Tongue Weight, Hitch Receiver Class, and Remaining Payload Headroom.
   * 🎯 **Tongue Weight & Hitch Class Matching**: Calculates 10%–15% target range, alerts on high-speed trailer sway risk (< 10%) or rear suspension squat (> 15%), and matches required SAE Hitch Class (I–V) with receiver tube dimensions (1-1/4", 2", 2-1/2", 3").
   * 📦 **Payload & Passenger Allowance Calculator**: Real-time vehicle payload headroom calculation factoring in passengers (adult & child steppers), cargo, hitch hardware, and auto-synced tongue weight, with driver-door placard override.
@@ -218,11 +218,12 @@ TowWise operates **100% offline** at runtime without relying on live government 
 - **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.6.14` — `#000000`)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
 - **Animations**: [Motion](https://motion.dev/) (`motion@12.0.6` — `#0055FF`)
-- **Theming**: [next-themes](https://github.com/pacocoursey/next-themes) (Light / Dark mode)
+- **Theming**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6` — Light / Dark mode)
 - **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) (`#3E67B1`)
 
 ### Backend & Data
-- **API Routes**: Next.js App Router (`/api/towing`, `/api/vin`, `/api/contact`)
+- **API Routes**: Next.js App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
+- **API Hardening (v3.1)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min), payload caps, escaped Mongo regex queries, and strict Zod schemas
 - **VIN Engine**: 100% Offline Local US DOT NHTSA vPIC Engine (`#0284C7`)
 - **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose
 - **Maintenance**: Annual NHTSA vPIC Dataset Updater CLI (`npm run update-vpic`)
@@ -245,7 +246,15 @@ TOWING_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net/Towi
 
 # Feedback & Inquiries (Database: Towing, Collection: contacts)
 FEEDBACK_DB_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net/Towing?retryWrites=true&w=majority&appName=TowInfo"
+
+# Optional: Cloud Vision tier of the camera scanner (falls back to offline tiers when unset)
+GEMINI_API_KEY=""
+
+# Optional: disable the per-IP API rate limiter (e.g. for `npm run benchmark`)
+RATE_LIMIT_DISABLED="1"
 ```
+
+> Feedback is write-only via `POST /api/contact`; read submissions directly in MongoDB Atlas (`Towing/contacts`).
 
 ### 3. Verify Database Connection
 Run the diagnostic test script:

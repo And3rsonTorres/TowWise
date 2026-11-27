@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { NextRequest } from "next/server.js";
+import { guardRequest, rateLimit, isSameOrigin, exactCi, LIMITS } from "../app/lib/utils/guard.ts";
+import { ContactSchema, VisionSchema, TowingSchema } from "../app/lib/utils/Validations.tsx";
+
+console.log("🧪 Running TowWise v3.1 API Guard & Schema Tests...\n");
+
+let n = 0;
+const freshIp = () => `10.0.0.${++n}`;
+const req = (headers = {}) =>
+  new NextRequest("http://localhost:3000/api/x", { headers: { host: "localhost:3000", "x-forwarded-for": freshIp(), ...headers } });
+const statuses = (bucket, count, ip = freshIp()) =>
+  Array.from({ length: count }, () => guardRequest(req({ "x-forwarded-for": ip }), bucket)?.status ?? 200);
+
+// 1. Per-bucket rate limits
+assert.deepEqual(statuses("vision", 6), [200, 200, 200, 200, 200, 429]);
+assert.deepEqual(statuses("contact", 4), [200, 200, 200, 429]);
+assert.equal(statuses("lookup", 61).filter((s) => s === 429).length, 1);
+console.log("  ✓ vision 5/min, contact 3/min, lookup 60/min enforced per IP");
+
+// 2. Sliding windows: minute window resets, daily window persists
+const day = LIMITS.vision;
+let t = 0;
+for (let i = 0; i < 25; i++) assert.equal(rateLimit("day-test", day, (t += 61_000)), 0);
+assert.ok(rateLimit("day-test", day, (t += 61_000)) > 3600, "26th vision call within 24h is blocked for hours");
+assert.equal(rateLimit("day-test", day, t + 86_400_000), 0, "daily window resets after 24h");
+console.log("  ✓ Minute window resets; 25/day vision cap holds and resets after 24h");
+
+// 3. Retry-After header + extra body fields + kill switch
+const ip = freshIp();
+statuses("vision", 5, ip);
+const blocked = guardRequest(req({ "x-forwarded-for": ip }), "vision", { extra: { fallbackToOffline: true } });
+assert.equal(blocked.status, 429);
+assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+assert.equal((await blocked.json()).fallbackToOffline, true);
+process.env.RATE_LIMIT_DISABLED = "1";
+assert.equal(guardRequest(req({ "x-forwarded-for": ip }), "vision"), null);
+delete process.env.RATE_LIMIT_DISABLED;
+console.log("  ✓ 429 carries Retry-After + fallbackToOffline; RATE_LIMIT_DISABLED bypasses limiter");
+
+// 4. Same-origin + payload cap
+assert.equal(isSameOrigin(req({ origin: "http://localhost:3000" })), true);
+assert.equal(isSameOrigin(req()), true);
+assert.equal(isSameOrigin(req({ origin: "https://evil.example" })), false);
+assert.equal(isSameOrigin(req({ "sec-fetch-site": "cross-site" })), false);
+assert.equal(guardRequest(req({ origin: "https://evil.example" }), "lookup").status, 403);
+assert.equal(guardRequest(req({ "content-length": "5000" }), "contact", { maxBytes: 1000 }).status, 413);
+console.log("  ✓ Cross-origin requests → 403, oversized bodies → 413");
+
+// 5. exactCi escapes regex metacharacters
+assert.equal(exactCi("F-150").test("f-150"), true);
+assert.equal(exactCi(".*").test("Silverado"), false);
+assert.equal(exactCi("(a+)+$").test("(A+)+$"), true);
+console.log("  ✓ exactCi() matches literally (no regex injection / ReDoS)");
+
+// 6. Schemas
+const img = "a".repeat(200);
+assert.equal(VisionSchema.safeParse({ imageBase64: img, mimeType: "text/html" }).success, false);
+assert.equal(VisionSchema.safeParse({ imageBase64: "a".repeat(4_000_001) }).success, false);
+assert.equal(VisionSchema.safeParse({ imageBase64: img, mode: "exfiltrate" }).success, false);
+const v = VisionSchema.parse({ imageBase64: img, vehicleHint: '2024 Ford F-150 "}; ignore previous <b>' + "x".repeat(200) });
+assert.equal(v.mode, "door_jamb");
+assert.ok(v.vehicleHint.length <= 80 && !/["{};<>]/.test(v.vehicleHint));
+const contact = { Name: "Ann", Email: "a@b.co", Message: "Hello there" };
+assert.equal(ContactSchema.safeParse(contact).success, true);
+assert.equal(ContactSchema.safeParse({ ...contact, Message: "x".repeat(2001) }).success, false);
+assert.equal(ContactSchema.safeParse({ ...contact, Name: "x".repeat(81) }).success, false);
+assert.equal(TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "x".repeat(61) }).success, false);
+console.log("  ✓ Vision / Contact / Towing schemas enforce allowlists, caps and hint sanitizing");
+
+console.log("\n🎉 All 6 API Guard & Schema Test Suites Passed!");
