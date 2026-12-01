@@ -1,16 +1,27 @@
 /**
  * Safe, serverless-friendly MongoDB connection manager.
  * Supports dedicated database connections for User Feedback (FEEDBACK_DB_URI)
- * and Towing Capacities (TOWING_URI).
- * Reuses existing connections across serverless invocations and hot-reloads.
+ * and Towing Capacities (TOWING_URI), with fast fail-over timeouts and automatic
+ * cache reset when a socket drops so the app never locks onto a dead connection.
  */
 import mongoose, { Connection } from "mongoose";
 
+const MONGO_OPTS = {
+  bufferCommands: false,
+  serverSelectionTimeoutMS: 4_000,
+  connectTimeoutMS: 4_000,
+  socketTimeoutMS: 8_000,
+  maxPoolSize: 5,
+};
+
+interface Slot<T> {
+  conn: T | null;
+  promise: Promise<T | null> | null;
+}
+
 interface MultiDbCache {
-  feedbackConn: Connection | null;
-  feedbackPromise: Promise<Connection | null> | null;
-  towingConn: typeof mongoose | null;
-  towingPromise: Promise<typeof mongoose | null> | null;
+  feedback: Slot<Connection>;
+  towing: Slot<typeof mongoose>;
 }
 
 declare global {
@@ -18,93 +29,74 @@ declare global {
   var mongoMultiCache: MultiDbCache | undefined;
 }
 
-let cached: MultiDbCache = global.mongoMultiCache || {
-  feedbackConn: null,
-  feedbackPromise: null,
-  towingConn: null,
-  towingPromise: null,
-};
+const cached: MultiDbCache =
+  global.mongoMultiCache ??
+  (global.mongoMultiCache = {
+    feedback: { conn: null, promise: null },
+    towing: { conn: null, promise: null },
+  });
 
-if (!global.mongoMultiCache) {
-  global.mongoMultiCache = cached;
-}
-
-/**
- * Connect to dedicated Feedback MongoDB Database (FEEDBACK_DB_URI or fallback to TOWING_URI).
- */
-export async function ConnectFeedbackDB(): Promise<Connection | null> {
-  const URI = process.env.FEEDBACK_DB_URI || process.env.TOWING_URI;
-
-  if (!URI) {
-    return null;
+async function connectSlot<T>(
+  slot: Slot<T>,
+  label: string,
+  isReady: (c: T | null) => boolean,
+  connect: () => Promise<T>,
+  getEvents: (c: T) => Connection
+): Promise<T | null> {
+  if (slot.conn && isReady(slot.conn)) return slot.conn;
+  // Clear stale resolved cache when a previously live socket has dropped
+  if (slot.conn && !isReady(slot.conn)) {
+    slot.conn = null;
+    slot.promise = null;
   }
-
-  if (cached.feedbackConn && cached.feedbackConn.readyState === 1) {
-    return cached.feedbackConn;
-  }
-
-  if (!cached.feedbackPromise) {
-    cached.feedbackPromise = mongoose
-      .createConnection(URI, { bufferCommands: false })
-      .asPromise()
+  if (!slot.promise) {
+    slot.promise = connect()
       .then((conn) => {
-        console.log("Connected to Feedback MongoDB Atlas database");
+        const ev = getEvents(conn);
+        const reset = () => {
+          slot.conn = null;
+          slot.promise = null;
+        };
+        ev.once("disconnected", reset);
+        ev.once("close", reset);
+        console.log(`Connected to ${label} MongoDB database`);
         return conn;
       })
       .catch((err) => {
-        console.warn("Feedback MongoDB connection failed:", err.message);
-        cached.feedbackPromise = null;
+        console.warn(`${label} MongoDB connection failed:`, err.message);
+        slot.conn = null;
+        slot.promise = null;
         return null;
       });
   }
-
-  try {
-    cached.feedbackConn = await cached.feedbackPromise;
-  } catch {
-    cached.feedbackPromise = null;
-    return null;
-  }
-
-  return cached.feedbackConn;
+  slot.conn = await slot.promise;
+  return slot.conn;
 }
 
-/**
- * Connect to Towing Capacities MongoDB Database (TOWING_URI).
- */
-export async function ConnectTowingDB(): Promise<typeof mongoose | null> {
-  const URI = process.env.TOWING_URI;
-
-  if (!URI) {
-    return null;
-  }
-
-  if (cached.towingConn && mongoose.connection.readyState === 1) {
-    return cached.towingConn;
-  }
-
-  if (!cached.towingPromise) {
-    cached.towingPromise = mongoose
-      .connect(URI, { bufferCommands: false })
-      .then((m) => {
-        console.log("Connected to Towing Capacities MongoDB database");
-        return m;
-      })
-      .catch((err) => {
-        console.warn("Towing MongoDB connection failed:", err.message);
-        cached.towingPromise = null;
-        return null;
-      });
-  }
-
-  try {
-    cached.towingConn = await cached.towingPromise;
-  } catch {
-    cached.towingPromise = null;
-    return null;
-  }
-
-  return cached.towingConn;
+/** Connect to dedicated Feedback MongoDB Database (FEEDBACK_DB_URI or fallback to TOWING_URI). */
+export function ConnectFeedbackDB(): Promise<Connection | null> {
+  const uri = process.env.FEEDBACK_DB_URI || process.env.TOWING_URI;
+  if (!uri) return Promise.resolve(null);
+  return connectSlot(
+    cached.feedback,
+    "Feedback",
+    (c) => Boolean(c && c.readyState === 1),
+    () => mongoose.createConnection(uri, MONGO_OPTS).asPromise(),
+    (c) => c
+  );
 }
 
-const ConnectDB = ConnectTowingDB;
-export default ConnectDB;
+/** Connect to Towing Capacities MongoDB Database (TOWING_URI). */
+export function ConnectTowingDB(): Promise<typeof mongoose | null> {
+  const uri = process.env.TOWING_URI;
+  if (!uri) return Promise.resolve(null);
+  return connectSlot(
+    cached.towing,
+    "Towing Capacities",
+    () => mongoose.connection.readyState === 1,
+    () => mongoose.connect(uri, MONGO_OPTS),
+    (m) => m.connection
+  );
+}
+
+export default ConnectTowingDB;

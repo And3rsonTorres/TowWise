@@ -21,6 +21,7 @@ export const vehicleSchema = new mongoose.Schema({
   Model: { type: String, required: true },
   Trim: [TrimSchema],
 });
+vehicleSchema.index({ Year: 1, Make: 1, Model: 1 });
 
 export const contactSchema = new mongoose.Schema(
   {
@@ -50,3 +51,4 @@ export const contactSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+contactSchema.index({ createdAt: -1 });

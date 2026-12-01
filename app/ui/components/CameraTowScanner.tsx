@@ -90,6 +90,12 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
     })();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
   const tryOfflineBarcode = async (file: File): Promise<StickerScanResult | null> => {
     if (typeof window === "undefined" || !("BarcodeDetector" in window)) return null;
     try {
@@ -152,7 +158,6 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
   const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(URL.createObjectURL(file));
     setIsAnalyzing(true);
     setScanResult(null);

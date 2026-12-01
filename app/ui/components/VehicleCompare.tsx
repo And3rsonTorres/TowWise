@@ -15,7 +15,7 @@ interface VehicleCompareProps {
 
 export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehicle, onClearAll }: VehicleCompareProps) {
   if (!vehicles.length) return null;
-  const maxTow = Math.max(...vehicles.map((v) => v.Trim?.[0]?.["Max Towing Capacity"] || 0));
+  const maxTow = Math.max(0, ...vehicles.map((v) => v.Trim?.[0]?.["Max Towing Capacity"] || 0));
 
   const rows: { label: string; render: (v: Vehicles, cap: number) => React.ReactNode }[] = [
     {

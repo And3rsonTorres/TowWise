@@ -121,3 +121,32 @@ export function RangeField({
     </div>
   );
 }
+
+/** Shared zero-dependency fallback UI used by app/error.tsx and app/global-error.tsx. */
+export function ErrorFallback({ title = "Something went wrong", detail, onReset }: { title?: string; detail?: string; onReset: () => void }) {
+  return (
+    <div role="alert" className="mx-auto my-16 max-w-lg rounded-2xl border border-slate-800 bg-slate-900/95 p-8 text-center text-slate-100 shadow-2xl">
+      <p className="text-xs font-semibold uppercase tracking-widest text-teal-400">TowWise Recovery</p>
+      <h1 className="mt-2 text-2xl font-bold text-white">{title}</h1>
+      <p className="mt-2 text-sm text-slate-300">
+        {detail || "An unexpected error interrupted this view. Your offline towing data is safe."}
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-teal-400"
+        >
+          Try again
+        </button>
+        <button
+          type="button"
+          onClick={() => window.location.assign("/")}
+          className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-700"
+        >
+          Back to calculator
+        </button>
+      </div>
+    </div>
+  );
+}
