@@ -26,16 +26,21 @@ export default function AutoCompleteSearch() {
   const [query, setQuery] = useState("");
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicles | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [catalog, setCatalog] = useState<Vehicles[]>([]);
-  const warm = () => loadCatalog().then(setCatalog).catch(() => {});
+  const [catalog, setCatalog] = useState<Vehicles[] | null>(null);
+  const warm = () => loadCatalog().then(setCatalog).catch(() => setCatalog((c) => c ?? []));
 
-  // Prefetch after first paint so search is instant (and cached offline) before the user types.
   useEffect(() => {
-    const t = setTimeout(warm, 1500);
-    return () => clearTimeout(t);
+    let alive = true;
+    loadCatalog()
+      .then((v) => alive && setCatalog(v))
+      .catch(() => alive && setCatalog((c) => c ?? []));
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const filteredVehicles = useMemo(() => {
+    if (!catalog) return [];
     const q = query.trim().toLowerCase();
     const cat = CATEGORIES.find((c) => c.id === selectedCategory);
     return catalog.filter((v) => {
@@ -65,7 +70,7 @@ export default function AutoCompleteSearch() {
                 variant={selectedCategory === cat.id ? "solid" : "flat"}
                 color={selectedCategory === cat.id ? "primary" : "default"}
                 className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-slate-800 text-slate-200 hover:text-white border border-slate-700"}`}
-                onPress={() => { setSelectedCategory(cat.id); setSelectedVehicle(null); }}
+                onPress={() => { warm(); setSelectedCategory(cat.id); setSelectedVehicle(null); }}
               >
                 {cat.icon} {cat.label}
               </Button>
@@ -91,7 +96,9 @@ export default function AutoCompleteSearch() {
 
             {(query.length >= 2 || selectedCategory !== "all") && !selectedVehicle && (
               <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-slate-800">
-                {!filteredVehicles.length ? (
+                {catalog === null ? (
+                  <div className="p-4 text-center text-sm text-slate-300">Loading offline vehicle catalog…</div>
+                ) : !filteredVehicles.length ? (
                   <div className="p-4 text-center text-sm text-slate-300">
                     No matching vehicles found for &quot;{query}&quot;. Try checking your spelling or use the Dropdown Selector tab.
                   </div>
@@ -126,7 +133,9 @@ export default function AutoCompleteSearch() {
                 className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs h-7"
                 onPress={async () => {
                   setQuery(term);
-                  const matched = (await loadCatalog().catch(() => [] as Vehicles[])).find((v) => `${v.Make} ${v.Model}`.toLowerCase() === term.toLowerCase());
+                  const list = await loadCatalog().catch(() => [] as Vehicles[]);
+                  setCatalog(list);
+                  const matched = list.find((v) => `${v.Make} ${v.Model}`.toLowerCase() === term.toLowerCase());
                   if (matched) setSelectedVehicle(matched);
                 }}
               >
