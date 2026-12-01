@@ -2,19 +2,20 @@ import { ConnectFeedbackDB } from "@/app/lib/mongo/index";
 import { getFeedbackModel } from "@/app/models/Contact";
 import { NextRequest, NextResponse } from "next/server";
 import { ContactSchema } from "@/app/lib/utils/Validations";
-import { guardRequest } from "@/app/lib/utils/guard";
+import { guardRequest, readJsonWithLimit } from "@/app/lib/utils/guard";
 
 /**
  * Handles POST requests for user feedback, inquiries, and missing vehicle requests.
  * Saves to the dedicated Feedback MongoDB Atlas database (FEEDBACK_DB_URI or TOWING_URI).
- * Falls back to serverless logging if no database connection string is configured.
+ * Falls back to non-PII serverless logging if no database connection string is configured.
  */
 export async function POST(req: NextRequest) {
-  const blocked = guardRequest(req, "contact", { maxBytes: 16_384 });
+  const blocked = guardRequest(req, "contact", { maxBytes: 16_384, requireOrigin: true });
   if (blocked) return blocked;
   try {
-    const body = await req.json();
-    const parsed = ContactSchema.safeParse(body);
+    const body = await readJsonWithLimit(req, 16_384);
+    if (body.error) return body.error;
+    const parsed = ContactSchema.safeParse(body.data);
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -46,13 +47,11 @@ export async function POST(req: NextRequest) {
         feedbackId = saved._id;
         console.log(`[TowWise Feedback] Saved feedback document #${saved._id} to MongoDB Atlas.`);
       } else {
-        console.log("[TowWise Feedback (Serverless Log)]", {
-          Name,
-          Email,
+        console.log("[TowWise Feedback (Serverless Log, PII redacted)]", {
           FeedbackType,
           Rating,
           VehicleContext,
-          Message,
+          messageLength: Message.length,
           timestamp: new Date().toISOString(),
         });
       }

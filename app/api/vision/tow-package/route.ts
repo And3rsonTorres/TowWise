@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lookupOemCodes } from "@/app/lib/utils/OemTowCodes";
-import { guardRequest } from "@/app/lib/utils/guard";
+import { guardRequest, readJsonWithLimit } from "@/app/lib/utils/guard";
 import { VISION_MAX_BYTES, VisionSchema, type VisionScanMode } from "@/app/lib/utils/Validations";
 
 export type { VisionScanMode };
 
+const VISION_TIMEOUT_MS = 15_000;
 const MODE_PROMPTS: Record<VisionScanMode, string> = {
   door_jamb:
     "Inspect this vehicle door-jamb tire/loading or certification sticker. Extract JSON only with keys: vin (string|null), payloadLbs (number|null - from 'combined weight of occupants and cargo should never exceed XXXX lbs'), gvwrLbs (number|null), axleCode (string|null - from AXLE field), axleRatio (string|null), summary (short 1-sentence string).",
@@ -15,10 +16,14 @@ const MODE_PROMPTS: Record<VisionScanMode, string> = {
 };
 
 export async function POST(req: NextRequest) {
-  const blocked = guardRequest(req, "vision", { maxBytes: VISION_MAX_BYTES + 4096, extra: { fallbackToOffline: true } });
+  const maxBytes = VISION_MAX_BYTES + 4096;
+  const extra = { fallbackToOffline: true };
+  const blocked = guardRequest(req, "vision", { maxBytes, requireOrigin: true, extra });
   if (blocked) return blocked;
   try {
-    const input = VisionSchema.safeParse(await req.json().catch(() => null));
+    const body = await readJsonWithLimit(req, maxBytes, extra);
+    if (body.error) return body.error;
+    const input = VisionSchema.safeParse(body.data);
     if (!input.success) {
       return NextResponse.json({ fallbackToOffline: true, error: "Invalid image scan request." }, { status: 400 });
     }
@@ -41,13 +46,12 @@ export async function POST(req: NextRequest) {
       vehicleHint ? ` Vehicle context: ${vehicleHint}.` : ""
     } Return ONLY valid JSON without markdown code fences.`;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
     const response = await fetch(geminiUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
       body: JSON.stringify({
         contents: [
           {
@@ -129,10 +133,11 @@ export async function POST(req: NextRequest) {
         "Scanned image successfully via Cloud Vision.",
     });
   } catch (err) {
-    console.error("Vision tow-package scan error:", err);
+    const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    console.error("Vision tow-package scan error:", timedOut ? "Upstream timeout" : err);
     return NextResponse.json(
-      { fallbackToOffline: true, error: "Unexpected error during image analysis." },
-      { status: 500 }
+      { fallbackToOffline: true, error: timedOut ? "Cloud Vision timed out." : "Unexpected error during image analysis." },
+      { status: timedOut ? 504 : 500 }
     );
   }
 }
