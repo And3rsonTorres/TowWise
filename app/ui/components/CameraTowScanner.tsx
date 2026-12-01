@@ -6,8 +6,9 @@ import { parseStickerText, StickerScanResult } from "@/app/lib/utils/OemTowCodes
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { isImeEnter } from "../primitives/hooks";
 import { DARK_MODAL_CLASSES, ChipTone } from "../primitives/TelemetryPrimitives";
+import type { VisionScanMode } from "@/app/lib/utils/Validations";
 
-export type CameraScanMode = "door_jamb" | "rpo_sticker" | "hardware_check";
+export type CameraScanMode = VisionScanMode;
 
 interface CameraTowScannerProps {
   isOpen: boolean;
@@ -40,13 +41,29 @@ const MODE_INFO: Record<CameraScanMode, { tab: string; title: string; guide: str
   },
 };
 
-const readAsDataUrl = (file: File) =>
+const toDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
     reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
+
+/** Downscales photos to ≤`max`px JPEG before upload; falls back to the original file if the browser can't decode it. */
+const downscaleImage = async (file: File, max = 1280): Promise<{ data: string; mimeType: string }> => {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
+    canvas.getContext("2d")?.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (blob) return { data: await toDataUrl(blob), mimeType: "image/jpeg" };
+  } catch {
+    /* fall back to the original file below */
+  }
+  return { data: await toDataUrl(file), mimeType: file.type || "image/jpeg" };
+};
 
 export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", onScanApplied }: CameraTowScannerProps) {
   const [scanMode, setScanMode] = useState<CameraScanMode>("door_jamb");
@@ -121,10 +138,11 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
 
   const tryCloudVision = async (file: File, mode: CameraScanMode): Promise<StickerScanResult | null> => {
     if (typeof navigator !== "undefined" && !navigator.onLine) return null;
+    const { data: imageBase64, mimeType } = await downscaleImage(file);
     const resp = await fetch("/api/vision/tow-package", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ imageBase64: await readAsDataUrl(file), mimeType: file.type || "image/jpeg", mode, vehicleHint: vehicleLabel }),
+      body: JSON.stringify({ imageBase64, mimeType, mode, vehicleHint: vehicleLabel }),
     });
     if (!resp.ok) return null;
     const data = await resp.json();

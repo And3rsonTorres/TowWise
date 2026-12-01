@@ -1,6 +1,6 @@
 {
   "name": "towwise",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,7 @@
     "benchmark": "node scripts/benchmark.mjs",
     "audit-trims": "node scripts/audit-db-trims.mjs",
     "sanitize-trims": "node scripts/sanitize-all-db-trims.mjs",
-    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs"
+    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs"
   },
   "dependencies": {
     "@heroui/react": "^2.6.14",
@@ -23,9 +23,7 @@
     "mongoose": "^8.1.1",
     "motion": "^12.0.6",
     "next": "^15.5.27",
-    "next-themes": "^0.2.1",
-    "prettier": "^3.2.5",
-    "prettier-plugin-tailwindcss": "^0.5.12",
+    "next-themes": "^0.4.6",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.51.5",
@@ -40,6 +38,8 @@
     "eslint": "^8.56.0",
     "eslint-config-next": "^15.5.27",
     "postcss": "^8.4.49",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.5.14",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.15",
     "typescript": "^5"

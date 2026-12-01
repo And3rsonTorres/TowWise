@@ -4,6 +4,7 @@ import { decodeVinLocally, LocalDecodedVin } from "@/app/lib/nhtsa/localVpicData
 import { Vehicles } from "@/app/lib/Types";
 import { ConnectTowingDB } from "@/app/lib/mongo/index";
 import VehicleModel from "@/app/models/Towing";
+import { exactCi, guardRequest } from "@/app/lib/utils/guard";
 
 /**
  * Handles GET requests to /api/vin.
@@ -13,6 +14,8 @@ import VehicleModel from "@/app/models/Towing";
  * - Cross-references with MongoDB Towing/capacities and TowWise embedded dataset.
  */
 export async function GET(req: NextRequest) {
+  const blocked = guardRequest(req, "lookup");
+  if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
   const vin = searchParams.get("vin")?.trim().toUpperCase();
 
@@ -53,8 +56,8 @@ export async function GET(req: NextRequest) {
       // Case-insensitive regex query on Make and Model
       const dbMatch = await VehicleModel.findOne({
         Year: finalDecoded.year,
-        Make: new RegExp(`^${finalDecoded.make}$`, "i"),
-        Model: new RegExp(`^${finalDecoded.model}$`, "i"),
+        Make: exactCi(finalDecoded.make),
+        Model: exactCi(finalDecoded.model),
       }).lean();
 
       if (dbMatch) {

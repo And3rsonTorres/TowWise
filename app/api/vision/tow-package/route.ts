@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { lookupOemCodes } from "@/app/lib/utils/OemTowCodes";
+import { guardRequest } from "@/app/lib/utils/guard";
+import { VISION_MAX_BYTES, VisionSchema, type VisionScanMode } from "@/app/lib/utils/Validations";
 
-export type VisionScanMode = "door_jamb" | "rpo_sticker" | "hardware_check";
+export type { VisionScanMode };
 
 const MODE_PROMPTS: Record<VisionScanMode, string> = {
   door_jamb:
@@ -13,16 +15,14 @@ const MODE_PROMPTS: Record<VisionScanMode, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  const blocked = guardRequest(req, "vision", { maxBytes: VISION_MAX_BYTES + 4096, extra: { fallbackToOffline: true } });
+  if (blocked) return blocked;
   try {
-    const body = await req.json();
-    const { imageBase64, mimeType = "image/jpeg", mode = "door_jamb", vehicleHint = "" } = body || {};
-
-    if (!imageBase64 || typeof imageBase64 !== "string") {
-      return NextResponse.json(
-        { error: "Missing base64 image payload." },
-        { status: 400 }
-      );
+    const input = VisionSchema.safeParse(await req.json().catch(() => null));
+    if (!input.success) {
+      return NextResponse.json({ fallbackToOffline: true, error: "Invalid image scan request." }, { status: 400 });
     }
+    const { imageBase64, mimeType, mode: scanMode, vehicleHint } = input.data;
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -35,9 +35,6 @@ export async function POST(req: NextRequest) {
         { status: 503 }
       );
     }
-
-    const scanMode: VisionScanMode =
-      mode === "rpo_sticker" || mode === "hardware_check" ? mode : "door_jamb";
 
     const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
     const prompt = `${MODE_PROMPTS[scanMode]}${

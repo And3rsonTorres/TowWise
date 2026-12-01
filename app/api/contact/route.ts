@@ -2,6 +2,7 @@ import { ConnectFeedbackDB } from "@/app/lib/mongo/index";
 import { getFeedbackModel } from "@/app/models/Contact";
 import { NextRequest, NextResponse } from "next/server";
 import { ContactSchema } from "@/app/lib/utils/Validations";
+import { guardRequest } from "@/app/lib/utils/guard";
 
 /**
  * Handles POST requests for user feedback, inquiries, and missing vehicle requests.
@@ -9,6 +10,8 @@ import { ContactSchema } from "@/app/lib/utils/Validations";
  * Falls back to serverless logging if no database connection string is configured.
  */
 export async function POST(req: NextRequest) {
+  const blocked = guardRequest(req, "contact", { maxBytes: 16_384 });
+  if (blocked) return blocked;
   try {
     const body = await req.json();
     const parsed = ContactSchema.safeParse(body);
@@ -69,39 +72,6 @@ export async function POST(req: NextRequest) {
     console.error("Error processing feedback submission:", error);
     return NextResponse.json(
       { error: "An error occurred while submitting your feedback. Please try again." },
-      { status: 500 }
-    );
-  }
-}
-
-/**
- * Handles GET requests to retrieve submitted feedback (recent entries).
- */
-export async function GET(req: NextRequest) {
-  try {
-    const feedbackConn = await ConnectFeedbackDB();
-    if (!feedbackConn) {
-      return NextResponse.json({
-        databaseConnected: false,
-        message: "FEEDBACK_DB_URI is not configured in .env. Feedback is currently logged serverless.",
-        feedback: [],
-      });
-    }
-
-    const FeedbackModel = getFeedbackModel(feedbackConn);
-    const recentFeedback = await FeedbackModel.find({})
-      .sort({ createdAt: -1 })
-      .limit(50)
-      .lean();
-
-    return NextResponse.json({
-      databaseConnected: true,
-      count: recentFeedback.length,
-      feedback: recentFeedback,
-    });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: "Failed to query feedback database", details: error.message },
       { status: 500 }
     );
   }

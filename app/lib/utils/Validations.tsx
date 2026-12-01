@@ -2,19 +2,22 @@
  * Zod schemas for input validation:
  * - TowingSchema: Validates vehicle lookup criteria (Year, Make, Model, TrimName).
  * - ContactSchema: Validates user feedback submissions with optional category, rating, and vehicleContext.
+ * - VisionSchema: Validates Cloud Vision photo scans (image size, mime allowlist, mode, sanitized hint).
  */
 import { z } from "zod";
 
+const str = (max: number) => z.string().trim().max(max);
+
 export const TowingSchema = z.object({
-  Year: z.number().int().min(1970, "Must be a valid model year"),
-  Make: z.string().trim().min(2, "Must be at least 2 characters"),
-  Model: z.string().trim(),
-  TrimName: z.string().trim().optional(),
+  Year: z.number().int().min(1970, "Must be a valid model year").max(2100),
+  Make: str(60).min(2, "Must be at least 2 characters"),
+  Model: str(60),
+  TrimName: str(60).optional(),
 });
 
 export const ContactSchema = z.object({
-  Name: z.string().min(2, "Name must be at least 2 characters"),
-  Email: z.string().email("Please provide a valid email address"),
+  Name: str(80).min(2, "Name must be at least 2 characters"),
+  Email: str(254).email("Please provide a valid email address"),
   FeedbackType: z
     .enum(["missing_vehicle", "incorrect_spec", "feature_request", "general"])
     .optional()
@@ -22,12 +25,24 @@ export const ContactSchema = z.object({
   Rating: z.number().int().min(1).max(5).optional(),
   VehicleContext: z
     .object({
-      Year: z.number().optional(),
-      Make: z.string().optional(),
-      Model: z.string().optional(),
-      Trim: z.string().optional(),
-      VIN: z.string().optional(),
+      Year: z.number().int().min(1900).max(2100).optional(),
+      Make: str(60).optional(),
+      Model: str(60).optional(),
+      Trim: str(60).optional(),
+      VIN: str(17).optional(),
     })
     .optional(),
-  Message: z.string().min(5, "Message must be at least 5 characters"),
+  Message: str(2000).min(5, "Message must be at least 5 characters"),
 });
+
+export const VISION_MAX_BYTES = 4_000_000;
+export const VisionSchema = z.object({
+  imageBase64: z.string().min(100).max(VISION_MAX_BYTES, "Image is too large"),
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]).default("image/jpeg"),
+  mode: z.enum(["door_jamb", "rpo_sticker", "hardware_check"]).default("door_jamb"),
+  vehicleHint: z
+    .string()
+    .default("")
+    .transform((s) => s.replace(/[^\w\s.\-/]/g, "").trim().slice(0, 80)),
+});
+export type VisionScanMode = z.infer<typeof VisionSchema>["mode"];

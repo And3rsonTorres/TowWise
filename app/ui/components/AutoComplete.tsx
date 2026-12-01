@@ -1,7 +1,6 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Input, Card, CardBody, Chip, Button } from "@heroui/react";
-import { SERVERLESS_VEHICLES } from "@/app/lib/data/vehicleData";
 import { Vehicles } from "@/app/lib/Types";
 import TowingTable from "./TowingTables";
 import { DARK_INPUT_CLASSES } from "../primitives/TelemetryPrimitives";
@@ -14,22 +13,42 @@ const CATEGORIES = [
   { id: "evs", label: "EVs & Hybrids", icon: "⚡", filter: ["model 3", "model y", "model s", "model x", "lightning", "rivian", "mach-e", "hybrid", "powerboost", "phev"] },
 ];
 
+// Lazy-loaded (~149 KB) so it stays out of the initial bundle; the SW caches the chunk for offline search.
+let catalogPromise: Promise<Vehicles[]> | null = null;
+const loadCatalog = () =>
+  (catalogPromise ??= import("@/app/lib/data/vehicleData")
+    .then((m) => m.SERVERLESS_VEHICLES)
+    .catch((e) => ((catalogPromise = null), Promise.reject(e))));
+
 const POPULAR = ["Ford F-150", "Chevy Tahoe", "Ram 1500", "Toyota Tundra", "Subaru Outback", "Honda Civic", "Tesla Model Y"];
 
 export default function AutoCompleteSearch() {
   const [query, setQuery] = useState("");
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicles | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [catalog, setCatalog] = useState<Vehicles[] | null>(null);
+  const warm = () => loadCatalog().then(setCatalog).catch(() => setCatalog((c) => c ?? []));
+
+  useEffect(() => {
+    let alive = true;
+    loadCatalog()
+      .then((v) => alive && setCatalog(v))
+      .catch(() => alive && setCatalog((c) => c ?? []));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const filteredVehicles = useMemo(() => {
+    if (!catalog) return [];
     const q = query.trim().toLowerCase();
     const cat = CATEGORIES.find((c) => c.id === selectedCategory);
-    return SERVERLESS_VEHICLES.filter((v) => {
+    return catalog.filter((v) => {
       const hay = `${v.Year} ${v.Make} ${v.Model} ${v.Trim.map((t) => t.TrimName).join(" ")}`.toLowerCase();
       if (cat?.filter && !cat.filter.some((k) => hay.includes(k))) return false;
       return q.length < 2 || q.split(/\s+/).every((tok) => hay.includes(tok));
     }).slice(0, 8);
-  }, [query, selectedCategory]);
+  }, [catalog, query, selectedCategory]);
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 mb-8">
@@ -51,7 +70,7 @@ export default function AutoCompleteSearch() {
                 variant={selectedCategory === cat.id ? "solid" : "flat"}
                 color={selectedCategory === cat.id ? "primary" : "default"}
                 className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-slate-800 text-slate-200 hover:text-white border border-slate-700"}`}
-                onPress={() => { setSelectedCategory(cat.id); setSelectedVehicle(null); }}
+                onPress={() => { warm(); setSelectedCategory(cat.id); setSelectedVehicle(null); }}
               >
                 {cat.icon} {cat.label}
               </Button>
@@ -64,6 +83,7 @@ export default function AutoCompleteSearch() {
               label="Search Vehicles"
               placeholder="e.g. 2024 Ford F-150, Tahoe, Ram 1500, Telluride, Civic..."
               value={query}
+              onFocus={warm}
               onChange={(e) => { setQuery(e.target.value); setSelectedVehicle(null); }}
               variant="bordered"
               color="primary"
@@ -76,7 +96,9 @@ export default function AutoCompleteSearch() {
 
             {(query.length >= 2 || selectedCategory !== "all") && !selectedVehicle && (
               <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-slate-800">
-                {!filteredVehicles.length ? (
+                {catalog === null ? (
+                  <div className="p-4 text-center text-sm text-slate-300">Loading offline vehicle catalog…</div>
+                ) : !filteredVehicles.length ? (
                   <div className="p-4 text-center text-sm text-slate-300">
                     No matching vehicles found for &quot;{query}&quot;. Try checking your spelling or use the Dropdown Selector tab.
                   </div>
@@ -109,9 +131,11 @@ export default function AutoCompleteSearch() {
                 size="sm"
                 variant="flat"
                 className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs h-7"
-                onPress={() => {
+                onPress={async () => {
                   setQuery(term);
-                  const matched = SERVERLESS_VEHICLES.find((v) => `${v.Make} ${v.Model}`.toLowerCase() === term.toLowerCase());
+                  const list = await loadCatalog().catch(() => [] as Vehicles[]);
+                  setCatalog(list);
+                  const matched = list.find((v) => `${v.Make} ${v.Model}`.toLowerCase() === term.toLowerCase());
                   if (matched) setSelectedVehicle(matched);
                 }}
               >

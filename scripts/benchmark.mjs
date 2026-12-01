@@ -141,7 +141,7 @@ async function main() {
     }))
   );
 
-  // 3. Feedback API Test (Write + Read)
+  // 3. Feedback API Test (Write-only; feedback is read directly in MongoDB Atlas)
   console.log("\n[3/5] Benchmarking Feedback API (MongoDB Atlas 'contacts')...");
   const postStart = performance.now();
   const postRes = await measureRequest("/api/contact", {
@@ -158,12 +158,7 @@ async function main() {
   });
   const postDuration = (performance.now() - postStart).toFixed(2);
 
-  const getStart = performance.now();
-  const getRes = await measureRequest("/api/contact");
-  const getDuration = (performance.now() - getStart).toFixed(2);
-
   console.log(`  ✓ POST /api/contact (Write to Atlas): ${postDuration} ms [Status: ${postRes.status}]`);
-  console.log(`  ✓ GET  /api/contact (Read from Atlas):  ${getDuration} ms [Status: ${getRes.status}, Payload: ${(getRes.sizeBytes / 1024).toFixed(2)} KB]`);
 
   // 4. Concurrency & High Load Test
   console.log("\n[4/5] Running High-Concurrency Load Tests (30 concurrent requests each)...");
