@@ -10,10 +10,12 @@ import { Button, Tooltip } from "@heroui/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import ThemeIcon from "./ThemeIcon";
+import { useLocale } from "@/app/lib/i18n";
 
 export function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, systemTheme, setTheme } = useTheme();
+  const { t } = useLocale();
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -21,17 +23,18 @@ export function ThemeSwitcher() {
   if (!mounted) return null;
 
   const isDark = resolvedTheme === "dark";
+  const label = isDark ? t("theme.toLight") : t("theme.toDark");
   const handleToggle = () => {
     const target = isDark ? "light" : "dark";
     setTheme(target === systemTheme ? "system" : target);
   };
 
   return (
-    <Tooltip content={isDark ? "Switch to light theme" : "Switch to dark theme"} color="foreground">
+    <Tooltip content={label} color="foreground">
       <Button
         isIconOnly
         size="sm"
-        aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+        aria-label={label}
         radius="full"
         className="text-accent bg-surface-raised/90 hover:bg-surface-raised border border-edge-strong shadow-sm focus-visible:ring-2 focus-visible:ring-teal-500"
         onPress={handleToggle}

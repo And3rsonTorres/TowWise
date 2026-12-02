@@ -7,6 +7,7 @@ import { z } from "zod";
 import toast from "react-hot-toast";
 import { Button, Input, Textarea, Card, CardBody, Select, SelectItem } from "@heroui/react";
 import { DARK_SELECT_CLASSES } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 type ContactFormData = z.infer<typeof ContactSchema>;
 
@@ -15,11 +16,11 @@ interface ContactFormProps {
   onClearVehicleContext?: () => void;
 }
 
-const FEEDBACK_TYPES = [
-  { key: "general", label: "💬 General Feedback / Question" },
-  { key: "missing_vehicle", label: "🚗 Request Missing Vehicle Model" },
-  { key: "incorrect_spec", label: "⚠️ Report Inaccurate Towing Limit" },
-  { key: "feature_request", label: "💡 Feature or Improvement Idea" },
+const FEEDBACK_TYPES: { key: string; labelKey: MessageKey }[] = [
+  { key: "general", labelKey: "contact.cat.general" },
+  { key: "missing_vehicle", labelKey: "contact.cat.missing" },
+  { key: "incorrect_spec", labelKey: "contact.cat.spec" },
+  { key: "feature_request", labelKey: "contact.cat.feature" },
 ];
 
 const FIELD_CLASSES = {
@@ -31,6 +32,7 @@ const FIELD_CLASSES = {
 const TOAST_OPTS = { duration: 4000, position: "bottom-center" as const };
 
 const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClearVehicleContext }) => {
+  const { t } = useLocale();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackType, setFeedbackType] = useState("general");
   const [rating, setRating] = useState<number | undefined>();
@@ -76,7 +78,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
         <CardBody>
           <div className="text-center mb-6">
             <span className="text-xs uppercase tracking-widest text-primary font-bold">User Feedback &amp; Inquiries</span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-1">Feedback &amp; Contact</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-1">{t("contact.title")}</h2>
             <p className="text-sm text-ink-muted mt-2">
               Help us expand TowWise! Request missing vehicle models, suggest new features, or let us know how your towing experience went.
             </p>
@@ -95,18 +97,18 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Select label="Feedback Category" placeholder="Choose category" variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
-              {FEEDBACK_TYPES.map((t) => (
-                <SelectItem key={t.key} value={t.key} textValue={t.label} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
-                  {t.label}
+            <Select label={t("contact.category")} placeholder="Choose category" variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
+              {FEEDBACK_TYPES.map((ft) => (
+                <SelectItem key={ft.key} value={ft.key} textValue={t(ft.labelKey)} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
+                  {t(ft.labelKey)}
                 </SelectItem>
               ))}
             </Select>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {([
-                { name: "Name", type: "text", label: "Your Name", placeholder: "Enter your name", autoComplete: "name" },
-                { name: "Email", type: "email", label: "Email Address", placeholder: "name@example.com", autoComplete: "email" },
+                { name: "Name", type: "text", label: t("contact.name"), placeholder: t("contact.namePh"), autoComplete: "name" },
+                { name: "Email", type: "email", label: t("contact.email"), placeholder: "name@example.com", autoComplete: "email" },
               ] as const).map((f) => (
                 <Input
                   key={f.name}
@@ -146,10 +148,10 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
             </div>
 
             <Textarea
-              label="Your Message or Vehicle Request Details"
+              label={t("contact.message")}
               id="Message"
               variant="bordered"
-              placeholder={feedbackType === "missing_vehicle" ? "Provide vehicle Year, Make, Model, Trim, Engine, or VIN that you would like added to TowWise..." : "Share your questions, feedback, or ideas..."}
+              placeholder={feedbackType === "missing_vehicle" ? t("contact.missingPh") : t("contact.messagePh")}
               isInvalid={!!errors.Message}
               errorMessage={errors.Message?.message}
               color={errors.Message ? "danger" : "primary"}
@@ -160,7 +162,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
             />
 
             <Button type="submit" color="primary" className="w-full font-bold text-base py-6 shadow-lg" size="lg" variant="shadow" isLoading={isSubmitting}>
-              {isSubmitting ? "Submitting Feedback..." : "Submit Feedback"}
+              {isSubmitting ? "..." : t("contact.submit")}
             </Button>
           </form>
         </CardBody>

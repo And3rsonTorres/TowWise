@@ -9,6 +9,7 @@ import Loading from "./Loading";
 import VinSearch from "./VinSearch";
 import AutoCompleteSearch from "./AutoComplete";
 import { DARK_SELECT_CLASSES } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 export const VehicleContext = createContext<VehicleContextType | null>(null);
 
@@ -26,11 +27,11 @@ const ACTION_FIELD_MAP: Record<Action["type"], keyof State> = {
   SET_DATA: "data",
 };
 
-const LOOKUP_TABS = [
-  { key: "dropdown", icon: "🚗", label: "Vehicle Selector" },
-  { key: "autocomplete", icon: "⚡", label: "Quick Search" },
-  { key: "vin", icon: "📋", label: "US VIN Decoder" },
-] as const;
+const LOOKUP_TABS: { key: string; icon: string; labelKey: MessageKey }[] = [
+  { key: "dropdown", icon: "🚗", labelKey: "tab.dropdown" },
+  { key: "autocomplete", icon: "⚡", labelKey: "tab.autocomplete" },
+  { key: "vin", icon: "📋", labelKey: "tab.vin" },
+];
 
 const INITIAL_STATE: State = {
   year: "",
@@ -50,6 +51,7 @@ const reducer = (state: State, action: Action): State =>
   ACTION_FIELD_MAP[action.type] ? { ...state, [ACTION_FIELD_MAP[action.type]]: action.payload } : state;
 
 export default function SearchBySelection() {
+  const { t } = useLocale();
   const [activeTab, setActiveTab] = useState("dropdown");
   const [searchError, setSearchError] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -183,10 +185,10 @@ export default function SearchBySelection() {
 
   const availableYears = Object.keys(state.data?.makeMap || {}).sort((a, b) => Number(b) - Number(a));
   const steps = [
-    { label: "1. Year", chipEmpty: "1. Year", placeholder: "Select Year", value: state.year, options: availableYears, disabled: false, onChange: handleYearChange },
-    { label: "2. Make", chipEmpty: "2. Make", placeholder: "Select Make", value: state.make, options: state.makeOptions, disabled: !state.year || !state.makeOptions.length, onChange: handleMakeChange },
-    { label: "3. Model", chipEmpty: "3. Model", placeholder: "Select Model", value: state.model, options: state.modelOptions, disabled: !state.make || !state.modelOptions.length, onChange: handleModelChange },
-    { label: "4. Trim / Engine", chipEmpty: "4. Trim (Optional)", placeholder: "Select Trim", value: state.trim, options: state.trimOptions, disabled: !state.model || !state.trimOptions.length, onChange: handleTrimChange },
+    { label: t("select.year"), chipEmpty: t("select.year"), placeholder: t("select.pickYear"), value: state.year, options: availableYears, disabled: false, onChange: handleYearChange },
+    { label: t("select.make"), chipEmpty: t("select.make"), placeholder: t("select.pickMake"), value: state.make, options: state.makeOptions, disabled: !state.year || !state.makeOptions.length, onChange: handleMakeChange },
+    { label: t("select.model"), chipEmpty: t("select.model"), placeholder: t("select.pickModel"), value: state.model, options: state.modelOptions, disabled: !state.make || !state.modelOptions.length, onChange: handleModelChange },
+    { label: t("select.trim"), chipEmpty: t("select.trimOpt"), placeholder: t("select.pickTrim"), value: state.trim, options: state.trimOptions, disabled: !state.model || !state.trimOptions.length, onChange: handleTrimChange },
   ];
 
   return (
@@ -194,8 +196,8 @@ export default function SearchBySelection() {
       <div className="w-full max-w-4xl mx-auto px-4 mb-8">
         <div className="flex justify-center mb-6">
           <Tabs selectedKey={activeTab} onSelectionChange={(key) => setActiveTab(String(key))} variant="solid" color="primary" size="lg" radius="full" className="shadow-xl">
-            {LOOKUP_TABS.map((t) => (
-              <Tab key={t.key} title={<div className="flex items-center gap-2"><span>{t.icon}</span><span>{t.label}</span></div>} />
+            {LOOKUP_TABS.map((tab) => (
+              <Tab key={tab.key} title={<div className="flex items-center gap-2"><span>{tab.icon}</span><span>{t(tab.labelKey)}</span></div>} />
             ))}
           </Tabs>
         </div>
@@ -204,7 +206,7 @@ export default function SearchBySelection() {
           <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6 mb-8">
             <CardBody className="gap-6">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🚗</span> Select Vehicle by Specifications</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🚗</span> {t("select.title")}</h2>
                 <p className="text-sm text-ink-muted mt-1">Choose your vehicle&apos;s model year, manufacturer make, model, and trim package.</p>
               </div>
 
@@ -246,7 +248,7 @@ export default function SearchBySelection() {
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button color="primary" isDisabled={!state.year || !state.make || !state.model || isSearching} isLoading={isSearching} className="flex-1 font-bold text-base py-6 tracking-wide shadow-lg" size="lg" variant="shadow" onPress={handleSearch}>
-                  Find My Vehicle Towing Capacity
+                  {t("select.submit")}
                 </Button>
                 {(state.year || state.make || state.model || state.trim || state.selectedVehicle) && (
                   <Button
@@ -259,7 +261,7 @@ export default function SearchBySelection() {
                       if (typeof window !== "undefined") window.history.replaceState({}, "", window.location.pathname);
                     }}
                   >
-                    Reset
+                    {t("select.clear")}
                   </Button>
                 )}
               </div>

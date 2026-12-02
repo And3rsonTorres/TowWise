@@ -2,9 +2,10 @@
 
 import React, { useId, useRef } from "react";
 import Link from "next/link";
-import { MICRO_GUIDE_CATALOG, MicroGuideId } from "./guideCatalog";
+import { getMicroGuideMeta, MicroGuideId } from "./guideCatalog";
 import { MicroGuideRenderer } from "./InteractiveMicroGuides";
 import { useDialogLightDismiss } from "../../primitives/hooks";
+import { useLocale } from "@/app/lib/i18n";
 
 /**
  * Contextual trigger + native top-layer <dialog> micro-guide modal.
@@ -22,7 +23,8 @@ export default function QuickGuideButton({
 }) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleId = useId();
-  const guide = MICRO_GUIDE_CATALOG[guideId];
+  const { locale, t } = useLocale();
+  const guide = getMicroGuideMeta(guideId, locale);
 
   useDialogLightDismiss(dialogRef);
 
@@ -42,7 +44,7 @@ export default function QuickGuideButton({
             clipRule="evenodd"
           />
         </svg>
-        <span>{label || `Quick Guide: ${guide.shortLabel}`}</span>
+        <span>{label || t("guides.quickPrefix", { label: guide.shortLabel })}</span>
       </button>
 
       <dialog ref={dialogRef} aria-labelledby={titleId} className="tow-guide-dialog w-full" {...({ closedby: "any" } as Record<string, string>)}>
@@ -60,7 +62,7 @@ export default function QuickGuideButton({
               <button
                 type="submit"
                 autoFocus
-                aria-label="Close quick guide"
+                aria-label={t("guides.close")}
                 className="w-8 h-8 rounded-lg bg-surface-raised hover:opacity-90 border border-edge-strong text-ink flex items-center justify-center font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               >
                 ✕
@@ -75,14 +77,14 @@ export default function QuickGuideButton({
 
           <div className="px-5 py-3.5 bg-surface-deep border-t border-edge flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-ink-muted max-w-md leading-snug">
-              <strong className="text-accent">Rule of thumb:</strong> {guide.keyTakeaway}
+              <strong className="text-accent">{t("guides.ruleOfThumb")}</strong> {guide.keyTakeaway}
             </p>
             <Link
               href="/guides"
               onClick={() => dialogRef.current?.close()}
               className="text-xs font-bold text-accent hover:underline decoration-teal-500/60 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded px-1"
             >
-              Open Full Guides Hub →
+              {t("guides.openHub")}
             </Link>
           </div>
         </div>

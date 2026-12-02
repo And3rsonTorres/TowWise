@@ -122,29 +122,30 @@ export function RangeField({
   );
 }
 
+import { useLocale } from "@/app/lib/i18n";
+
 /** Shared zero-dependency fallback UI used by app/error.tsx and app/global-error.tsx. */
-export function ErrorFallback({ title = "Something went wrong", detail, onReset }: { title?: string; detail?: string; onReset: () => void }) {
+export function ErrorFallback({ title, detail, onReset }: { title?: string; detail?: string; onReset: () => void }) {
+  const { t } = useLocale();
   return (
     <div role="alert" className="mx-auto my-16 max-w-lg rounded-2xl border border-edge bg-surface/95 p-8 text-center text-ink shadow-2xl">
-      <p className="text-xs font-semibold uppercase tracking-widest text-accent">TowWise Recovery</p>
-      <h1 className="mt-2 text-2xl font-bold text-ink">{title}</h1>
-      <p className="mt-2 text-sm text-ink-muted">
-        {detail || "An unexpected error interrupted this view. Your offline towing data is safe."}
-      </p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-accent">{t("err.kicker")}</p>
+      <h1 className="mt-2 text-2xl font-bold text-ink">{title || t("err.title")}</h1>
+      <p className="mt-2 text-sm text-ink-muted">{detail || t("err.detail")}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={onReset}
           className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-teal-400"
         >
-          Try again
+          {t("err.retry")}
         </button>
         <button
           type="button"
           onClick={() => window.location.assign("/")}
           className="rounded-lg border border-edge-strong bg-surface-raised px-4 py-2 text-sm font-semibold text-ink transition hover:opacity-90"
         >
-          Back to calculator
+          {t("err.home")}
         </button>
       </div>
     </div>

@@ -4,13 +4,14 @@ import { Input, Card, CardBody, Chip, Button } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import TowingTable from "./TowingTables";
 import { DARK_INPUT_CLASSES } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
-const CATEGORIES = [
-  { id: "all", label: "All Vehicles", icon: "🚗" },
-  { id: "trucks", label: "Trucks", icon: "🛻", filter: ["f-150", "silverado", "ram", "tundra", "tacoma", "sierra", "colorado", "ranger", "titan", "frontier"] },
-  { id: "suvs", label: "SUVs & Crossovers", icon: "🚙", filter: ["tahoe", "suburban", "expedition", "explorer", "yukon", "grand cherokee", "telluride", "palisade", "rav4", "cr-v", "highlander", "pilot", "4runner", "durango"] },
-  { id: "compacts", label: "Sedans & Small Cars", icon: "🚘", filter: ["corolla", "civic", "camry", "accord", "jetta", "golf", "impreza", "crosstrek", "sentra", "elantra", "forte", "prius"] },
-  { id: "evs", label: "EVs & Hybrids", icon: "⚡", filter: ["model 3", "model y", "model s", "model x", "lightning", "rivian", "mach-e", "hybrid", "powerboost", "phev"] },
+const CATEGORIES: { id: string; key: MessageKey; icon: string; filter?: string[] }[] = [
+  { id: "all", key: "auto.cat.all", icon: "🚗" },
+  { id: "trucks", key: "auto.cat.trucks", icon: "🛻", filter: ["f-150", "silverado", "ram", "tundra", "tacoma", "sierra", "colorado", "ranger", "titan", "frontier"] },
+  { id: "suvs", key: "auto.cat.suvs", icon: "🚙", filter: ["tahoe", "suburban", "expedition", "explorer", "yukon", "grand cherokee", "telluride", "palisade", "rav4", "cr-v", "highlander", "pilot", "4runner", "durango"] },
+  { id: "compacts", key: "auto.cat.compacts", icon: "🚘", filter: ["corolla", "civic", "camry", "accord", "jetta", "golf", "impreza", "crosstrek", "sentra", "elantra", "forte", "prius"] },
+  { id: "evs", key: "auto.cat.evs", icon: "⚡", filter: ["model 3", "model y", "model s", "model x", "lightning", "rivian", "mach-e", "hybrid", "powerboost", "phev"] },
 ];
 
 // Lazy-loaded (~149 KB) so it stays out of the initial bundle; the SW caches the chunk for offline search.
@@ -23,6 +24,7 @@ const loadCatalog = () =>
 const POPULAR = ["Ford F-150", "Chevy Tahoe", "Ram 1500", "Toyota Tundra", "Subaru Outback", "Honda Civic", "Tesla Model Y"];
 
 export default function AutoCompleteSearch() {
+  const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicles | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -55,14 +57,14 @@ export default function AutoCompleteSearch() {
       <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6">
         <CardBody className="gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>⚡</span> Instant Vehicle Search</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>⚡</span> {t("auto.title")}</h2>
             <p className="text-sm text-ink-muted mt-1">
-              Start typing your vehicle&apos;s year, make, or model, or select a category below to quickly discover towing specifications.
+              {t("auto.subtitle")}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pb-1 border-b border-edge/80">
-            <span className="text-xs text-ink-muted font-semibold mr-1">Category:</span>
+            <span className="text-xs text-ink-muted font-semibold mr-1">{t("auto.category")}</span>
             {CATEGORIES.map((cat) => (
               <Button
                 key={cat.id}
@@ -72,7 +74,7 @@ export default function AutoCompleteSearch() {
                 className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-surface-raised text-ink-muted hover:text-ink border border-edge-strong"}`}
                 onPress={() => { warm(); setSelectedCategory(cat.id); setSelectedVehicle(null); }}
               >
-                {cat.icon} {cat.label}
+                {cat.icon} {t(cat.key)}
               </Button>
             ))}
           </div>
@@ -80,8 +82,8 @@ export default function AutoCompleteSearch() {
           <div className="relative">
             <Input
               type="text"
-              label="Search Vehicles"
-              placeholder="e.g. 2024 Ford F-150, Tahoe, Ram 1500, Telluride, Civic..."
+              label={t("auto.label")}
+              placeholder={t("auto.placeholder")}
               value={query}
               onFocus={warm}
               onChange={(e) => { setQuery(e.target.value); setSelectedVehicle(null); }}
@@ -97,10 +99,10 @@ export default function AutoCompleteSearch() {
             {(query.length >= 2 || selectedCategory !== "all") && !selectedVehicle && (
               <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-surface border border-edge-strong rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-edge">
                 {catalog === null ? (
-                  <div className="p-4 text-center text-sm text-ink-muted">Loading offline vehicle catalog…</div>
+                  <div className="p-4 text-center text-sm text-ink-muted">{t("auto.loading")}</div>
                 ) : !filteredVehicles.length ? (
                   <div className="p-4 text-center text-sm text-ink-muted">
-                    No matching vehicles found for &quot;{query}&quot;. Try checking your spelling or use the Dropdown Selector tab.
+                    {t("auto.empty", { q: query })}
                   </div>
                 ) : (
                   filteredVehicles.map((v, idx) => (
@@ -111,10 +113,10 @@ export default function AutoCompleteSearch() {
                     >
                       <div>
                         <p className="text-ink font-semibold text-base">{v.Year} {v.Make} {v.Model}</p>
-                        <p className="text-xs text-ink-muted">{v.Trim.length} trim configuration{v.Trim.length > 1 ? "s" : ""} available</p>
+                        <p className="text-xs text-ink-muted">{t("auto.trims", { n: v.Trim.length })}</p>
                       </div>
                       <Chip color="primary" variant="flat" size="sm" className="font-bold">
-                        Up to {Math.max(0, ...v.Trim.map((t) => t["Max Towing Capacity"] || 0)).toLocaleString()} lbs
+                        {t("auto.upTo", { lbs: Math.max(0, ...v.Trim.map((tr) => tr["Max Towing Capacity"] || 0)).toLocaleString() })}
                       </Chip>
                     </button>
                   ))
@@ -124,7 +126,7 @@ export default function AutoCompleteSearch() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
-            <span className="font-semibold">Popular:</span>
+            <span className="font-semibold">{t("auto.popular")}</span>
             {POPULAR.map((term) => (
               <Button
                 key={term}

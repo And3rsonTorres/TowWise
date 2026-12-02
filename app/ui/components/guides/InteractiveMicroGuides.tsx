@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { MicroGuideId } from "./guideCatalog";
 import { useAutoCycle, usePlayableMotion } from "../../primitives/hooks";
 import { PillTabStrip, RangeField, SurfacePanel } from "../../primitives/CorePrimitives";
+import { useLocale } from "@/app/lib/i18n";
 
 /** Shared compact SVG wheel primitive */
 const SvgWheel = ({ cx, cy, r = 18, hub = false }: { cx: number; cy: number; r?: number; hub?: boolean }) => (
@@ -152,6 +153,7 @@ const SWAY_PRESETS = [
 ];
 
 export function TongueSwayGuide() {
+  const { t } = useLocale();
   const { reducedMotion, isPlaying, togglePlay } = usePlayableMotion();
   const [tonguePct, setTonguePct] = useState(12);
   const [phase, setPhase] = useState(0);
@@ -231,7 +233,7 @@ export function TongueSwayGuide() {
         <div className="mt-3 pt-3 border-t border-edge">
           <RangeField
             id="guide-tw-slider"
-            label="Shift Trailer Load (Tongue Weight %):"
+            label={t("guides.swaySlider")}
             valueLabel={`${tonguePct}% of Gross Trailer Weight`}
             value={tonguePct}
             min={6}
@@ -342,6 +344,7 @@ const PAYLOAD_SCENARIOS = [
 ] as const;
 
 export function PayloadTrapGuide() {
+  const { t } = useLocale();
   const [trailerLbs, setTrailerLbs] = useState(9000);
   const [cabCargoLbs, setCabCargoLbs] = useState(850);
 
@@ -420,8 +423,8 @@ export function PayloadTrapGuide() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-edge">
-          <RangeField id="guide-trailer-wt" label="Loaded Trailer Weight" valueLabel={`${trailerLbs.toLocaleString()} lbs`} value={trailerLbs} min={4000} max={10000} step={250} onChange={setTrailerLbs} />
-          <RangeField id="guide-cab-wt" label="Family + Bed Cargo" valueLabel={`${cabCargoLbs.toLocaleString()} lbs`} value={cabCargoLbs} min={200} max={1100} step={50} onChange={setCabCargoLbs} />
+          <RangeField id="guide-trailer-wt" label={t("guides.trailerWt")} valueLabel={`${trailerLbs.toLocaleString()} lbs`} value={trailerLbs} min={4000} max={10000} step={250} onChange={setTrailerLbs} />
+          <RangeField id="guide-cab-wt" label={t("guides.cabWt")} valueLabel={`${cabCargoLbs.toLocaleString()} lbs`} value={cabCargoLbs} min={200} max={1100} step={50} onChange={setCabCargoLbs} />
         </div>
       </SurfacePanel>
     </div>

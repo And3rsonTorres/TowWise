@@ -3,8 +3,10 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale } from "@/app/lib/i18n";
 
 const HomeIcon: React.FC = () => {
+  const { t } = useLocale();
   return (
     <Link
       href="/"
@@ -26,7 +28,7 @@ const HomeIcon: React.FC = () => {
           Tow<span className="text-accent">Wise</span>
         </span>
         <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-ink-subtle group-hover:text-accent transition-colors mt-1 leading-none">
-          Towing Telemetry
+          {t("nav.tagline")}
         </span>
       </div>
     </Link>

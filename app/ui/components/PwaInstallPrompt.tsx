@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { useOnlineStatus } from "../primitives/hooks";
+import { useLocale } from "@/app/lib/i18n";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,6 +10,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function PwaInstallPrompt() {
+  const { t } = useLocale();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const isOffline = !useOnlineStatus();
@@ -49,18 +51,18 @@ export default function PwaInstallPrompt() {
       {isOffline && (
         <div role="status" aria-live="polite" className="pointer-events-auto flex items-center gap-2 bg-orange-50 dark:bg-orange-950/90 text-orange-700 dark:text-orange-200 border border-orange-500/80 px-3.5 py-2 rounded-xl shadow-2xl backdrop-blur-md text-xs font-semibold animate-pulse">
           <span className="text-base" aria-hidden="true">⚡</span>
-          <span>100% Offline Mode Active (Field Ready)</span>
+          <span>{t("pwa.offline")}</span>
         </div>
       )}
       {deferredPrompt && !dismissed && (
-        <div role="region" aria-label="App installation prompt" className="pointer-events-auto flex items-center gap-2 bg-surface/95 border border-edge-strong/80 px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-md text-ink text-xs">
+        <div role="region" aria-label={t("pwa.installTitle")} className="pointer-events-auto flex items-center gap-2 bg-surface/95 border border-edge-strong/80 px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-md text-ink text-xs">
           <span className="text-xl" aria-hidden="true">📲</span>
           <div>
-            <p className="font-bold text-ink">Install TowWise App</p>
-            <p className="text-[10px] text-ink-subtle">Use 100% offline at boat ramps &amp; campsites</p>
+            <p className="font-bold text-ink">{t("pwa.installTitle")}</p>
+            <p className="text-[10px] text-ink-subtle">{t("pwa.installSub")}</p>
           </div>
-          <Button size="sm" color="primary" variant="solid" onPress={handleInstallClick} aria-label="Install TowWise web app" className="font-bold text-xs ml-2 h-7">Install</Button>
-          <Button isIconOnly size="sm" variant="light" color="default" onPress={() => setDismissed(true)} aria-label="Dismiss installation prompt" className="h-6 w-6 min-w-6 text-ink-subtle hover:text-ink">✕</Button>
+          <Button size="sm" color="primary" variant="solid" onPress={handleInstallClick} aria-label={t("pwa.installTitle")} className="font-bold text-xs ml-2 h-7">{t("pwa.install")}</Button>
+          <Button isIconOnly size="sm" variant="light" color="default" onPress={() => setDismissed(true)} aria-label="Dismiss" className="h-6 w-6 min-w-6 text-ink-subtle hover:text-ink">✕</Button>
         </div>
       )}
     </div>

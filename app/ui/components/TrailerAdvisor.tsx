@@ -17,6 +17,7 @@ import {
 } from "@/app/lib/utils/HitchDropCalculator";
 import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
 import QuickGuideButton from "./guides/QuickGuideModal";
+import { useLocale } from "@/app/lib/i18n";
 import {
   GaugeProgressCard,
   HeightSliderTile,
@@ -41,6 +42,7 @@ const TRAILER_CATEGORIES = [
 ] as const;
 
 export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scannedPayloadLbs }: TrailerAdvisorProps) {
+  const { t } = useLocale();
   const [activeTab, setActiveTab] = useState("compatibility");
   const [trailerWeight, setTrailerWeight] = useState(Math.round(maxTowingCapacity * 0.7));
   const estimatedPayload = useMemo(() => estimateVehiclePayload(vehicleName, maxTowingCapacity), [vehicleName, maxTowingCapacity]);
@@ -88,7 +90,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
               <span className="text-2xl">⚖️</span>
-              <h3 className="text-xl md:text-2xl font-bold text-ink">Towing Safety &amp; Weight Calculator Studio</h3>
+              <h3 className="text-xl md:text-2xl font-bold text-ink">{t("advisor.title")}</h3>
             </div>
             <Chip color="primary" variant="flat" size="sm" className="hidden sm:flex font-semibold">
               v3 Telemetry Suite
@@ -102,22 +104,22 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
         <CardBody className="gap-6 pt-2">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <MetricTile
-              label="80% Safe Tow Limit"
+              label={t("advisor.safe80")}
               value={eighty.safetyCeiling.toLocaleString()}
               unit="lbs"
               valueClass="text-emerald-700 dark:text-emerald-400"
               badge={{ text: `${eighty.utilizationPercent}% Used`, color: statusToChipColor(eighty.status) }}
             />
             <MetricTile
-              label="Tongue Weight (12%)"
+              label={t("advisor.tongue12")}
               value={tongue.recommendedTongueWeight.toLocaleString()}
               unit="lbs"
               valueClass="text-sky-700 dark:text-sky-400"
               sub={`Safe: ${tongue.minTongueWeight}–${tongue.maxTongueWeight} lbs`}
             />
-            <MetricTile label="Hitch Class Required" value={hitchClass.hitchClass} valueClass="text-teal-700 dark:text-teal-400" sub={hitchClass.receiverSize} />
+            <MetricTile label={t("advisor.hitchClass")} value={hitchClass.hitchClass} valueClass="text-teal-700 dark:text-teal-400" sub={hitchClass.receiverSize} />
             <MetricTile
-              label="Remaining Payload"
+              label={t("advisor.payloadLeft")}
               value={payload.remainingPayload.toLocaleString()}
               unit="lbs"
               valueClass={payload.remainingPayload >= 0 ? "text-teal-700 dark:text-teal-400" : "text-rose-700 dark:text-rose-400"}
@@ -137,10 +139,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               tab: "text-ink-muted data-[selected=true]:text-ink font-semibold text-xs sm:text-sm py-2",
             }}
           >
-            <Tab key="compatibility" title="1. 80% Safety & Categories">
+            <Tab key="compatibility" title={t("advisor.tab1")}>
               <div className="space-y-5 pt-3">
                 <GaugeProgressCard
-                  title="Loaded Trailer Weight Simulation"
+                  title={t("advisor.simTitle")}
                   statusText={eighty.badgeText}
                   statusColor={statusToChipColor(eighty.status)}
                   advice={eighty.advice}
@@ -191,13 +193,13 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               </div>
             </Tab>
 
-            <Tab key="tongue_hitch" title="2. Tongue Weight & Hitch">
+            <Tab key="tongue_hitch" title={t("advisor.tab2")}>
               <div className="space-y-5 pt-3">
                 <SurfacePanel>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <h4 className="text-base font-bold text-ink">🎯 10%–15% Tongue Weight Target Range</h4>
+                    <h4 className="text-base font-bold text-ink">🎯 {t("advisor.tongueRange")}</h4>
                     <div className="flex items-center gap-2">
-                      <QuickGuideButton guideId="tongue-sway" label="Sway Physics Guide" compact />
+                      <QuickGuideButton guideId="tongue-sway" label={t("advisor.swayGuide")} compact />
                       <Chip color={statusToChipColor(tongue.status)} variant="flat" size="sm" className="font-semibold">
                         {tongue.statusText}
                       </Chip>
@@ -205,34 +207,34 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   </div>
                   <p className="text-xs text-ink-muted leading-relaxed mb-4">{tongue.advice}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <MetricTile align="center" tone="dark" label="Minimum 10% (Floor)" value={`${tongue.minTongueWeight.toLocaleString()} lbs`} valueClass="text-orange-700 dark:text-orange-400" sub="Below this = Sway Risk" />
-                    <MetricTile align="center" tone="emerald" label="Recommended (12% Target)" labelClass="text-emerald-700 dark:text-emerald-300" value={`${tongue.recommendedTongueWeight.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub="Optimal Stability" />
-                    <MetricTile align="center" tone="dark" label="Maximum 15% (Ceiling)" value={`${tongue.maxTongueWeight.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub="Above this = Rear Squat" />
+                    <MetricTile align="center" tone="dark" label={t("advisor.min10")} value={`${tongue.minTongueWeight.toLocaleString()} lbs`} valueClass="text-orange-700 dark:text-orange-400" sub={t("advisor.min10Sub")} />
+                    <MetricTile align="center" tone="emerald" label={t("advisor.rec12")} labelClass="text-emerald-700 dark:text-emerald-300" value={`${tongue.recommendedTongueWeight.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub={t("advisor.rec12Sub")} />
+                    <MetricTile align="center" tone="dark" label={t("advisor.max15")} value={`${tongue.maxTongueWeight.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub={t("advisor.max15Sub")} />
                   </div>
                 </SurfacePanel>
 
                 <SurfacePanel>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-base font-bold text-ink">🔩 Required Hitch Receiver Class: {hitchClass.hitchClass}</h4>
+                    <h4 className="text-base font-bold text-ink">🔩 {t("advisor.hitchReq")}: {hitchClass.hitchClass}</h4>
                     <Chip color="primary" variant="flat" size="sm" className="font-semibold">{hitchClass.receiverSize}</Chip>
                   </div>
                   <p className="text-xs text-ink-muted leading-relaxed mb-4">{hitchClass.description}</p>
                   <div className="grid grid-cols-2 gap-3">
-                    <MetricTile tone="dark" size="sm" label="Hitch Max GTW" value={`${hitchClass.maxGrossTrailerWeight.toLocaleString()} lbs`} />
-                    <MetricTile tone="dark" size="sm" label="Hitch Max Tongue Weight" value={`${hitchClass.maxTongueWeight.toLocaleString()} lbs`} />
+                    <MetricTile tone="dark" size="sm" label={t("advisor.hitchGtw")} value={`${hitchClass.maxGrossTrailerWeight.toLocaleString()} lbs`} />
+                    <MetricTile tone="dark" size="sm" label={t("advisor.hitchTw")} value={`${hitchClass.maxTongueWeight.toLocaleString()} lbs`} />
                   </div>
                 </SurfacePanel>
               </div>
             </Tab>
 
-            <Tab key="payload" title="3. Payload & Passenger Calc">
+            <Tab key="payload" title={t("advisor.tab3")}>
               <div className="space-y-5 pt-3">
                 <GaugeProgressCard
-                  title="📦 Total Vehicle Payload Utilization"
+                  title={`📦 ${t("advisor.payloadTitle")}`}
                   statusText={payload.statusText}
                   statusColor={statusToChipColor(payload.status)}
                   advice={payload.advice}
-                  extraAction={<QuickGuideButton guideId="payload-trap" label="Why Payload Runs Out First" compact />}
+                  extraAction={<QuickGuideButton guideId="payload-trap" label={t("advisor.payloadGuide")} compact />}
                   inputLabel="Door Sticker Payload (lbs)"
                   inputDescription="Check driver door tire placard"
                   inputValue={maxPayload}
@@ -274,7 +276,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               </div>
             </Tab>
 
-            <Tab key="hitch_drop" title="4. Hitch Drop & Leveling">
+            <Tab key="hitch_drop" title={t("advisor.tab4")}>
               <div className="space-y-5 pt-3">
                 <SurfacePanel>
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
@@ -304,7 +306,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <HeightSliderTile
-                      label="1. Hitch Receiver Height (H)"
+                      label={t("advisor.hitchH")}
                       value={hitchHeight}
                       defaultValue={defaultHitchHeight}
                       defaultTag={`Default (${defaultHitchHeight}")`}
@@ -317,7 +319,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                       onChange={setHitchHeight}
                     />
                     <HeightSliderTile
-                      label="2. Level Trailer Coupler (C)"
+                      label={t("advisor.couplerC")}
                       value={couplerHeight}
                       defaultValue={17}
                       defaultTag='Std (17")'

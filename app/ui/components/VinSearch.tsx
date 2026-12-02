@@ -4,6 +4,7 @@ import { Input, Button, Card, CardBody, Chip, Spinner } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import TowingTable from "./TowingTables";
 import { isImeEnter } from "../primitives/hooks";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 interface DecodedVin {
   year: number;
@@ -39,14 +40,15 @@ const VIN_ORIGINS: Record<string, { name: string; flag: string }> = {
   V: { name: "Germany / Europe", flag: "🇪🇺" },
 };
 
-const VIN_SEGMENTS = [
-  { label: "WMI (Make/Country)", slice: [0, 3], box: "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800/40", lbl: "text-blue-700 dark:text-blue-300", val: "text-blue-700 dark:text-blue-200" },
-  { label: "VDS (Model/Specs)", slice: [3, 8], box: "bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800/40", lbl: "text-purple-700 dark:text-purple-300", val: "text-purple-700 dark:text-purple-200" },
-  { label: "Check & Year", slice: [8, 10], box: "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800/40", lbl: "text-sky-700 dark:text-sky-300", val: "text-sky-700 dark:text-sky-200" },
-  { label: "VIS (Serial ID)", slice: [10, 17], box: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/40", lbl: "text-emerald-700 dark:text-emerald-300", val: "text-emerald-700 dark:text-emerald-200" },
+const VIN_SEGMENTS: { key: MessageKey; slice: [number, number]; box: string; lbl: string; val: string }[] = [
+  { key: "vin.wmi", slice: [0, 3], box: "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800/40", lbl: "text-blue-700 dark:text-blue-300", val: "text-blue-700 dark:text-blue-200" },
+  { key: "vin.vds", slice: [3, 8], box: "bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800/40", lbl: "text-purple-700 dark:text-purple-300", val: "text-purple-700 dark:text-purple-200" },
+  { key: "vin.checkYear", slice: [8, 10], box: "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800/40", lbl: "text-sky-700 dark:text-sky-300", val: "text-sky-700 dark:text-sky-200" },
+  { key: "vin.vis", slice: [10, 17], box: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/40", lbl: "text-emerald-700 dark:text-emerald-300", val: "text-emerald-700 dark:text-emerald-200" },
 ] as const;
 
 export default function VinSearch() {
+  const { t } = useLocale();
   const [vin, setVin] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -95,9 +97,9 @@ export default function VinSearch() {
         <CardBody className="gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🔍</span> US &amp; Canadian VIN Decoder</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🔍</span> {t("vin.title")}</h2>
               <p className="text-sm text-ink-muted mt-1">
-                Enter your 17-character VIN to decode exact specifications and towing limits directly with the offline US DOT NHTSA vPIC engine.
+                {t("vin.subtitle")}
               </p>
             </div>
             <Chip color="success" variant="flat" size="sm" className="self-start sm:self-auto font-semibold">⚡ 100% Offline Engine</Chip>
@@ -107,7 +109,7 @@ export default function VinSearch() {
             <div className="relative flex-1">
               <Input
                 type="text"
-                label="Vehicle Identification Number (VIN)"
+                label={t("vin.label")}
                 placeholder="e.g. 1FTFW1ED4MFB12345"
                 value={vin}
                 onChange={(e) => {
@@ -146,10 +148,10 @@ export default function VinSearch() {
             </div>
 
             <Button color="default" variant="flat" size="lg" onPress={handlePasteClipboard} className="px-4 font-medium h-[56px] text-ink-muted hover:text-ink bg-surface-raised border border-edge-strong" title="Paste from clipboard">
-              📋 Paste
+              📋 {t("vin.paste")}
             </Button>
             <Button color="primary" size="lg" variant="shadow" onPress={() => handleDecode()} isDisabled={vin.length < 11 || loading} className="px-8 font-semibold h-[56px]">
-              {loading ? <Spinner size="sm" color="current" /> : "Decode VIN"}
+              {loading ? <Spinner size="sm" color="current" /> : t("vin.decode")}
             </Button>
           </div>
 
@@ -161,8 +163,8 @@ export default function VinSearch() {
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 {VIN_SEGMENTS.map((seg) => (
-                  <div key={seg.label} className={`p-1.5 border rounded ${seg.box}`}>
-                    <span className={`block text-[10px] uppercase ${seg.lbl}`}>{seg.label}</span>
+                  <div key={seg.key} className={`p-1.5 border rounded ${seg.box}`}>
+                    <span className={`block text-[10px] uppercase ${seg.lbl}`}>{t(seg.key)}</span>
                     <span className={`font-bold ${seg.val}`}>{vin.slice(seg.slice[0], seg.slice[1]) || "..."}</span>
                   </div>
                 ))}
@@ -171,7 +173,7 @@ export default function VinSearch() {
           )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
-            <span className="font-semibold">Try sample VINs:</span>
+            <span className="font-semibold">{t("vin.samples")}</span>
             {SAMPLE_VINS.map((s) => (
               <Button key={s.vin} size="sm" variant="flat" className="bg-surface-raised/90 hover:bg-surface-raised text-ink-muted border border-edge-strong text-xs h-7" onPress={() => { setVin(s.vin); handleDecode(s.vin); }}>
                 {s.label}

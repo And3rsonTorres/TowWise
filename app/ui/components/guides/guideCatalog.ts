@@ -61,6 +61,58 @@ export const MICRO_GUIDE_CATALOG: Record<MicroGuideId, MicroGuideMeta> = {
   },
 };
 
+export const MICRO_GUIDE_CATALOG_ES: Record<MicroGuideId, MicroGuideMeta> = {
+  "sticker-scan": {
+    id: "sticker-scan",
+    title: "Guía de Escaneo: Puerta, RPO y Enganche",
+    shortLabel: "Dónde Escanear",
+    durationLabel: "Sin Conexión · Interactiva",
+    toolContext: "Escáner de Remolque 3 Niveles",
+    summary:
+      "Ubica en segundos las tres etiquetas de fábrica que determinan la carga útil real, relación de eje y paquete de remolque.",
+    keyTakeaway:
+      "La etiqueta amarilla/blanca del pilar B del conductor indica la carga útil exacta de fábrica — nunca adivines por folleto.",
+  },
+  "tongue-sway": {
+    id: "tongue-sway",
+    title: "Peso en Lanza y Física del Balanceo",
+    shortLabel: "Física de Balanceo",
+    durationLabel: "Sin Conexión · Interactiva",
+    toolContext: "Asesor de Lanza y Enganche",
+    summary:
+      "Mueve la carga hacia adelante o atrás para ver por qué bajar del 10% de peso en lanza provoca coleo peligroso en carretera.",
+    keyTakeaway:
+      "Mantén entre 10% y 15% del peso cargado en la bola (12% ideal) y coloca la carga pesada delante del eje del remolque.",
+  },
+  "hitch-wdh": {
+    id: "hitch-wdh",
+    title: "Medición de Caída y Nivelación WDH",
+    shortLabel: "Medición y WDH",
+    durationLabel: "Sin Conexión · Interactiva",
+    toolContext: "Simulador WDH y Nivelación",
+    summary:
+      "Sigue la medición física en 3 pasos (Acoplador C vs. Receptor H menos hundimiento) y observa cómo las barras WDH devuelven tracción delantera.",
+    keyTakeaway:
+      "Mide en concreto plano con el remolque nivelado, resta ~1.25 in por hundimiento y busca 50%–100% de restauración frontal con WDH.",
+  },
+  "payload-trap": {
+    id: "payload-trap",
+    title: "Regla del 80% y la Trampa de Carga Útil",
+    shortLabel: "80% y Carga Útil",
+    durationLabel: "Sin Conexión · Interactiva",
+    toolContext: "Calculadora 80% y Carga Útil",
+    summary:
+      "Descubre por qué una camioneta de '10,000 lb' agota primero su carga útil al sumar pasajeros, equipaje y peso en lanza.",
+    keyTakeaway:
+      "Resta pasajeros, equipaje, enganche y 12% de lanza a la carga útil de puerta primero — y remolca de forma continua al 80% o menos.",
+  },
+};
+
+export const GUIDE_ORDER: MicroGuideId[] = ["sticker-scan", "tongue-sway", "hitch-wdh", "payload-trap"];
+
+export const getMicroGuideMeta = (id: MicroGuideId, locale: "en" | "es"): MicroGuideMeta =>
+  locale === "es" ? MICRO_GUIDE_CATALOG_ES[id] : MICRO_GUIDE_CATALOG[id];
+
 export interface NarratedVideoTrack {
   title: string;
   subtitle: string;

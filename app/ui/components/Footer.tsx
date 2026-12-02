@@ -1,19 +1,22 @@
+"use client";
 /**
  * Renders the footer component for the application.
  * Includes copyright notice, photography credits, and non-affiliation disclaimer.
  */
 import Link from "next/link";
+import { useLocale } from "@/app/lib/i18n";
 
 export default function Footer() {
+  const { t } = useLocale();
   return (
     <footer className="w-full flex flex-col justify-center items-center bg-canvas/90 backdrop-blur-md text-ink font-medium py-5 px-4 border-t border-edge">
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
         <Link href="/" className="text-ink-muted hover:text-accent transition-colors font-semibold">
-          Vehicle Lookup
+          {t("footer.lookup")}
         </Link>
         <span aria-hidden="true" className="text-ink-subtle">·</span>
         <Link href="/guides" className="text-accent hover:underline transition-colors font-semibold">
-          Interactive Towing Guides &amp; Videos
+          {t("footer.guides")}
         </Link>
       </div>
       <p className="text-sm text-ink">
@@ -21,7 +24,7 @@ export default function Footer() {
         <span className="text-accent font-semibold">TowWise</span>
       </p>
       <p className="text-xs text-ink-subtle mt-1">
-        Background photography on Unsplash by{" "}
+        {t("footer.photos")}{" "}
         <Link
           className="underline decoration-teal-500/60 hover:text-accent transition-colors"
           href="https://unsplash.com/photos/aerial-photography-of-road-and-mountain-EKNVOn3zWUw"
@@ -41,7 +44,7 @@ export default function Footer() {
         </Link>
       </p>
       <p className="text-xs text-ink-subtle max-w-4xl text-center px-2 mt-2.5 leading-relaxed">
-        Disclaimer: TowWise is an independent informational resource and is not affiliated with, authorized, or endorsed by any vehicle manufacturer or brand. We do not own or claim any rights to any automotive trademarks or logos. Always verify all towing limits and safety specifications against your vehicle&apos;s official owner&apos;s manual and door-jamb certification label.
+        {t("footer.disclaimer")}
       </p>
     </footer>
   );
