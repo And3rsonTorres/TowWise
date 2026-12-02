@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server.js";
-import { guardRequest, rateLimit, isSameOrigin, exactCi, LIMITS } from "../app/lib/utils/guard.ts";
+import { guardRequest, rateLimit, isSameOrigin, exactCi, clientIp, readJsonWithLimit, LIMITS } from "../app/lib/utils/guard.ts";
 import { ContactSchema, VisionSchema, TowingSchema } from "../app/lib/utils/Validations.tsx";
 
-console.log("🧪 Running TowWise v3.1 API Guard & Schema Tests...\n");
+console.log("🧪 Running TowWise v3.1.1 API Guard & Schema Tests...\n");
 
 let n = 0;
 const freshIp = () => `10.0.0.${++n}`;
@@ -38,22 +38,45 @@ assert.equal(guardRequest(req({ "x-forwarded-for": ip }), "vision"), null);
 delete process.env.RATE_LIMIT_DISABLED;
 console.log("  ✓ 429 carries Retry-After + fallbackToOffline; RATE_LIMIT_DISABLED bypasses limiter");
 
-// 4. Same-origin + payload cap
+// 4. Same-origin + opaque "null" origin + requireOrigin on production hosts + payload cap
 assert.equal(isSameOrigin(req({ origin: "http://localhost:3000" })), true);
 assert.equal(isSameOrigin(req()), true);
+assert.equal(isSameOrigin(req({ origin: "null" })), false);
 assert.equal(isSameOrigin(req({ origin: "https://evil.example" })), false);
 assert.equal(isSameOrigin(req({ "sec-fetch-site": "cross-site" })), false);
+const prodReq = (headers = {}) =>
+  new NextRequest("https://towwise.vercel.app/api/contact", { headers: { host: "towwise.vercel.app", ...headers } });
+assert.equal(isSameOrigin(prodReq(), true), false, "origin-less POST blocked on prod host");
+assert.equal(isSameOrigin(prodReq({ origin: "https://towwise.vercel.app" }), true), true);
+assert.equal(isSameOrigin(prodReq({ referer: "https://towwise.vercel.app/" }), true), true);
+assert.equal(isSameOrigin(req(), true), true, "loopback allowed for local benchmarks");
 assert.equal(guardRequest(req({ origin: "https://evil.example" }), "lookup").status, 403);
 assert.equal(guardRequest(req({ "content-length": "5000" }), "contact", { maxBytes: 1000 }).status, 413);
-console.log("  ✓ Cross-origin requests → 403, oversized bodies → 413");
+console.log("  ✓ Cross-origin/opaque/missing-prod-origin → 403, oversized header → 413");
 
-// 5. exactCi escapes regex metacharacters
+// 5. clientIp prefers platform-set headers over spoofable x-forwarded-for
+assert.equal(clientIp(req({ "x-forwarded-for": "1.1.1.1", "x-real-ip": "2.2.2.2" })), "2.2.2.2");
+assert.equal(clientIp(req({ "x-forwarded-for": "1.1.1.1", "x-real-ip": "2.2.2.2", "x-vercel-forwarded-for": "3.3.3.3, 4.4.4.4" })), "3.3.3.3");
+console.log("  ✓ clientIp() prefers platform-injected headers over spoofable x-forwarded-for");
+
+// 6. readJsonWithLimit enforces actual byte cap (chunked-encoding safe) + clean 400 on bad JSON
+const bodyReq = (text) => new NextRequest("http://localhost:3000/api/contact", { method: "POST", body: text });
+const okBody = await readJsonWithLimit(bodyReq(JSON.stringify({ ok: true })), 100);
+assert.deepEqual(okBody, { data: { ok: true }, error: null });
+const bigBody = await readJsonWithLimit(bodyReq("x".repeat(200)), 100, { fallbackToOffline: true });
+assert.equal(bigBody.error.status, 413);
+assert.equal((await bigBody.error.json()).fallbackToOffline, true);
+const badJson = await readJsonWithLimit(bodyReq("{not-json"), 100);
+assert.equal(badJson.error.status, 400);
+console.log("  ✓ readJsonWithLimit() enforces streaming byte cap (413) & clean bad-JSON (400)");
+
+// 7. exactCi escapes regex metacharacters
 assert.equal(exactCi("F-150").test("f-150"), true);
 assert.equal(exactCi(".*").test("Silverado"), false);
 assert.equal(exactCi("(a+)+$").test("(A+)+$"), true);
 console.log("  ✓ exactCi() matches literally (no regex injection / ReDoS)");
 
-// 6. Schemas
+// 8. Schemas
 const img = "a".repeat(200);
 assert.equal(VisionSchema.safeParse({ imageBase64: img, mimeType: "text/html" }).success, false);
 assert.equal(VisionSchema.safeParse({ imageBase64: "a".repeat(4_000_001) }).success, false);
@@ -68,4 +91,4 @@ assert.equal(ContactSchema.safeParse({ ...contact, Name: "x".repeat(81) }).succe
 assert.equal(TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "x".repeat(61) }).success, false);
 console.log("  ✓ Vision / Contact / Towing schemas enforce allowlists, caps and hint sanitizing");
 
-console.log("\n🎉 All 6 API Guard & Schema Test Suites Passed!");
+console.log("\n🎉 All 8 API Guard & Schema Test Suites Passed!");

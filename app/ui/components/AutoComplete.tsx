@@ -114,7 +114,7 @@ export default function AutoCompleteSearch() {
                         <p className="text-xs text-slate-300">{v.Trim.length} trim configuration{v.Trim.length > 1 ? "s" : ""} available</p>
                       </div>
                       <Chip color="warning" variant="flat" size="sm" className="font-bold">
-                        Up to {Math.max(...v.Trim.map((t) => t["Max Towing Capacity"] || 0)).toLocaleString()} lbs
+                        Up to {Math.max(0, ...v.Trim.map((t) => t["Max Towing Capacity"] || 0)).toLocaleString()} lbs
                       </Chip>
                     </button>
                   ))

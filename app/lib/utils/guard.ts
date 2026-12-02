@@ -1,13 +1,14 @@
 /**
  * Zero-dependency API request guard shared by every route handler.
- * - Same-origin check (rejects cross-site browser calls via Origin / Sec-Fetch-Site).
- * - In-memory sliding-window rate limit per client IP and bucket (best-effort per serverless instance).
- * - Optional Content-Length cap (413) before the body is parsed.
+ * - Fetch Metadata + Origin validation (rejects cross-site & opaque "null" origins; optional origin requirement on writes).
+ * - In-memory sliding-window rate limit per client IP and bucket (prefers platform-set IP headers over spoofable XFF).
+ * - Pre-parse Content-Length check + streaming byte-limited JSON body reader (closes chunked-encoding bypass).
  */
 import { NextRequest, NextResponse } from "next/server";
 
 type Window = { limit: number; ms: number };
 const MIN = 60_000;
+const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
 export const LIMITS = {
   vision: [{ limit: 5, ms: MIN }, { limit: 25, ms: 1440 * MIN }],
@@ -34,32 +35,92 @@ export function rateLimit(key: string, windows: Window[], now = Date.now()): num
   return 0;
 }
 
+/** Prefers platform-injected IP headers before client-modifiable x-forwarded-for. */
 export const clientIp = (req: NextRequest) =>
-  req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "anon";
+  req.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() ||
+  req.headers.get("cf-connecting-ip")?.trim() ||
+  req.headers.get("x-real-ip")?.trim() ||
+  req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+  "anon";
 
-export function isSameOrigin(req: NextRequest): boolean {
-  if (req.headers.get("sec-fetch-site") === "cross-site") return false;
-  const origin = req.headers.get("origin");
-  if (!origin) return true;
+const expectedHost = (req: NextRequest) =>
+  req.headers.get("x-forwarded-host") || req.headers.get("host") || new URL(req.url).host;
+
+const hostMatches = (urlHeader: string, host: string) => {
+  if (!urlHeader || urlHeader === "null") return false;
   try {
-    return new URL(origin).host === (req.headers.get("x-forwarded-host") || req.headers.get("host") || new URL(req.url).host);
+    return new URL(urlHeader).host === host;
   } catch {
     return false;
   }
+};
+
+export function isSameOrigin(req: NextRequest, requireOrigin = false): boolean {
+  if (req.headers.get("sec-fetch-site") === "cross-site") return false;
+  const host = expectedHost(req);
+  const origin = req.headers.get("origin");
+  if (origin !== null) return hostMatches(origin, host);
+  if (!requireOrigin || process.env.RATE_LIMIT_DISABLED === "1" || LOOPBACK.test(host)) return true;
+  const referer = req.headers.get("referer");
+  return referer ? hostMatches(referer, host) : false;
 }
 
 /** Escapes user input for an exact, case-insensitive Mongo regex match (prevents regex injection / ReDoS). */
 export const exactCi = (s: string) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
 
+/** Streams a JSON body while enforcing a hard byte limit (prevents Transfer-Encoding: chunked bypass). */
+export async function readJsonWithLimit<T = unknown>(
+  req: NextRequest,
+  maxBytes: number,
+  extra: Record<string, unknown> = {}
+): Promise<{ data: T; error: null } | { data: null; error: NextResponse }> {
+  const fail = (status: number, error: string) => ({ data: null, error: NextResponse.json({ ...extra, error }, { status }) });
+  const reader = req.body?.getReader();
+  let raw: string;
+  if (!reader) {
+    raw = await req.text().catch(() => "");
+    if (new TextEncoder().encode(raw).byteLength > maxBytes) return fail(413, "Payload too large.");
+  } else {
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return fail(413, "Payload too large.");
+        }
+        chunks.push(value);
+      }
+    } catch {
+      return fail(400, "Failed to read request body.");
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.byteLength;
+    }
+    raw = new TextDecoder().decode(merged);
+  }
+  try {
+    return { data: JSON.parse(raw) as T, error: null };
+  } catch {
+    return fail(400, "Invalid JSON body.");
+  }
+}
+
 /** Returns an error response when the request must be rejected, otherwise null. `extra` is merged into error bodies. */
 export function guardRequest(
   req: NextRequest,
   bucket: GuardBucket,
-  { maxBytes, extra = {} }: { maxBytes?: number; extra?: Record<string, unknown> } = {}
+  { maxBytes, requireOrigin = false, extra = {} }: { maxBytes?: number; requireOrigin?: boolean; extra?: Record<string, unknown> } = {}
 ): NextResponse | null {
   const fail = (status: number, error: string, headers?: HeadersInit) =>
     NextResponse.json({ ...extra, error }, { status, headers });
-  if (!isSameOrigin(req)) return fail(403, "Cross-origin requests are not allowed.");
+  if (!isSameOrigin(req, requireOrigin)) return fail(403, "Cross-origin requests are not allowed.");
   if (maxBytes && Number(req.headers.get("content-length") || 0) > maxBytes) return fail(413, "Payload too large.");
   if (process.env.RATE_LIMIT_DISABLED === "1") return null;
   const retry = rateLimit(`${bucket}:${clientIp(req)}`, LIMITS[bucket]);

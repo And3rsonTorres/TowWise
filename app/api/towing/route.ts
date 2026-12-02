@@ -149,14 +149,18 @@ export async function GET(req: NextRequest) {
   const blocked = guardRequest(req, "lookup");
   if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
-  const params = {
-    Year: parseInt(searchParams.get("year") || "0", 10),
-    Make: searchParams.get("make") || "",
-    Model: searchParams.get("model") || "",
-    TrimName: searchParams.get("trimName") || "",
-  };
+  const rawYear = searchParams.get("year")?.trim() || "";
+  const rawMake = searchParams.get("make")?.trim() || "";
+  const rawModel = searchParams.get("model")?.trim() || "";
+  const rawTrim = searchParams.get("trimName")?.trim() || "";
 
-  const hasNoParams = !params.Year && !params.Make && !params.Model && !params.TrimName;
+  const hasNoParams = !rawYear && !rawMake && !rawModel && !rawTrim;
+  const params = {
+    Year: /^\d{4}$/.test(rawYear) ? Number(rawYear) : NaN,
+    Make: rawMake,
+    Model: rawModel,
+    TrimName: rawTrim,
+  };
 
   // 1. Try MongoDB if configured
   try {

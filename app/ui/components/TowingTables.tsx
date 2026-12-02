@@ -42,7 +42,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
 
   const vehicleName = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
   const hasMultiplePackages = vehicle.Trim.length > 1;
-  const maxCapacityInTrims = Math.max(...vehicle.Trim.map((t) => Number(t["Max Towing Capacity"]) || 0));
+  const maxCapacityInTrims = Math.max(0, ...vehicle.Trim.map((t) => Number(t["Max Towing Capacity"]) || 0));
   const activeCapacity = hasMultiplePackages && resolvedCapacity !== null ? resolvedCapacity : maxCapacityInTrims;
 
   const handleShareLink = () => {
