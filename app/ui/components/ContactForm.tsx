@@ -23,9 +23,9 @@ const FEEDBACK_TYPES = [
 ];
 
 const FIELD_CLASSES = {
-  label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-  input: "text-white font-medium text-base",
-  inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
+  label: "text-ink-muted font-medium group-data-[filled=true]:text-ink",
+  input: "text-ink font-medium text-base",
+  inputWrapper: "bg-surface-deep/50 border-edge-strong data-[hover=true]:border-primary",
 };
 
 const TOAST_OPTS = { duration: 4000, position: "bottom-center" as const };
@@ -72,19 +72,19 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
 
   return (
     <div id="feedback-section" className="w-full max-w-2xl mx-auto px-4 my-12">
-      <Card className="bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-md p-4 sm:p-8">
+      <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-8">
         <CardBody>
           <div className="text-center mb-6">
             <span className="text-xs uppercase tracking-widest text-primary font-bold">User Feedback &amp; Inquiries</span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">Feedback &amp; Contact</h2>
-            <p className="text-sm text-slate-300 mt-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-1">Feedback &amp; Contact</h2>
+            <p className="text-sm text-ink-muted mt-2">
               Help us expand TowWise! Request missing vehicle models, suggest new features, or let us know how your towing experience went.
             </p>
           </div>
 
           {vehicleContext && (vehicleContext.Make || vehicleContext.Model) && (
             <div className="mb-4 p-3 bg-teal-500/10 border border-teal-500/30 rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-200">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-700 dark:text-teal-200">
                 <span>📌</span>
                 <span>Referencing: <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
               </div>
@@ -97,7 +97,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Select label="Feedback Category" placeholder="Choose category" variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
               {FEEDBACK_TYPES.map((t) => (
-                <SelectItem key={t.key} value={t.key} textValue={t.label} className="text-slate-100 data-[hover=true]:bg-slate-800 data-[hover=true]:text-white font-medium">
+                <SelectItem key={t.key} value={t.key} textValue={t.label} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                   {t.label}
                 </SelectItem>
               ))}
@@ -126,8 +126,8 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
               ))}
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-slate-800/40 border border-slate-800">
-              <span id="rating-label" className="text-xs sm:text-sm text-slate-200 font-medium">App Satisfaction Rating (optional):</span>
+            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/40 border border-edge">
+              <span id="rating-label" className="text-xs sm:text-sm text-ink-muted font-medium">App Satisfaction Rating (optional):</span>
               <div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button

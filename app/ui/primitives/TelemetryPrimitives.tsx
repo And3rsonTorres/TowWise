@@ -25,35 +25,35 @@ const STATUS_TONE_MAP: Record<string, SemanticTone> = {
 export const statusToChipColor = (status: string): SemanticTone => STATUS_TONE_MAP[status] ?? "danger";
 
 export const DARK_MODAL_CLASSES = {
-  base: "bg-slate-900 border border-slate-700 text-white",
-  header: "border-b border-slate-800",
-  footer: "border-t border-slate-800",
+  base: "bg-surface border border-edge-strong text-ink",
+  header: "border-b border-edge",
+  footer: "border-t border-edge",
 } as const;
 
 export const DARK_INPUT_CLASSES = {
-  label: "text-slate-200 font-medium",
-  input: "text-white font-bold text-base",
-  inputWrapper: "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary",
-  description: "text-[10px] text-slate-400",
+  label: "text-ink-muted font-medium",
+  input: "text-ink font-bold text-base",
+  inputWrapper: "bg-surface-deep/75 border-edge-strong data-[hover=true]:border-primary",
+  description: "text-[10px] text-ink-subtle",
 } as const;
 
 export const DARK_SELECT_CLASSES = {
-  label: "text-slate-200 font-medium group-data-[filled=true]:text-slate-100",
-  value: "text-white font-semibold",
+  label: "text-ink-muted font-medium group-data-[filled=true]:text-ink",
+  value: "text-ink font-semibold",
   trigger:
-    "bg-slate-950/50 border-slate-700 data-[hover=true]:border-primary data-[focus=true]:border-primary text-white",
-  popoverContent: "bg-slate-900 border border-slate-700 text-white shadow-2xl",
+    "bg-surface-deep/75 border-edge-strong data-[hover=true]:border-primary data-[focus=true]:border-primary text-ink",
+  popoverContent: "bg-surface border border-edge-strong text-ink shadow-2xl",
 } as const;
 
 import { SurfacePanel } from "./CorePrimitives";
 export { SurfacePanel };
 
 const TILE_TONES = {
-  default: "bg-slate-800/80 border-slate-700/80",
-  dark: "bg-slate-900/80 border-slate-700",
-  deep: "bg-slate-950/80 border-slate-800",
-  emerald: "bg-emerald-950/30 border-emerald-800/60",
-  teal: "bg-teal-950/50 border-teal-700/60",
+  default: "bg-surface-raised/65 border-edge-strong/80",
+  dark: "bg-surface/90 border-edge",
+  deep: "bg-surface-deep/85 border-edge",
+  emerald: "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/60",
+  teal: "bg-teal-50/90 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700/60",
 } as const;
 
 export function MetricTile({
@@ -63,8 +63,8 @@ export function MetricTile({
   sub,
   badge,
   tone = "default",
-  valueClass = "text-white",
-  labelClass = "text-slate-400",
+  valueClass = "text-ink",
+  labelClass = "text-ink-subtle",
   align = "left",
   size = "md",
 }: {
@@ -90,14 +90,14 @@ export function MetricTile({
       </span>
       <p className={`${size === "sm" ? "text-base sm:text-lg font-black" : "text-xl font-extrabold"} mt-0.5 ${valueClass}`}>
         {value}
-        {unit && <span className="text-xs font-normal text-slate-300 ml-1">{unit}</span>}
+        {unit && <span className="text-xs font-normal text-ink-muted ml-1">{unit}</span>}
       </p>
       {badge && (
         <Chip color={badge.color} variant="flat" size="sm" className="mt-1 text-[10px] h-5">
           {badge.text}
         </Chip>
       )}
-      {sub && <span className="text-[11px] text-slate-300 block mt-1 font-medium">{sub}</span>}
+      {sub && <span className="text-[11px] text-ink-muted block mt-1 font-medium">{sub}</span>}
     </div>
   );
 }
@@ -118,8 +118,8 @@ export function NumberFieldCard({
   helper: string;
 }) {
   return (
-    <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-700/60">
-      <label className="text-xs font-semibold text-slate-300 block mb-1">{label}</label>
+    <div className="bg-surface-deep/75 p-3 rounded-lg border border-edge">
+      <label className="text-xs font-semibold text-ink-muted block mb-1">{label}</label>
       <Input
         type="number"
         min={min}
@@ -127,9 +127,9 @@ export function NumberFieldCard({
         size="sm"
         value={value.toString()}
         onChange={(e) => onChange(Math.max(min, parseInt(e.target.value, 10) || min))}
-        classNames={{ input: "text-white font-bold", inputWrapper: "bg-slate-950/60 border-slate-700" }}
+        classNames={{ input: "text-ink font-bold", inputWrapper: "bg-surface border-edge-strong" }}
       />
-      <span className="text-[10px] text-slate-400 mt-1 block">{helper}</span>
+      <span className="text-[10px] text-ink-subtle mt-1 block">{helper}</span>
     </div>
   );
 }
@@ -164,7 +164,7 @@ export function HeightSliderTile({
   return (
     <SurfacePanel variant="subtle" className="flex flex-col justify-between">
       <div className="flex justify-between items-center mb-1">
-        <label className="text-xs font-semibold text-slate-200">{label}</label>
+        <label className="text-xs font-semibold text-ink-muted">{label}</label>
         <span className={`text-xs font-bold px-2 py-0.5 rounded border ${badgeClass}`}>
           {value.toFixed(1)}&quot;
         </span>
@@ -179,7 +179,7 @@ export function HeightSliderTile({
         color={color}
         className="max-w-full my-1.5"
       />
-      <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+      <div className="flex justify-between items-center text-[10px] text-ink-subtle mt-1">
         <span>{helper}</span>
         {value !== defaultValue && (
           <button
@@ -231,7 +231,7 @@ export function GaugeProgressCard({
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
+            <h4 className="text-base font-bold text-ink flex flex-wrap items-center gap-2">
               <span>{title}</span>
               <Chip color={statusColor} variant="flat" size="sm" className="font-semibold max-w-full">
                 {statusText}
@@ -239,7 +239,7 @@ export function GaugeProgressCard({
             </h4>
             {extraAction}
           </div>
-          <p className="text-xs text-slate-300 mt-1 leading-relaxed">{advice}</p>
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed">{advice}</p>
         </div>
         <div className="w-full sm:w-44 shrink-0">
           <Input
@@ -255,13 +255,13 @@ export function GaugeProgressCard({
         </div>
       </div>
       <div className="space-y-1.5">
-        <div className="flex justify-between text-xs text-slate-300 font-medium">
+        <div className="flex justify-between text-xs text-ink-muted font-medium">
           {barLabels.map((lbl, i) => (
             <React.Fragment key={i}>{lbl}</React.Fragment>
           ))}
         </div>
         <Progress value={Math.min(progressPercent, 150)} maxValue={100} color={statusColor} className="h-3 rounded-full" />
-        <div className="flex justify-between text-xs text-slate-400 pt-1">
+        <div className="flex justify-between text-xs text-ink-subtle pt-1">
           <span>{footerLeft}</span>
           <span>{footerRight}</span>
         </div>

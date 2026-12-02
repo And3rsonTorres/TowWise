@@ -29,10 +29,10 @@ const VEHICLE_LABELS: Record<VehicleBodyType, string> = {
 };
 
 const FALR_NOTICE_CLASSES: Record<string, string> = {
-  optimal: "bg-emerald-950/40 border-emerald-800/40 text-emerald-200",
-  full: "bg-sky-950/40 border-sky-800/40 text-sky-200",
-  under_tensioned: "bg-orange-950/40 border-orange-700/50 text-orange-200",
-  over_tensioned: "bg-rose-950/40 border-rose-800/40 text-rose-200",
+  optimal: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-200",
+  full: "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800/40 text-sky-700 dark:text-sky-200",
+  under_tensioned: "bg-orange-50 dark:bg-orange-950/40 border-orange-300 dark:border-orange-700/50 text-orange-700 dark:text-orange-200",
+  over_tensioned: "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800/40 text-rose-700 dark:text-rose-200",
 };
 
 const SVG_GRADIENTS: { id: string; horiz?: boolean; diag?: boolean; stops: [string, string][] }[] = [
@@ -162,15 +162,15 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const flexArch = Number(((falrPercent / 100) * 4.5).toFixed(1));
 
   return (
-    <div className="bg-slate-950/80 p-4 sm:p-5 rounded-xl border border-slate-800 shadow-xl mb-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 pb-3 border-b border-slate-800/80">
+    <div className="bg-surface-deep/80 p-4 sm:p-5 rounded-xl border border-edge shadow-xl mb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 pb-3 border-b border-edge/80">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-slate-300">Vehicle &amp; Trailer Stance Simulation</span>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Vehicle &amp; Trailer Stance Simulation</span>
             <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{vehicleTypeLabel}</Chip>
             <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{effectiveBallSize} Ball</Chip>
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Physics-accurate leveling model with pivot rotation around trailer axle</p>
+          <p className="text-[11px] text-ink-subtle mt-0.5">Physics-accurate leveling model with pivot rotation around trailer axle</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +186,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         </div>
       </div>
 
-      <div className="w-full flex justify-center py-1 overflow-x-auto">
+      <div className="w-full flex justify-center py-2 px-2 overflow-x-auto telemetry-stage rounded-xl border border-slate-800">
         <svg viewBox="0 0 620 160" className="w-full max-w-2xl h-36 sm:h-44 overflow-visible select-none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             {SVG_GRADIENTS.map((g) => (
@@ -294,15 +294,15 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         </svg>
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-[11px] text-slate-400 pt-2 border-t border-slate-800 gap-1">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-[11px] text-ink-subtle pt-2 border-t border-edge gap-1">
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" />Vehicle Hitch: Ground to Inside Receiver Ceiling</span>
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />Trailer Coupler: Ground to Coupler Lip When Level</span>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-800">
+      <div className="mt-4 pt-3 border-t border-edge">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-slate-300">Weight Distribution (WDH) &amp; Sway Control</span>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Weight Distribution (WDH) &amp; Sway Control</span>
             {isWdhRecommended && <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">★ WDH Recommended (&gt;5k lbs / 500 lbs TW)</Chip>}
             {wdhEnabled && <Chip size="sm" variant="dot" color={falrColor} className="text-[11px] font-bold">{wdh.statusLabel}</Chip>}
           </div>
@@ -312,14 +312,14 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         </div>
 
         {wdhEnabled ? (
-          <div className="space-y-3 bg-slate-900/50 p-3 sm:p-4 rounded-xl border border-slate-800/80">
+          <div className="space-y-3 bg-surface/50 p-3 sm:p-4 rounded-xl border border-edge/80">
             <div>
               <div className="flex justify-between items-center mb-1.5 flex-wrap gap-1">
-                <label className="text-xs font-semibold text-slate-200">
+                <label className="text-xs font-semibold text-ink-muted">
                   Front Axle Load Restoration (FALR): <span className="text-primary-400 font-extrabold text-sm">{falrPercent}%</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-400">SAE J2807 Target: 50%–75%</span>
+                  <span className="text-[10px] text-ink-subtle">SAE J2807 Target: 50%–75%</span>
                   {falrPercent !== 50 && (
                     <Button size="sm" variant="light" color="primary" className="text-[10px] h-5 px-1.5 min-w-0" onPress={() => setFalrPercent(50)}>
                       Reset to 50%
@@ -328,12 +328,12 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                 </div>
               </div>
               <Slider size="sm" step={5} minValue={0} maxValue={120} value={falrPercent} onChange={(v) => setFalrPercent(typeof v === "number" ? v : v[0])} color={falrColor} className="max-w-full" />
-              <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+              <div className="flex justify-between text-[10px] text-ink-subtle mt-1 font-medium">
                 <span>0% (Loose Bars)</span>
-                <span className="text-emerald-400 font-bold">50% (Recommended)</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold">50% (Recommended)</span>
                 <span>75%</span>
                 <span>100% (Full Return)</span>
-                <span className="text-rose-400">120% (Over-Tensioned)</span>
+                <span className="text-rose-700 dark:text-rose-400">120% (Over-Tensioned)</span>
               </div>
             </div>
 
@@ -342,23 +342,23 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <MetricTile align="center" tone="deep" size="sm" label="1. Front Axle Restored" value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-400" sub="Recovers steering authority" />
-              <MetricTile align="center" tone="deep" size="sm" label="2. Rear Axle Relieved" value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-400" sub={`Lifts sag by ${wdh.squatRecoveryInches}"`} />
-              <MetricTile align="center" tone="deep" size="sm" label="3. Trailer Axle Load" value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-teal-400" sub="Distributed back to trailer" />
+              <MetricTile align="center" tone="deep" size="sm" label="1. Front Axle Restored" value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub="Recovers steering authority" />
+              <MetricTile align="center" tone="deep" size="sm" label="2. Rear Axle Relieved" value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub={`Lifts sag by ${wdh.squatRecoveryInches}"`} />
+              <MetricTile align="center" tone="deep" size="sm" label="3. Trailer Axle Load" value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" sub="Distributed back to trailer" />
             </div>
 
             <div className="pt-1">
-              <button type="button" onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)} className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 font-semibold transition-colors">
+              <button type="button" onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)} className="text-[11px] text-ink-subtle hover:text-ink-muted flex items-center gap-1 font-semibold transition-colors">
                 <span>{showAdvancedGeometry ? "▼ Hide" : "▶ Show"} Advanced Geometry (Wheelbase &amp; Overhang)</span>
               </button>
               {showAdvancedGeometry && (
-                <div className="mt-2 p-3 bg-slate-950/70 rounded-lg border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="mt-2 p-3 bg-surface-deep/70 rounded-lg border border-edge grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {[
                     { label: "Vehicle Wheelbase (WB)", val: customWheelbase, min: 70, max: 200, floor: 60, fallback: 120, set: setCustomWheelbase, tip: "Front axle center to rear axle center" },
                     { label: "Rear Hitch Overhang", val: customOverhang, min: 20, max: 80, floor: 20, fallback: 45, set: setCustomOverhang, tip: "Rear axle center to hitch ball" },
                   ].map((g) => (
                     <div key={g.label}>
-                      <label className="text-slate-300 font-semibold block mb-1">{g.label}</label>
+                      <label className="text-ink-muted font-semibold block mb-1">{g.label}</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
@@ -366,9 +366,9 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                           max={g.max}
                           value={g.val}
                           onChange={(e) => g.set(Math.max(g.floor, parseInt(e.target.value, 10) || g.fallback))}
-                          className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white font-bold text-xs"
+                          className="w-full bg-surface border border-edge-strong rounded px-2.5 py-1 text-ink font-bold text-xs"
                         />
-                        <span className="text-slate-400 text-xs">in</span>
+                        <span className="text-ink-subtle text-xs">in</span>
                       </div>
                       <span className="text-[10px] text-slate-500 block mt-0.5">{g.tip}</span>
                     </div>
@@ -378,7 +378,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                       size="sm"
                       variant="light"
                       color="default"
-                      className="text-[10px] h-6 px-2 text-slate-400"
+                      className="text-[10px] h-6 px-2 text-ink-subtle"
                       onPress={() => {
                         setCustomWheelbase(defaultGeo.wheelbaseInches);
                         setCustomOverhang(defaultGeo.rearOverhangInches);
@@ -392,7 +392,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-3 bg-slate-900/30 rounded-xl border border-slate-800/60 text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div className="p-3 bg-surface/30 rounded-xl border border-edge/60 text-xs text-ink-subtle flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <span>ℹ️ Standard weight-carrying hitch active. Spring bars and sway brackets are disengaged.</span>
             <Button size="sm" variant="flat" color="primary" className="text-[11px] font-semibold h-6 px-2.5" onPress={() => setWdhEnabled(true)}>
               Simulate WDH Spring Bars

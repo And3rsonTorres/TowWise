@@ -39,25 +39,25 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
   }, []);
 
   return (
-    <article className="bg-[#0F172A]/95 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xl">
+    <article className="bg-surface/95 border border-edge rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xl">
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/35">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/35">
             {item.aspect} · {track.durationSec}s · {lang.toUpperCase()}
           </span>
-          <span className="text-[11px] font-mono text-slate-400">{item.enginesBadge}</span>
+          <span className="text-[11px] font-mono text-ink-subtle">{item.enginesBadge}</span>
         </div>
-        <h3 className="text-lg font-extrabold text-white">{track.title}</h3>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{track.subtitle}</p>
+        <h3 className="text-lg font-extrabold text-ink">{track.title}</h3>
+        <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">{track.subtitle}</p>
       </div>
 
-      <div className={`relative w-full rounded-xl overflow-hidden bg-[#070C17] border border-slate-800 flex items-center justify-center ${item.aspect === "9:16" ? "max-w-[300px] mx-auto aspect-[9/16]" : "aspect-video"}`}>
+      <div className={`relative w-full rounded-xl overflow-hidden bg-surface-deep border border-edge flex items-center justify-center ${item.aspect === "9:16" ? "max-w-[300px] mx-auto aspect-[9/16]" : "aspect-video"}`}>
         {!isOnline || hasError ? (
           <div className="p-6 text-center space-y-2">
-            <span className="text-teal-400 text-xs font-bold uppercase tracking-wider block">
+            <span className="text-teal-700 dark:text-teal-400 text-xs font-bold uppercase tracking-wider block">
               {!isOnline ? "Offline Field Mode Active" : "Video Asset Unavailable"}
             </span>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               {!isOnline
                 ? "Narrated MP4 videos stream on demand when online to keep the offline PWA cache tiny. All 4 interactive guides above remain 100% functional offline."
                 : `Could not load ${track.src}. Use the offline interactive micro-guides above anytime.`}
@@ -74,7 +74,7 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
             height={item.height}
             poster={videoReady ? track.poster : undefined}
             onError={() => setHasError(true)}
-            className="w-full h-full object-contain bg-[#070C17]"
+            className="w-full h-full object-contain bg-surface-deep"
             {...({ loading: "lazy" } as Record<string, string>)}
           >
             {videoReady && <source src={track.src} type="video/mp4" />}
@@ -94,14 +94,14 @@ export default function GuidesHubClient() {
 
   return (
     <main className="w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-10 flex-1">
-      <section className="space-y-3 text-center max-w-3xl mx-auto bg-[#0B1120]/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
-        <span className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-teal-400">
+      <section className="space-y-3 text-center max-w-3xl mx-auto bg-surface-deep/80 backdrop-blur-md border border-edge/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <span className="inline-block text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-400">
           TowWise Field Training &amp; Visual Studio
         </span>
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-          Interactive Towing <span className="text-teal-400">Guides</span>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-ink">
+          Interactive Towing <span className="text-teal-700 dark:text-teal-400">Guides</span>
         </h1>
-        <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+        <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
           Master door-jamb payload limits, trailer sway physics, hitch drop measurement, and WDH leveling. Interactive micro-guides run 100% offline in the field; narrated EN &amp; ES walkthroughs stream on demand.
         </p>
         <div className="pt-1">
@@ -117,14 +117,14 @@ export default function GuidesHubClient() {
       <section aria-labelledby="offline-guides-heading" className="space-y-5">
         <SurfacePanel variant="frosted" className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="offline-guides-heading" className="text-xl sm:text-2xl font-extrabold text-white">
+            <h2 id="offline-guides-heading" className="text-xl sm:text-2xl font-extrabold text-ink">
               Offline-Ready Interactive Micro-Guides
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               Cached directly in your browser — zero buffering at boat ramps, dealerships, or trailheads.
             </p>
           </div>
-          <span className="text-[11px] font-mono font-bold text-teal-300 bg-[#0B2529] border border-teal-500/50 px-3 py-1 rounded-full">
+          <span className="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-[#0B2529] border border-teal-500/50 px-3 py-1 rounded-full">
             4 / 4 · 100% Offline Ready
           </span>
         </SurfacePanel>
@@ -140,32 +140,32 @@ export default function GuidesHubClient() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveGuide(id)}
-                className={`text-left p-3.5 rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
+                className={`text-left p-3.5 rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
                   selected
-                    ? "bg-[#0B262B]/95 border-teal-400 text-white shadow-lg shadow-black/40"
-                    : "bg-[#0F172A]/95 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white"
+                    ? "bg-teal-50/95 dark:bg-[#0B262B]/95 border-teal-500 dark:border-teal-400 text-ink shadow-md dark:shadow-black/40"
+                    : "bg-surface/95 border-edge text-ink-muted hover:border-edge-strong hover:text-ink"
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                  <span className="text-teal-400 font-bold">GUIDE 0{idx + 1}</span>
-                  <span className="text-slate-400">Offline</span>
+                  <span className="text-teal-700 dark:text-teal-400 font-bold">GUIDE 0{idx + 1}</span>
+                  <span className="text-ink-subtle">Offline</span>
                 </div>
                 <span className="block text-sm font-bold leading-snug">{meta.shortLabel}</span>
-                <span className="block text-[11px] text-slate-400 mt-1 line-clamp-1">{meta.toolContext}</span>
+                <span className="block text-[11px] text-ink-subtle mt-1 line-clamp-1">{meta.toolContext}</span>
               </button>
             );
           })}
         </div>
 
-        <div role="tabpanel" className="bg-[#0F172A]/95 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
-          <div className="space-y-1 max-w-2xl border-b border-slate-800 pb-4">
-            <span className="text-[11px] uppercase tracking-wider font-bold text-teal-400">{currentMeta.toolContext}</span>
-            <h3 className="text-lg sm:text-xl font-extrabold text-white">{currentMeta.title}</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{currentMeta.summary}</p>
+        <div role="tabpanel" className="bg-surface/95 border border-edge rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+          <div className="space-y-1 max-w-2xl border-b border-edge pb-4">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400">{currentMeta.toolContext}</span>
+            <h3 className="text-lg sm:text-xl font-extrabold text-ink">{currentMeta.title}</h3>
+            <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">{currentMeta.summary}</p>
           </div>
           <MicroGuideRenderer guideId={activeGuide} />
-          <div className="p-3.5 rounded-xl bg-[#0B1120] border border-teal-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed">
-            <strong className="text-teal-400">Key Takeaway:</strong> {currentMeta.keyTakeaway}
+          <div className="p-3.5 rounded-xl bg-surface-deep border border-teal-500/30 text-xs sm:text-sm text-ink-muted leading-relaxed">
+            <strong className="text-teal-700 dark:text-teal-400">Key Takeaway:</strong> {currentMeta.keyTakeaway}
           </div>
         </div>
       </section>
@@ -173,14 +173,14 @@ export default function GuidesHubClient() {
       <section aria-labelledby="video-studio-heading" className="space-y-5">
         <SurfacePanel variant="frosted" className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="video-studio-heading" className="text-xl sm:text-2xl font-extrabold text-white">
+            <h2 id="video-studio-heading" className="text-xl sm:text-2xl font-extrabold text-ink">
               Narrated Walkthrough &amp; Safety Short
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               Bilingual English &amp; Spanish local Kokoro voiceover with synced captions. Lazy-loaded to conserve mobile bandwidth.
             </p>
           </div>
-          <div className="inline-flex items-center p-1 rounded-xl bg-[#0F172A] border border-slate-800" role="group" aria-label="Video narration language">
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-edge" role="group" aria-label="Video narration language">
             {(["en", "es"] as const).map((code) => (
               <button
                 key={code}
@@ -188,7 +188,7 @@ export default function GuidesHubClient() {
                 onClick={() => setVideoLang(code)}
                 aria-pressed={videoLang === code}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
-                  videoLang === code ? "bg-teal-500 text-slate-950" : "text-slate-300 hover:text-white"
+                  videoLang === code ? "bg-teal-500 text-slate-950" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {code === "en" ? "English (EN)" : "Español (ES)"}

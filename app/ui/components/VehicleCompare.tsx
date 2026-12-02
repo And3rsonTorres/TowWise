@@ -24,14 +24,14 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
         const winner = cap === maxTow && cap > 0;
         return (
           <div className="flex items-center gap-2">
-            <span className={`text-lg font-black ${winner ? "text-emerald-400" : "text-white"}`}>{cap.toLocaleString()} lbs</span>
+            <span className={`text-lg font-black ${winner ? "text-emerald-700 dark:text-emerald-400" : "text-ink"}`}>{cap.toLocaleString()} lbs</span>
             {winner && <Chip size="sm" color="success" variant="flat" className="h-5 text-[10px]">Highest</Chip>}
           </div>
         );
       },
     },
-    { label: "80% Safe Tow Limit", render: (_v, cap) => <span className="font-semibold text-emerald-400">{Math.round(cap * 0.8).toLocaleString()} lbs</span> },
-    { label: "Est. Payload Rating", render: (v, cap) => <span className="font-medium text-slate-200">~{estimateVehiclePayload(`${v.Make} ${v.Model}`, cap).toLocaleString()} lbs</span> },
+    { label: "80% Safe Tow Limit", render: (_v, cap) => <span className="font-semibold text-emerald-700 dark:text-emerald-400">{Math.round(cap * 0.8).toLocaleString()} lbs</span> },
+    { label: "Est. Payload Rating", render: (v, cap) => <span className="font-medium text-ink-muted">~{estimateVehiclePayload(`${v.Make} ${v.Model}`, cap).toLocaleString()} lbs</span> },
     {
       label: "Hitch Receiver",
       render: (_v, cap) => {
@@ -39,9 +39,9 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
         return <Chip size="sm" color="primary" variant="flat">{h.hitchClass} ({h.receiverSize})</Chip>;
       },
     },
-    { label: "Powertrain / Engine", render: (v) => <span className="text-slate-300">{v.Trim?.[0]?.Engine || "Standard Spec"}</span> },
-    { label: "Drivetrain", render: (v) => <span className="text-slate-300">{v.Trim?.[0]?.Drivetrain || "Standard"}</span> },
-    { label: "Manufacturer Notes", render: (v) => <span className="text-xs text-slate-400 leading-relaxed">{v.Trim?.[0]?.Notes || "Standard factory equipment."}</span> },
+    { label: "Powertrain / Engine", render: (v) => <span className="text-ink-muted">{v.Trim?.[0]?.Engine || "Standard Spec"}</span> },
+    { label: "Drivetrain", render: (v) => <span className="text-ink-muted">{v.Trim?.[0]?.Drivetrain || "Standard"}</span> },
+    { label: "Manufacturer Notes", render: (v) => <span className="text-xs text-ink-subtle leading-relaxed">{v.Trim?.[0]?.Notes || "Standard factory equipment."}</span> },
   ];
 
   return (
@@ -50,7 +50,7 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
         <ModalHeader className="flex justify-between items-center pr-8">
           <div>
             <h3 className="text-xl font-bold">⚖️ Side-by-Side Vehicle Comparison</h3>
-            <p className="text-xs text-slate-400 font-normal mt-0.5">Comparing {vehicles.length} vehicle{vehicles.length > 1 ? "s" : ""}</p>
+            <p className="text-xs text-ink-subtle font-normal mt-0.5">Comparing {vehicles.length} vehicle{vehicles.length > 1 ? "s" : ""}</p>
           </div>
           <Button size="sm" color="danger" variant="light" onPress={onClearAll}>Clear All</Button>
         </ModalHeader>
@@ -59,16 +59,16 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b border-slate-800">
-                  <th className="p-3 text-xs uppercase tracking-wider text-slate-400 font-bold w-40">Specification</th>
+                <tr className="border-b border-edge">
+                  <th className="p-3 text-xs uppercase tracking-wider text-ink-subtle font-bold w-40">Specification</th>
                   {vehicles.map((v, idx) => (
                     <th key={idx} className="p-3 text-left">
                       <div className="flex justify-between items-start gap-2">
                         <div>
-                          <p className="font-bold text-white text-base">{v.Year} {v.Make} {v.Model}</p>
-                          <p className="text-xs text-teal-400 font-medium">{v.Trim?.[0]?.TrimName || "Standard"}</p>
+                          <p className="font-bold text-ink text-base">{v.Year} {v.Make} {v.Model}</p>
+                          <p className="text-xs text-teal-700 dark:text-teal-400 font-medium">{v.Trim?.[0]?.TrimName || "Standard"}</p>
                         </div>
-                        <Button isIconOnly size="sm" variant="light" color="danger" onPress={() => onRemoveVehicle(idx)} className="h-6 w-6 min-w-6 text-slate-400 hover:text-rose-400">
+                        <Button isIconOnly size="sm" variant="light" color="danger" onPress={() => onRemoveVehicle(idx)} className="h-6 w-6 min-w-6 text-ink-subtle hover:text-rose-700 dark:text-rose-400">
                           ✕
                         </Button>
                       </div>
@@ -76,10 +76,10 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-edge/80">
                 {rows.map((row) => (
                   <tr key={row.label}>
-                    <td className="p-3 text-xs font-semibold text-slate-400">{row.label}</td>
+                    <td className="p-3 text-xs font-semibold text-ink-subtle">{row.label}</td>
                     {vehicles.map((v, idx) => (
                       <td key={idx} className="p-3">{row.render(v, v.Trim?.[0]?.["Max Towing Capacity"] || 0)}</td>
                     ))}

@@ -3,11 +3,75 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light dark;
   --tow-teal: #14b8a6;
   --tow-teal-bright: #2dd4bf;
-  --tow-slate-canvas: #0b1120;
-  --tow-slate-surface: #0f172a;
-  --tow-slate-border: #1e293b;
+
+  /* Light mode semantic tokens (RGB channels for Tailwind opacity modifiers) */
+  --tw-canvas: 248 250 252;
+  --tw-surface: 255 255 255;
+  --tw-surface-deep: 241 245 249;
+  --tw-surface-raised: 226 232 240;
+  --tw-edge: 203 213 225;
+  --tw-edge-strong: 148 163 184;
+  --tw-ink: 15 23 42;
+  --tw-ink-muted: 51 65 85;
+  --tw-ink-subtle: 100 116 139;
+  --tw-accent: 13 148 136;
+  --tow-backdrop: rgb(15 23 42 / 0.52);
+  accent-color: #0d9488;
+}
+
+.light {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --tw-canvas: 11 17 32;
+    --tw-surface: 15 23 42;
+    --tw-surface-deep: 2 6 23;
+    --tw-surface-raised: 30 41 59;
+    --tw-edge: 30 41 59;
+    --tw-edge-strong: 51 65 85;
+    --tw-ink: 248 250 252;
+    --tw-ink-muted: 203 213 225;
+    --tw-ink-subtle: 148 163 184;
+    --tw-accent: 45 212 191;
+    --tow-backdrop: rgb(7 12 23 / 0.78);
+    accent-color: #14b8a6;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --tw-canvas: 11 17 32;
+  --tw-surface: 15 23 42;
+  --tw-surface-deep: 2 6 23;
+  --tw-surface-raised: 30 41 59;
+  --tw-edge: 30 41 59;
+  --tw-edge-strong: 51 65 85;
+  --tw-ink: 248 250 252;
+  --tw-ink-muted: 203 213 225;
+  --tw-ink-subtle: 148 163 184;
+  --tw-accent: 45 212 191;
+  --tow-backdrop: rgb(7 12 23 / 0.78);
+  accent-color: #14b8a6;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --tow-backdrop: light-dark(rgb(15 23 42 / 0.52), rgb(7 12 23 / 0.78));
+    accent-color: light-dark(#0d9488, #14b8a6);
+  }
+}
+
+/* Dedicated dark schematic viewport for interactive SVG gauges & diagrams */
+.telemetry-stage {
+  color-scheme: dark;
+  background-color: #070c17;
+  color: #f8fafc;
+  accent-color: #14b8a6;
 }
 
 /* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
@@ -18,7 +82,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(7 12 23 / 0.78);
+  background: var(--tow-backdrop);
   backdrop-filter: blur(6px);
 }
 

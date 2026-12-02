@@ -165,7 +165,7 @@ export default function SearchBySelection() {
   const renderValue = (items: any) => (
     <div className="overflow-hidden flex flex-wrap gap-1">
       {items.map((item: any) => (
-        <Chip startContent={<CheckIcon size={16} />} color="success" variant="flat" key={item.key} size="sm" className="font-semibold text-emerald-200 bg-emerald-950/80 border border-emerald-500/50">
+        <Chip startContent={<CheckIcon size={16} />} color="success" variant="flat" key={item.key} size="sm" className="font-semibold text-emerald-700 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-500/50">
           {item.textValue}
         </Chip>
       ))}
@@ -176,7 +176,7 @@ export default function SearchBySelection() {
     return (
       <div className="py-12">
         <Loading />
-        <p className="text-center text-sm text-slate-300 mt-4 animate-pulse">Loading vehicle towing catalog...</p>
+        <p className="text-center text-sm text-ink-muted mt-4 animate-pulse">Loading vehicle towing catalog...</p>
       </div>
     );
   }
@@ -201,18 +201,18 @@ export default function SearchBySelection() {
         </div>
 
         {activeTab === "dropdown" && (
-          <Card className="bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-md p-4 sm:p-6 mb-8">
+          <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6 mb-8">
             <CardBody className="gap-6">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2"><span>🚗</span> Select Vehicle by Specifications</h2>
-                <p className="text-sm text-slate-300 mt-1">Choose your vehicle&apos;s model year, manufacturer make, model, and trim package.</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🚗</span> Select Vehicle by Specifications</h2>
+                <p className="text-sm text-ink-muted mt-1">Choose your vehicle&apos;s model year, manufacturer make, model, and trim package.</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-800 text-xs">
-                <span className="text-slate-300 font-semibold mr-1">Selection Steps:</span>
+              <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-edge text-xs">
+                <span className="text-ink-muted font-semibold mr-1">Selection Steps:</span>
                 {steps.map((s, idx) => (
                   <React.Fragment key={s.label}>
-                    {idx > 0 && <span className="text-slate-400 font-bold">→</span>}
+                    {idx > 0 && <span className="text-ink-subtle font-bold">→</span>}
                     <Chip size="sm" variant={s.value ? "solid" : "bordered"} color={s.value ? "success" : "default"} className="font-medium">
                       {s.value ? `${s.label.split(" /")[0]}: ${s.value}` : s.chipEmpty}
                     </Chip>
@@ -236,7 +236,7 @@ export default function SearchBySelection() {
                     classNames={DARK_SELECT_CLASSES}
                   >
                     {s.options.map((opt) => (
-                      <SelectItem key={opt} value={opt} textValue={opt} className="text-slate-100 data-[hover=true]:bg-slate-800 data-[hover=true]:text-white font-medium">
+                      <SelectItem key={opt} value={opt} textValue={opt} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                         {opt}
                       </SelectItem>
                     ))}
@@ -253,7 +253,7 @@ export default function SearchBySelection() {
                     color="default"
                     variant="flat"
                     size="lg"
-                    className="font-medium text-slate-200 hover:text-white py-6 bg-slate-800 border border-slate-700 hover:bg-slate-700"
+                    className="font-medium text-ink-muted hover:text-ink py-6 bg-surface-raised border border-edge-strong hover:bg-surface-raised"
                     onPress={() => {
                       handleYearChange("");
                       if (typeof window !== "undefined") window.history.replaceState({}, "", window.location.pathname);

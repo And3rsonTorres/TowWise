@@ -1,7 +1,9 @@
 /**
- * ThemeSwitcher component allows the user to switch between light and dark themes.
+ * ThemeSwitcher toggles between Light and Dark schemes.
+ * Follows modern-web-guidance `dark-mode-toggle`: toggles against the currently
+ * rendered scheme and reverts to "system" when the target matches the OS preference
+ * so the user isn't permanently pinned against automatic OS day/night transitions.
  */
-
 "use client";
 
 import { Button, Tooltip } from "@heroui/react";
@@ -11,14 +13,18 @@ import ThemeIcon from "./ThemeIcon";
 
 export function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, systemTheme, setTheme } = useTheme();
   useEffect(() => {
     setMounted(true);
   }, []);
 
   if (!mounted) return null;
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
+  const handleToggle = () => {
+    const target = isDark ? "light" : "dark";
+    setTheme(target === systemTheme ? "system" : target);
+  };
 
   return (
     <Tooltip content={isDark ? "Switch to light theme" : "Switch to dark theme"} color="foreground">
@@ -27,8 +33,8 @@ export function ThemeSwitcher() {
         size="sm"
         aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
         radius="full"
-        className="text-teal-400 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 shadow-sm focus-visible:ring-2 focus-visible:ring-teal-400"
-        onPress={() => setTheme(isDark ? "light" : "dark")}
+        className="text-accent bg-surface-raised/90 hover:bg-surface-raised border border-edge-strong shadow-sm focus-visible:ring-2 focus-visible:ring-teal-500"
+        onPress={handleToggle}
       >
         <ThemeIcon dark={isDark} />
       </Button>

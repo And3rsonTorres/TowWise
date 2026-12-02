@@ -6,7 +6,10 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
-  themeColor: "#0B1120",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -50,10 +53,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.className} min-h-screen bg-LightModeBG dark:bg-DarkModeBG bg-cover bg-no-repeat bg-center bg-fixed text-slate-100 selection:bg-teal-400 selection:text-slate-950 flex flex-col justify-between relative`}
+        className={`${inter.className} min-h-screen bg-LightModeBG dark:bg-DarkModeBG bg-cover bg-no-repeat bg-center bg-fixed text-ink selection:bg-teal-400 selection:text-slate-950 flex flex-col justify-between relative`}
       >
-        {/* Full-screen contrast scrim to ensure crisp text readability over background photography */}
-        <div className="fixed inset-0 bg-[#0B1120]/80 dark:bg-[#070C17]/85 pointer-events-none -z-10" />
+        {/* Full-screen contrast scrim adapting cleanly between Light and Dark photography */}
+        <div className="fixed inset-0 bg-slate-50/82 dark:bg-[#070C17]/85 pointer-events-none -z-10 transition-colors duration-300" />
         <Providers>{children}</Providers>
       </body>
     </html>

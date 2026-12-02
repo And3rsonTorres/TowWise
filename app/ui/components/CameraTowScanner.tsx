@@ -217,7 +217,7 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
               {deviceAiAvailable && <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">On-Device AI Ready</Chip>}
             </div>
           </div>
-          <p className="text-xs font-normal text-slate-400">
+          <p className="text-xs font-normal text-ink-subtle">
             Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload{vehicleLabel ? ` for ${vehicleLabel}` : ""}.
           </p>
         </ModalHeader>
@@ -229,22 +229,22 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
             color="primary"
             variant="bordered"
             size="sm"
-            classNames={{ tabList: "w-full bg-slate-950/70 border-slate-800", tabContent: "text-xs font-semibold" }}
+            classNames={{ tabList: "w-full bg-surface-deep/70 border-edge", tabContent: "text-xs font-semibold" }}
           >
             {(Object.keys(MODE_INFO) as CameraScanMode[]).map((k) => (
               <Tab key={k} title={MODE_INFO[k].tab} />
             ))}
           </Tabs>
 
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-surface-deep/70 border border-edge rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-white">{MODE_INFO[scanMode].title}</span>
+              <span className="text-sm font-bold text-ink">{MODE_INFO[scanMode].title}</span>
               <div className="flex items-center gap-2">
                 <QuickGuideButton guideId="sticker-scan" label="Where to find labels" compact />
                 <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">{MODE_INFO[scanMode].badge}</Chip>
               </div>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">{MODE_INFO[scanMode].guide}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{MODE_INFO[scanMode].guide}</p>
 
             <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="hidden" aria-label="Capture or upload vehicle sticker or hitch photo" />
 
@@ -252,21 +252,21 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
               <Button color="primary" variant="shadow" size="sm" isDisabled={isAnalyzing} onPress={() => fileInputRef.current?.click()} className="font-semibold">
                 {isAnalyzing ? <><Spinner size="sm" color="current" /> Analyzing...</> : "📸 Take Photo / Upload Image"}
               </Button>
-              <span className="text-[11px] text-slate-400">3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision</span>
+              <span className="text-[11px] text-ink-subtle">3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision</span>
             </div>
 
             {previewUrl && (
-              <div className="mt-2 rounded-lg overflow-hidden border border-slate-800 max-h-40 flex justify-center bg-black">
+              <div className="mt-2 rounded-lg overflow-hidden border border-edge max-h-40 flex justify-center bg-black">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={previewUrl} alt="Captured sticker or hitch preview" className="max-h-40 object-contain" />
               </div>
             )}
           </div>
 
-          <div className="bg-slate-800/40 border border-slate-700/70 rounded-xl p-4 space-y-2.5">
+          <div className="bg-surface-raised/40 border border-edge-strong/70 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">⚡ Instant 100% Offline Code Lookup</span>
-              <span className="text-[11px] text-slate-400">Ford • GM • Ram • Toyota</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">⚡ Instant 100% Offline Code Lookup</span>
+              <span className="text-[11px] text-ink-subtle">Ford • GM • Ram • Toyota</span>
             </div>
             <div className="flex gap-2">
               <Input
@@ -281,7 +281,7 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
                   }
                 }}
                 aria-label="Enter OEM axle or RPO tow package code"
-                classNames={{ input: "text-white font-mono text-xs", inputWrapper: "bg-slate-950/70 border-slate-700" }}
+                classNames={{ input: "text-ink font-mono text-xs", inputWrapper: "bg-surface-deep/70 border-edge-strong" }}
               />
               <Button size="sm" color="secondary" variant="flat" onPress={handleManualDecode} className="font-semibold shrink-0">
                 Decode Offline
@@ -290,18 +290,18 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
           </div>
 
           {statusMessage && (
-            <div role="status" aria-live="polite" className="text-xs text-sky-300 bg-sky-950/40 border border-sky-800/60 rounded-lg px-3 py-2">
+            <div role="status" aria-live="polite" className="text-xs text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-800/60 rounded-lg px-3 py-2">
               {statusMessage}
             </div>
           )}
 
           {scanResult && (
-            <div className="bg-emerald-950/30 border border-emerald-700/60 rounded-xl p-4 space-y-2">
+            <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/60 rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">✓ Detected Vehicle &amp; Tow Specs</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">✓ Detected Vehicle &amp; Tow Specs</span>
                 <Chip size="sm" color="success" variant="flat" className="text-[10px] uppercase">{scanResult.source.replace("_", " ")}</Chip>
               </div>
-              <p className="text-sm font-semibold text-white">{scanResult.summary}</p>
+              <p className="text-sm font-semibold text-ink">{scanResult.summary}</p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {detectedBadges.map((b) => (
                   <Chip key={b.label} size="sm" variant="flat" color={b.color}>{b.label}</Chip>

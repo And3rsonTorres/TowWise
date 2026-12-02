@@ -52,24 +52,24 @@ export default function AutoCompleteSearch() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 mb-8">
-      <Card className="bg-slate-900/80 border border-slate-800 shadow-2xl backdrop-blur-md p-4 sm:p-6">
+      <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6">
         <CardBody className="gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2"><span>⚡</span> Instant Vehicle Search</h2>
-            <p className="text-sm text-slate-300 mt-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>⚡</span> Instant Vehicle Search</h2>
+            <p className="text-sm text-ink-muted mt-1">
               Start typing your vehicle&apos;s year, make, or model, or select a category below to quickly discover towing specifications.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pb-1 border-b border-slate-800/80">
-            <span className="text-xs text-slate-300 font-semibold mr-1">Category:</span>
+          <div className="flex flex-wrap items-center gap-2 pb-1 border-b border-edge/80">
+            <span className="text-xs text-ink-muted font-semibold mr-1">Category:</span>
             {CATEGORIES.map((cat) => (
               <Button
                 key={cat.id}
                 size="sm"
                 variant={selectedCategory === cat.id ? "solid" : "flat"}
                 color={selectedCategory === cat.id ? "primary" : "default"}
-                className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-slate-800 text-slate-200 hover:text-white border border-slate-700"}`}
+                className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-surface-raised text-ink-muted hover:text-ink border border-edge-strong"}`}
                 onPress={() => { warm(); setSelectedCategory(cat.id); setSelectedVehicle(null); }}
               >
                 {cat.icon} {cat.label}
@@ -95,11 +95,11 @@ export default function AutoCompleteSearch() {
             />
 
             {(query.length >= 2 || selectedCategory !== "all") && !selectedVehicle && (
-              <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-slate-800">
+              <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-surface border border-edge-strong rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto divide-y divide-edge">
                 {catalog === null ? (
-                  <div className="p-4 text-center text-sm text-slate-300">Loading offline vehicle catalog…</div>
+                  <div className="p-4 text-center text-sm text-ink-muted">Loading offline vehicle catalog…</div>
                 ) : !filteredVehicles.length ? (
-                  <div className="p-4 text-center text-sm text-slate-300">
+                  <div className="p-4 text-center text-sm text-ink-muted">
                     No matching vehicles found for &quot;{query}&quot;. Try checking your spelling or use the Dropdown Selector tab.
                   </div>
                 ) : (
@@ -107,11 +107,11 @@ export default function AutoCompleteSearch() {
                     <button
                       key={`${v.Year}-${v.Make}-${v.Model}-${idx}`}
                       onClick={() => { setSelectedVehicle(v); setQuery(`${v.Year} ${v.Make} ${v.Model}`); }}
-                      className="w-full text-left p-3.5 hover:bg-slate-800/80 transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                      className="w-full text-left p-3.5 hover:bg-surface-raised/80 transition-colors flex items-center justify-between gap-4 cursor-pointer"
                     >
                       <div>
-                        <p className="text-white font-semibold text-base">{v.Year} {v.Make} {v.Model}</p>
-                        <p className="text-xs text-slate-300">{v.Trim.length} trim configuration{v.Trim.length > 1 ? "s" : ""} available</p>
+                        <p className="text-ink font-semibold text-base">{v.Year} {v.Make} {v.Model}</p>
+                        <p className="text-xs text-ink-muted">{v.Trim.length} trim configuration{v.Trim.length > 1 ? "s" : ""} available</p>
                       </div>
                       <Chip color="primary" variant="flat" size="sm" className="font-bold">
                         Up to {Math.max(0, ...v.Trim.map((t) => t["Max Towing Capacity"] || 0)).toLocaleString()} lbs
@@ -123,14 +123,14 @@ export default function AutoCompleteSearch() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
             <span className="font-semibold">Popular:</span>
             {POPULAR.map((term) => (
               <Button
                 key={term}
                 size="sm"
                 variant="flat"
-                className="bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs h-7"
+                className="bg-surface-raised/90 hover:bg-surface-raised text-ink-muted border border-edge-strong text-xs h-7"
                 onPress={async () => {
                   setQuery(term);
                   const list = await loadCatalog().catch(() => [] as Vehicles[]);
