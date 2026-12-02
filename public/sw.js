@@ -1,11 +1,11 @@
 /**
- * TowWise PWA Service Worker (v3.1.2)
+ * TowWise PWA Service Worker (v3.2.0)
  * Offline-first caching for same-origin app shell, icons, photography, and lookups.
  * Bypasses /media/ video binaries and cross-origin traffic, and always resolves
  * respondWith() to a valid Response (never undefined) on offline cache misses.
  */
 
-const CACHE_NAME = "towwise-v3.1.2";
+const CACHE_NAME = "towwise-v3.2.0";
 const PRECACHE_ASSETS = [
   "/",
   "/guides",
