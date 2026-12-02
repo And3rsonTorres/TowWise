@@ -39,7 +39,7 @@ export default function EvRangeAdvisor({
             <MetricTile tone="dark" label="EPA Unloaded Range" value={ev.baseRangeMiles} unit="miles" valueClass="text-slate-200" sub="Solo vehicle highway" />
             <MetricTile tone="teal" label="Estimated Towing Range" labelClass="text-teal-300" value={ev.towingRangeMiles} unit="miles" valueClass="text-teal-300" badge={{ text: `-${ev.rangeDropPercent}% Drop`, color: "danger" }} />
             <MetricTile tone="dark" label="Energy Consumption" value={`~${ev.consumptionWhPerMile}`} unit="Wh/mi" valueClass="text-sky-400" sub="~1.2–1.5 mi/kWh" />
-            <MetricTile tone="dark" label="Recommended Staging" value={<span className="text-xs font-semibold leading-snug block mt-0.5">{ev.chargingStopsRecommended}</span>} valueClass="text-amber-300" />
+            <MetricTile tone="dark" label="Recommended Staging" value={<span className="text-xs font-semibold leading-snug block mt-0.5">{ev.chargingStopsRecommended}</span>} valueClass="text-teal-300" />
           </div>
 
           <div className="bg-slate-900/60 p-4 rounded-xl border border-slate-800">

@@ -42,7 +42,7 @@ const VIN_ORIGINS: Record<string, { name: string; flag: string }> = {
 const VIN_SEGMENTS = [
   { label: "WMI (Make/Country)", slice: [0, 3], box: "bg-blue-950/40 border-blue-800/40", lbl: "text-blue-300", val: "text-blue-200" },
   { label: "VDS (Model/Specs)", slice: [3, 8], box: "bg-purple-950/40 border-purple-800/40", lbl: "text-purple-300", val: "text-purple-200" },
-  { label: "Check & Year", slice: [8, 10], box: "bg-amber-950/40 border-amber-800/40", lbl: "text-amber-300", val: "text-amber-200" },
+  { label: "Check & Year", slice: [8, 10], box: "bg-sky-950/40 border-sky-800/40", lbl: "text-sky-300", val: "text-sky-200" },
   { label: "VIS (Serial ID)", slice: [10, 17], box: "bg-emerald-950/40 border-emerald-800/40", lbl: "text-emerald-300", val: "text-emerald-200" },
 ] as const;
 

@@ -16,7 +16,7 @@ import { ChipTone } from "../primitives/TelemetryPrimitives";
 import toast from "react-hot-toast";
 
 const capacityBadgeColor = (lbs: number) =>
-  lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-amber-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
+  lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-teal-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
 
 const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs");

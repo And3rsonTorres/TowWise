@@ -76,7 +76,7 @@ export default function TowReportModal({
             <MetricTile align="center" tone="dark" label="Target Tongue Weight" value={`~${tongue12.toLocaleString()} lbs`} valueClass="text-teal-300" />
           </div>
 
-          <div className={`p-4 rounded-xl border ${isSafe ? "bg-emerald-950/30 border-emerald-800" : isCaution ? "bg-amber-950/30 border-amber-800" : "bg-rose-950/30 border-rose-800"}`}>
+          <div className={`p-4 rounded-xl border ${isSafe ? "bg-emerald-950/30 border-emerald-800" : isCaution ? "bg-orange-950/30 border-orange-700/70" : "bg-rose-950/30 border-rose-800"}`}>
             <h4 className="text-sm font-bold mb-1">
               {isSafe ? "✅ Safe Towing Clearance Verified" : isCaution ? "⚠️ Caution: Operating Near Tow Limit" : "❌ Dangerous Configuration: Overloaded"}
             </h4>

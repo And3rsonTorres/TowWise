@@ -47,7 +47,7 @@ export default function PwaInstallPrompt() {
   return (
     <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2 pointer-events-none">
       {isOffline && (
-        <div role="status" aria-live="polite" className="pointer-events-auto flex items-center gap-2 bg-amber-950/90 text-amber-200 border border-amber-600/80 px-3.5 py-2 rounded-xl shadow-2xl backdrop-blur-md text-xs font-semibold animate-pulse">
+        <div role="status" aria-live="polite" className="pointer-events-auto flex items-center gap-2 bg-orange-950/90 text-orange-200 border border-orange-500/80 px-3.5 py-2 rounded-xl shadow-2xl backdrop-blur-md text-xs font-semibold animate-pulse">
           <span className="text-base" aria-hidden="true">⚡</span>
           <span>100% Offline Mode Active (Field Ready)</span>
         </div>

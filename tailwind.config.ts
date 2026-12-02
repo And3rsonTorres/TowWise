@@ -44,6 +44,10 @@ const config: Config = {
               DEFAULT: "#14B8A6",
               foreground: "#042F2E",
             },
+            warning: {
+              DEFAULT: "#F97316",
+              foreground: "#0F172A",
+            },
             focus: "#2DD4BF",
           },
         },
@@ -51,6 +55,10 @@ const config: Config = {
           colors: {
             primary: {
               DEFAULT: "#0D9488",
+              foreground: "#FFFFFF",
+            },
+            warning: {
+              DEFAULT: "#EA580C",
               foreground: "#FFFFFF",
             },
             focus: "#14B8A6",

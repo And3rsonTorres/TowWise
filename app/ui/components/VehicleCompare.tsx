@@ -36,7 +36,7 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
       label: "Hitch Receiver",
       render: (_v, cap) => {
         const h = getHitchClass(cap);
-        return <Chip size="sm" color="warning" variant="flat">{h.hitchClass} ({h.receiverSize})</Chip>;
+        return <Chip size="sm" color="primary" variant="flat">{h.hitchClass} ({h.receiverSize})</Chip>;
       },
     },
     { label: "Powertrain / Engine", render: (v) => <span className="text-slate-300">{v.Trim?.[0]?.Engine || "Standard Spec"}</span> },

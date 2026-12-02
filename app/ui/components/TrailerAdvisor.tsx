@@ -151,7 +151,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   barLabels={[
                     <span key="l">0 lbs</span>,
                     <span key="m" className="text-emerald-400 font-semibold">80% Margin ({eighty.safetyCeiling.toLocaleString()} lbs)</span>,
-                    <span key="r" className="text-amber-400 font-semibold">100% Rating ({maxTowingCapacity.toLocaleString()} lbs)</span>,
+                    <span key="r" className="text-orange-400 font-semibold">100% Rating ({maxTowingCapacity.toLocaleString()} lbs)</span>,
                   ]}
                   footerLeft={<>Simulating: <strong className="text-white">{trailerWeight.toLocaleString()} lbs</strong></>}
                   footerRight={<>Current Load: <strong className="text-white">{eighty.utilizationPercent}%</strong> of vehicle capacity</>}
@@ -169,7 +169,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                         <div
                           key={cat.title}
                           className={`p-3 rounded-lg border flex flex-col justify-between ${
-                            full ? "bg-slate-800/40 border-slate-700" : partial ? "bg-amber-950/20 border-amber-800/50" : "bg-slate-900/30 border-slate-800/40 opacity-60"
+                            full ? "bg-slate-800/40 border-slate-700" : partial ? "bg-orange-950/20 border-orange-700/50" : "bg-slate-900/30 border-slate-800/40 opacity-60"
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
@@ -181,7 +181,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                               {full ? "Fully Compatible" : partial ? "Light Models Only" : "Exceeds Capacity"}
                             </Chip>
                           </div>
-                          <p className="text-xs text-amber-300 font-medium">{cat.weightRange}</p>
+                          <p className="text-xs text-teal-400 font-medium">{cat.weightRange}</p>
                           <p className="text-xs text-slate-300 mt-1 leading-relaxed">{cat.examples}</p>
                         </div>
                       );
@@ -205,7 +205,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed mb-4">{tongue.advice}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <MetricTile align="center" tone="dark" label="Minimum 10% (Floor)" value={`${tongue.minTongueWeight.toLocaleString()} lbs`} valueClass="text-amber-400" sub="Below this = Sway Risk" />
+                    <MetricTile align="center" tone="dark" label="Minimum 10% (Floor)" value={`${tongue.minTongueWeight.toLocaleString()} lbs`} valueClass="text-orange-400" sub="Below this = Sway Risk" />
                     <MetricTile align="center" tone="emerald" label="Recommended (12% Target)" labelClass="text-emerald-300" value={`${tongue.recommendedTongueWeight.toLocaleString()} lbs`} valueClass="text-emerald-400" sub="Optimal Stability" />
                     <MetricTile align="center" tone="dark" label="Maximum 15% (Ceiling)" value={`${tongue.maxTongueWeight.toLocaleString()} lbs`} valueClass="text-sky-400" sub="Above this = Rear Squat" />
                   </div>
@@ -242,7 +242,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   barLabels={[
                     <span key="l">0 lbs</span>,
                     <span key="m">Total Load: <strong className="text-white">{payload.totalLoad.toLocaleString()} lbs</strong></span>,
-                    <span key="r" className="text-amber-400 font-semibold">GVWR Payload Limit: {maxPayload.toLocaleString()} lbs</span>,
+                    <span key="r" className="text-orange-400 font-semibold">GVWR Payload Limit: {maxPayload.toLocaleString()} lbs</span>,
                   ]}
                   footerLeft={
                     <>
