@@ -1,10 +1,12 @@
 "use client";
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { Input, Button, Card, CardBody, Chip, Spinner } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
-import TowingTable from "./TowingTables";
 import { isImeEnter } from "../primitives/hooks";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
+
+const TowingTable = dynamic(() => import("./TowingTables"));
 
 interface DecodedVin {
   year: number;

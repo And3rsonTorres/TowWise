@@ -5,10 +5,12 @@ import { Card, CardBody, Button, Chip } from "@heroui/react";
 import { Vehicles, Trim } from "@/app/lib/Types";
 import { simplifyVehicleTrims, WizardAnswers, QuestionDimension } from "@/app/lib/utils/TrimSimplifier";
 import { StickerScanResult } from "@/app/lib/utils/OemTowCodes";
-import CameraTowScanner from "./CameraTowScanner";
+import dynamic from "next/dynamic";
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { formatWeight } from "../primitives/hooks";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
+
+const CameraTowScanner = dynamic(() => import("./CameraTowScanner"));
 
 interface TowPackageWizardProps {
   vehicle: Vehicles;
@@ -253,7 +255,14 @@ export default function TowPackageWizard({ vehicle, unit, onResolvedChange }: To
         </CardBody>
       </Card>
 
-      <CameraTowScanner isOpen={isScannerOpen} onClose={() => setIsScannerOpen(false)} vehicleLabel={vehicleTitle} onScanApplied={handleScanApplied} />
+      {isScannerOpen && (
+        <CameraTowScanner
+          isOpen={isScannerOpen}
+          onClose={() => setIsScannerOpen(false)}
+          vehicleLabel={vehicleTitle}
+          onScanApplied={handleScanApplied}
+        />
+      )}
     </div>
   );
 }

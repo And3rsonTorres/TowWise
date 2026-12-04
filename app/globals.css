@@ -159,3 +159,81 @@ dialog.tow-guide-dialog[open] {
     background: transparent !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes twHeroChar {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes twHeroLine {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes twHeroFade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes twCardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes twLoadingPulse {
+    from {
+      opacity: 0.45;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+  }
+
+  .tw-hero-char {
+    animation: twHeroChar 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tw-hero-line {
+    animation: twHeroLine 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tw-hero-fade {
+    animation: twHeroFade 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tw-card-enter {
+    animation: twCardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .tw-loading-pulse {
+    animation: twLoadingPulse 0.5s ease-in-out infinite alternate;
+  }
+}
+

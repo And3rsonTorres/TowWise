@@ -1,15 +1,17 @@
 "use client";
 import React, { useEffect, useReducer, createContext, useState } from "react";
+import dynamic from "next/dynamic";
 import { fetchTrims, processingVehicles, fetchingVehicle } from "@/app/lib/utils/VehicleUtils";
 import { Button, Select, SelectItem, Chip, Tabs, Tab, Card, CardBody } from "@heroui/react";
 import { CheckIcon } from "./CheckIcon";
 import { Vehicles, VehicleContextType, State, Action } from "@/app/lib/Types";
-import TowingTable from "./TowingTables";
 import Loading from "./Loading";
-import VinSearch from "./VinSearch";
-import AutoCompleteSearch from "./AutoComplete";
 import { DARK_SELECT_CLASSES } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
+
+const TowingTable = dynamic(() => import("./TowingTables"));
+const VinSearch = dynamic(() => import("./VinSearch"));
+const AutoCompleteSearch = dynamic(() => import("./AutoComplete"));
 
 export const VehicleContext = createContext<VehicleContextType | null>(null);
 

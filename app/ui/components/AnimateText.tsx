@@ -1,20 +1,14 @@
 "use client";
 
 import React from "react";
-import * as motion from "motion/react-client";
 import { AnimatedTextProps } from "@/app/lib/Types";
 import { useLocale } from "@/app/lib/i18n";
 
-const staggerDelay = 0.16;
-const letterStaggerDelay = 0.025;
+const staggerDelayMs = 160;
+const letterStaggerDelayMs = 25;
 
-const createLineAnimation = (text: string, lineIndex: number): JSX.Element => {
+const createLineAnimation = (text: string, lineIndex: number): React.ReactElement => {
   const words = text.split(" ");
-
-  const characterVariants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: { opacity: 1, y: 0 },
-  };
 
   let charOffset = 0;
 
@@ -34,21 +28,17 @@ const createLineAnimation = (text: string, lineIndex: number): JSX.Element => {
                 (isBrandWord && charIndex >= 3) || isHighlightWord;
 
               return (
-                <motion.span
+                <span
                   key={`${lineIndex}-${wordIndex}-${charIndex}`}
-                  variants={characterVariants}
-                  initial="hidden"
-                  animate="visible"
-                  transition={{
-                    delay: (startOffset + charIndex) * letterStaggerDelay,
-                    duration: 0.28,
+                  style={{
+                    animationDelay: `${(startOffset + charIndex) * letterStaggerDelayMs}ms`,
                   }}
-                  className={`inline-block font-extrabold dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] ${
+                  className={`tw-hero-char inline-block font-extrabold dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] ${
                     isTealChar ? "text-accent" : "text-ink"
                   }`}
                 >
                   {char}
-                </motion.span>
+                </span>
               );
             })}
           </span>
@@ -71,34 +61,28 @@ const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
       {/* Main animated hero headline */}
       <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-center space-y-1">
         {textLines.map((line, index) => (
-          <motion.div
+          <div
             key={`${index}-${line}`}
-            className="inline-block mx-2"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: index * staggerDelay, duration: 0.35 }}
+            style={{ animationDelay: `${index * staggerDelayMs}ms` }}
+            className="tw-hero-line inline-block mx-2"
           >
             {createLineAnimation(line, index)}
-          </motion.div>
+          </div>
         ))}
       </h1>
 
       {/* Subtitle description */}
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.45, duration: 0.4 }}
-        className="max-w-2xl text-ink-muted text-sm sm:text-base mt-4 leading-relaxed font-medium"
+      <p
+        style={{ animationDelay: "450ms" }}
+        className="tw-hero-fade max-w-2xl text-ink-muted text-sm sm:text-base mt-4 leading-relaxed font-medium"
       >
         {t("hero.subtitle")}
-      </motion.p>
+      </p>
 
       {/* Core v3 capabilities */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.4 }}
-        className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-4 text-xs font-medium"
+      <div
+        style={{ animationDelay: "600ms" }}
+        className="tw-hero-fade flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-4 text-xs font-medium"
       >
         {pills.map((p) => (
           <span
@@ -109,7 +93,7 @@ const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
             <span>{p.text}</span>
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };
