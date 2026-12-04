@@ -10,7 +10,7 @@ import { guardRequest, readJsonWithLimit } from "@/app/lib/utils/guard";
  * Falls back to non-PII serverless logging if no database connection string is configured.
  */
 export async function POST(req: NextRequest) {
-  const blocked = guardRequest(req, "contact", { maxBytes: 16_384, requireOrigin: true });
+  const blocked = await guardRequest(req, "contact", { maxBytes: 16_384, requireOrigin: true });
   if (blocked) return blocked;
   try {
     const body = await readJsonWithLimit(req, 16_384);

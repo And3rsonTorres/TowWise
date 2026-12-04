@@ -4,20 +4,16 @@
  * This component can be used to indicate that content is being loaded or processed.
  */
 import React from "react";
-import * as motion from "motion/react-client";
 
 const Loading: React.FC = () => {
   return (
-    <motion.svg
-      className="mx-auto"
+    <svg
+      className="mx-auto tw-loading-pulse"
       xmlns="http://www.w3.org/2000/svg"
       width="70"
       height="41"
       viewBox="0 0 70 41"
       fill="none"
-      initial={{ opacity: 0, scale: 0.25 }}
-      animate={{ opacity: 1, scale: [0.5, 1.0, 1.5] }}
-      transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse" }}
     >
       <defs>
         <image
@@ -69,7 +65,7 @@ const Loading: React.FC = () => {
           />
         </g>
       </g>
-    </motion.svg>
+    </svg>
   );
 };
 

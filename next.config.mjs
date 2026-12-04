@@ -16,6 +16,9 @@ const CSP = [
 ].join("; ");
 
 const nextConfig = {
+  experimental: {
+    optimizePackageImports: ["@heroui/react"],
+  },
   async headers() {
     return [
       {

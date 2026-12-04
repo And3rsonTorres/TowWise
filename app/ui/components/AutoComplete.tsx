@@ -1,10 +1,12 @@
 "use client";
 import React, { useState, useMemo, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { Input, Card, CardBody, Chip, Button } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
-import TowingTable from "./TowingTables";
 import { DARK_INPUT_CLASSES } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
+
+const TowingTable = dynamic(() => import("./TowingTables"));
 
 const CATEGORIES: { id: string; key: MessageKey; icon: string; filter?: string[] }[] = [
   { id: "all", key: "auto.cat.all", icon: "🚗" },

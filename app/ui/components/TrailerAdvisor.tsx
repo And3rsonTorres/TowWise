@@ -15,9 +15,13 @@ import {
   HITCH_BALL_SIZE_OPTIONS,
   BallDiameterSize,
 } from "@/app/lib/utils/HitchDropCalculator";
-import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
+import dynamic from "next/dynamic";
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
+
+const HitchLevelingDiagram = dynamic(() =>
+  import("./HitchLevelingDiagram").then((m) => m.HitchLevelingDiagram),
+);
 import {
   GaugeProgressCard,
   HeightSliderTile,

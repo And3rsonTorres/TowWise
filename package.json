@@ -1,6 +1,6 @@
 {
   "name": "towwise",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,7 +8,7 @@
     "format:write": "npm run format -- --write",
     "format": "prettier --cache \"**/*.{css,js,json,jsx,ts,tsx}\"",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "seed": "node scripts/seed.mjs",
     "update-vpic": "node scripts/update-vpic.mjs",
     "benchmark": "node scripts/benchmark.mjs",
@@ -22,7 +22,6 @@
     "@hookform/resolvers": "^3.6.0",
     "dotenv": "^16.4.1",
     "mongoose": "^8.24.12",
-    "motion": "^12.0.6",
     "next": "^15.5.29",
     "next-themes": "^0.4.6",
     "react": "^18.2.0",
@@ -32,11 +31,12 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^20.11.16",
     "@types/react": "^18.2.51",
     "@types/react-dom": "^18.2.18",
     "autoprefixer": "^10.4.20",
-    "eslint": "^8.56.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "postcss": "^8.4.49",
     "prettier": "^3.10.1",

@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { Chip, Button } from "@heroui/react";
 import { Vehicles, Trim } from "../../lib/Types";
-import * as motion from "motion/react-client";
-import TrailerAdvisor from "./TrailerAdvisor";
-import TowReportModal from "./TowReportModal";
-import EvRangeAdvisor from "./EvRangeAdvisor";
-import VehicleCompare from "./VehicleCompare";
-import TowPackageWizard from "./TowPackageWizard";
-import CameraTowScanner from "./CameraTowScanner";
+
+const TrailerAdvisor = dynamic(() => import("./TrailerAdvisor"));
+const TowReportModal = dynamic(() => import("./TowReportModal"));
+const EvRangeAdvisor = dynamic(() => import("./EvRangeAdvisor"));
+const VehicleCompare = dynamic(() => import("./VehicleCompare"));
+const TowPackageWizard = dynamic(() => import("./TowPackageWizard"));
+const CameraTowScanner = dynamic(() => import("./CameraTowScanner"));
 import { StickerScanResult } from "../../lib/utils/OemTowCodes";
 import { formatWeight } from "../primitives/hooks";
 import { ChipTone } from "../primitives/TelemetryPrimitives";
@@ -110,12 +111,10 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
           const uniqueKey = _id || `${vehicleName}-${TrimName}-${trimIdx}`;
 
           return (
-            <motion.div
+            <div
               key={uniqueKey}
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5, delay: trimIdx * 0.1 }}
-              className="shadow-2xl bg-surface/90 border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
+              style={{ animationDelay: `${trimIdx * 100}ms` }}
+              className="tw-card-enter shadow-2xl bg-surface/90 border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
             >
               <div className="text-center w-full mb-6">
                 <span className="text-xs uppercase tracking-widest text-primary font-bold">{t("table.specsEyebrow")}</span>
@@ -165,7 +164,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
                   💬 {t("table.feedbackPrompt", { vehicle: vehicleName })}
                 </a>
               </div>
-            </motion.div>
+            </div>
           );
         })
       )}
@@ -174,22 +173,28 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
 
       {activeCapacity > 0 && <TrailerAdvisor maxTowingCapacity={activeCapacity} vehicleName={vehicleName} scannedPayloadLbs={scannedPayloadLbs} />}
 
-      <CameraTowScanner
-        isOpen={isSingleScannerOpen}
-        onClose={() => setIsSingleScannerOpen(false)}
-        vehicleLabel={vehicleName}
-        onScanApplied={(res: StickerScanResult) => {
-          if (res.payloadLbs) {
-            setScannedPayloadLbs(res.payloadLbs);
-            toast.success(t("table.payloadSyncedToast", { lbs: res.payloadLbs.toLocaleString() }));
-          } else {
-            toast.success(res.summary);
-          }
-        }}
-      />
+      {isSingleScannerOpen && (
+        <CameraTowScanner
+          isOpen={isSingleScannerOpen}
+          onClose={() => setIsSingleScannerOpen(false)}
+          vehicleLabel={vehicleName}
+          onScanApplied={(res: StickerScanResult) => {
+            if (res.payloadLbs) {
+              setScannedPayloadLbs(res.payloadLbs);
+              toast.success(t("table.payloadSyncedToast", { lbs: res.payloadLbs.toLocaleString() }));
+            } else {
+              toast.success(res.summary);
+            }
+          }}
+        />
+      )}
 
-      <TowReportModal isOpen={isReportOpen} onClose={() => setIsReportOpen(false)} vehicle={vehicle} trailerWeight={Math.round(activeCapacity * 0.7)} />
-      <VehicleCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} vehicles={compareList} onRemoveVehicle={(i) => setCompareList((p) => p.filter((_, idx) => idx !== i))} onClearAll={() => setCompareList([])} />
+      {isReportOpen && (
+        <TowReportModal isOpen={isReportOpen} onClose={() => setIsReportOpen(false)} vehicle={vehicle} trailerWeight={Math.round(activeCapacity * 0.7)} />
+      )}
+      {isCompareOpen && (
+        <VehicleCompare isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} vehicles={compareList} onRemoveVehicle={(i) => setCompareList((p) => p.filter((_, idx) => idx !== i))} onClearAll={() => setCompareList([])} />
+      )}
     </div>
   );
 };

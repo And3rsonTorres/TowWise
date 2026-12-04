@@ -1,12 +1,13 @@
 /**
  * Zero-dependency API request guard shared by every route handler.
  * - Fetch Metadata + Origin validation (rejects cross-site & opaque "null" origins; optional origin requirement on writes).
- * - In-memory sliding-window rate limit per client IP and bucket (prefers platform-set IP headers over spoofable XFF).
+ * - Optional global Upstash Redis REST rate limiting (when UPSTASH_REDIS_REST_URL & UPSTASH_REDIS_REST_TOKEN are set)
+ *   with automatic fallback to an in-memory per-IP sliding-window limiter (prefers platform-set IP headers over spoofable XFF).
  * - Pre-parse Content-Length check + streaming byte-limited JSON body reader (closes chunked-encoding bypass).
  */
 import { NextRequest, NextResponse } from "next/server";
 
-type Window = { limit: number; ms: number };
+export type Window = { limit: number; ms: number };
 const MIN = 60_000;
 const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
@@ -33,6 +34,62 @@ export function rateLimit(key: string, windows: Window[], now = Date.now()): num
   hits.set(key, [...stamps, now]);
   if (hits.size > 10_000) hits.delete(hits.keys().next().value!);
   return 0;
+}
+
+/**
+ * Distributed fixed-window limiter over Upstash Redis REST `/pipeline` (zero dependencies).
+ * Returns 0 when allowed, positive Retry-After seconds when limited, or `null` if unavailable/errored.
+ */
+export async function rateLimitUpstash(
+  key: string,
+  windows: Window[],
+  {
+    url = process.env.UPSTASH_REDIS_REST_URL,
+    token = process.env.UPSTASH_REDIS_REST_TOKEN,
+    fetchFn = fetch,
+    now = Date.now(),
+  }: { url?: string; token?: string; fetchFn?: typeof fetch; now?: number } = {}
+): Promise<number | null> {
+  if (!url || !token) return null;
+  const commands = windows.flatMap((w) => {
+    const bucketId = Math.floor(now / w.ms);
+    const bucketKey = `tw:rl:${key}:${w.ms}:${bucketId}`;
+    return [
+      ["INCR", bucketKey],
+      ["PEXPIRE", bucketKey, w.ms, "NX"],
+    ];
+  });
+
+  try {
+    const res = await fetchFn(`${url.replace(/\/+$/, "")}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(commands),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ result?: unknown; error?: string }>;
+    if (!Array.isArray(rows) || rows.length < windows.length * 2) return null;
+
+    let maxRetry = 0;
+    for (let idx = 0; idx < windows.length; idx++) {
+      const w = windows[idx];
+      const countRaw = rows[idx * 2]?.result;
+      const count = Number(countRaw);
+      if (countRaw === undefined || countRaw === null || Number.isNaN(count)) return null;
+      if (count > w.limit) {
+        const bucketId = Math.floor(now / w.ms);
+        const retryAfter = Math.max(1, Math.ceil(((bucketId + 1) * w.ms - now) / 1000));
+        if (retryAfter > maxRetry) maxRetry = retryAfter;
+      }
+    }
+    return maxRetry;
+  } catch {
+    return null;
+  }
 }
 
 /** Prefers platform-injected IP headers before client-modifiable x-forwarded-for. */
@@ -113,16 +170,21 @@ export async function readJsonWithLimit<T = unknown>(
 }
 
 /** Returns an error response when the request must be rejected, otherwise null. `extra` is merged into error bodies. */
-export function guardRequest(
+export async function guardRequest(
   req: NextRequest,
   bucket: GuardBucket,
   { maxBytes, requireOrigin = false, extra = {} }: { maxBytes?: number; requireOrigin?: boolean; extra?: Record<string, unknown> } = {}
-): NextResponse | null {
+): Promise<NextResponse | null> {
   const fail = (status: number, error: string, headers?: HeadersInit) =>
     NextResponse.json({ ...extra, error }, { status, headers });
   if (!isSameOrigin(req, requireOrigin)) return fail(403, "Cross-origin requests are not allowed.");
   if (maxBytes && Number(req.headers.get("content-length") || 0) > maxBytes) return fail(413, "Payload too large.");
   if (process.env.RATE_LIMIT_DISABLED === "1") return null;
-  const retry = rateLimit(`${bucket}:${clientIp(req)}`, LIMITS[bucket]);
+  const key = `${bucket}:${clientIp(req)}`;
+  const distributedRetry =
+    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+      ? await rateLimitUpstash(key, LIMITS[bucket])
+      : null;
+  const retry = distributedRetry ?? rateLimit(key, LIMITS[bucket]);
   return retry ? fail(429, "Too many requests. Please try again shortly.", { "Retry-After": String(retry) }) : null;
 }

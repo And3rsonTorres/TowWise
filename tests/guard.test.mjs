@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server.js";
-import { guardRequest, rateLimit, isSameOrigin, exactCi, clientIp, readJsonWithLimit, LIMITS } from "../app/lib/utils/guard.ts";
+import { guardRequest, rateLimit, rateLimitUpstash, isSameOrigin, exactCi, clientIp, readJsonWithLimit, LIMITS } from "../app/lib/utils/guard.ts";
 import { ContactSchema, VisionSchema, TowingSchema } from "../app/lib/utils/Validations.tsx";
 
-console.log("🧪 Running TowWise v3.1.1 API Guard & Schema Tests...\n");
+console.log("🧪 Running TowWise v3.3 API Guard, Distributed Rate Limit & Schema Tests...\n");
 
 let n = 0;
 const freshIp = () => `10.0.0.${++n}`;
 const req = (headers = {}) =>
   new NextRequest("http://localhost:3000/api/x", { headers: { host: "localhost:3000", "x-forwarded-for": freshIp(), ...headers } });
-const statuses = (bucket, count, ip = freshIp()) =>
-  Array.from({ length: count }, () => guardRequest(req({ "x-forwarded-for": ip }), bucket)?.status ?? 200);
+const statuses = async (bucket, count, ip = freshIp()) => {
+  const out = [];
+  for (let i = 0; i < count; i++) out.push((await guardRequest(req({ "x-forwarded-for": ip }), bucket))?.status ?? 200);
+  return out;
+};
 
 // 1. Per-bucket rate limits
-assert.deepEqual(statuses("vision", 6), [200, 200, 200, 200, 200, 429]);
-assert.deepEqual(statuses("contact", 4), [200, 200, 200, 429]);
-assert.equal(statuses("lookup", 61).filter((s) => s === 429).length, 1);
+assert.deepEqual(await statuses("vision", 6), [200, 200, 200, 200, 200, 429]);
+assert.deepEqual(await statuses("contact", 4), [200, 200, 200, 429]);
+assert.equal((await statuses("lookup", 61)).filter((s) => s === 429).length, 1);
 console.log("  ✓ vision 5/min, contact 3/min, lookup 60/min enforced per IP");
 
 // 2. Sliding windows: minute window resets, daily window persists
@@ -28,13 +31,13 @@ console.log("  ✓ Minute window resets; 25/day vision cap holds and resets afte
 
 // 3. Retry-After header + extra body fields + kill switch
 const ip = freshIp();
-statuses("vision", 5, ip);
-const blocked = guardRequest(req({ "x-forwarded-for": ip }), "vision", { extra: { fallbackToOffline: true } });
+await statuses("vision", 5, ip);
+const blocked = await guardRequest(req({ "x-forwarded-for": ip }), "vision", { extra: { fallbackToOffline: true } });
 assert.equal(blocked.status, 429);
 assert.ok(Number(blocked.headers.get("retry-after")) > 0);
 assert.equal((await blocked.json()).fallbackToOffline, true);
 process.env.RATE_LIMIT_DISABLED = "1";
-assert.equal(guardRequest(req({ "x-forwarded-for": ip }), "vision"), null);
+assert.equal(await guardRequest(req({ "x-forwarded-for": ip }), "vision"), null);
 delete process.env.RATE_LIMIT_DISABLED;
 console.log("  ✓ 429 carries Retry-After + fallbackToOffline; RATE_LIMIT_DISABLED bypasses limiter");
 
@@ -50,8 +53,8 @@ assert.equal(isSameOrigin(prodReq(), true), false, "origin-less POST blocked on 
 assert.equal(isSameOrigin(prodReq({ origin: "https://towwise.vercel.app" }), true), true);
 assert.equal(isSameOrigin(prodReq({ referer: "https://towwise.vercel.app/" }), true), true);
 assert.equal(isSameOrigin(req(), true), true, "loopback allowed for local benchmarks");
-assert.equal(guardRequest(req({ origin: "https://evil.example" }), "lookup").status, 403);
-assert.equal(guardRequest(req({ "content-length": "5000" }), "contact", { maxBytes: 1000 }).status, 413);
+assert.equal((await guardRequest(req({ origin: "https://evil.example" }), "lookup")).status, 403);
+assert.equal((await guardRequest(req({ "content-length": "5000" }), "contact", { maxBytes: 1000 })).status, 413);
 console.log("  ✓ Cross-origin/opaque/missing-prod-origin → 403, oversized header → 413");
 
 // 5. clientIp prefers platform-set headers over spoofable x-forwarded-for
@@ -91,4 +94,68 @@ assert.equal(ContactSchema.safeParse({ ...contact, Name: "x".repeat(81) }).succe
 assert.equal(TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "x".repeat(61) }).success, false);
 console.log("  ✓ Vision / Contact / Towing schemas enforce allowlists, caps and hint sanitizing");
 
-console.log("\n🎉 All 8 API Guard & Schema Test Suites Passed!");
+// 9. Optional distributed Upstash Redis REST limiter + seamless in-memory fallback
+const upUrl = "https://upstash.test";
+const upTok = "tok-secret";
+let sentAuth = "";
+let sentCmds = [];
+const allowedRetry = await rateLimitUpstash("contact:1.2.3.4", LIMITS.contact, {
+  url: upUrl,
+  token: upTok,
+  now: 125_000,
+  fetchFn: async (_u, init) => {
+    sentAuth = init.headers.Authorization;
+    sentCmds = JSON.parse(init.body);
+    return new Response(JSON.stringify([{ result: 3 }, { result: 1 }]), { status: 200 });
+  },
+});
+assert.equal(allowedRetry, 0);
+assert.equal(sentAuth, "Bearer tok-secret");
+assert.deepEqual(sentCmds, [
+  ["INCR", "tw:rl:contact:1.2.3.4:60000:2"],
+  ["PEXPIRE", "tw:rl:contact:1.2.3.4:60000:2", 60_000, "NX"],
+]);
+
+const blockedRetry = await rateLimitUpstash("vision:1.2.3.4", LIMITS.vision, {
+  url: upUrl,
+  token: upTok,
+  now: 120_500, // 59.5s left in minute window
+  fetchFn: async () =>
+    new Response(JSON.stringify([{ result: 6 }, { result: 0 }, { result: 6 }, { result: 1 }]), { status: 200 }),
+});
+assert.equal(blockedRetry, 60);
+
+const failedHttp = await rateLimitUpstash("contact:1.2.3.4", LIMITS.contact, {
+  url: upUrl,
+  token: upTok,
+  fetchFn: async () => new Response("err", { status: 500 }),
+});
+assert.equal(failedHttp, null);
+
+const failedNet = await rateLimitUpstash("contact:1.2.3.4", LIMITS.contact, {
+  url: upUrl,
+  token: upTok,
+  fetchFn: async () => {
+    throw new Error("timeout");
+  },
+});
+assert.equal(failedNet, null);
+
+// guardRequest falls back cleanly to in-memory limiter if Upstash fails
+const origFetch = globalThis.fetch;
+globalThis.fetch = async () => {
+  throw new Error("upstash offline");
+};
+process.env.UPSTASH_REDIS_REST_URL = upUrl;
+process.env.UPSTASH_REDIS_REST_TOKEN = upTok;
+try {
+  const fbIp = freshIp();
+  assert.deepEqual(await statuses("contact", 4, fbIp), [200, 200, 200, 429]);
+} finally {
+  globalThis.fetch = origFetch;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+}
+console.log("  ✓ Upstash Redis REST pipeline rate limiting & in-memory fallback verified");
+
+console.log("\n🎉 All 9 API Guard, Distributed Rate Limit & Schema Test Suites Passed!");
