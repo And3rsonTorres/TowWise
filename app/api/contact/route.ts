@@ -1,6 +1,7 @@
 import { ConnectFeedbackDB } from "@/app/lib/mongo/index";
 import { getFeedbackModel } from "@/app/models/Contact";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { ContactSchema } from "@/app/lib/utils/Validations";
 import { guardRequest, readJsonWithLimit } from "@/app/lib/utils/guard";
 
@@ -19,7 +20,7 @@ export async function POST(req: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.flatten() },
+        { error: z.flattenError(parsed.error) },
         { status: 400 }
       );
     }

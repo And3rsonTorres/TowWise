@@ -1,31 +1,34 @@
 "use client";
 
-import { useEffect, useState, RefObject, KeyboardEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, RefObject, KeyboardEvent } from "react";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  return typeof window !== "undefined" ? window.matchMedia(REDUCED_MOTION_QUERY).matches : false;
+}
 
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+  return useSyncExternalStore(subscribeReducedMotion, getReducedMotionSnapshot, () => false);
 }
 
 export function usePlayableMotion() {
   const reducedMotion = usePrefersReducedMotion();
-  const [isPlaying, setIsPlaying] = useState(true);
-  useEffect(() => {
-    if (reducedMotion) setIsPlaying(false);
-  }, [reducedMotion]);
+  const [manualPlaying, setManualPlaying] = useState<boolean | null>(null);
+  const isPlaying = manualPlaying ?? !reducedMotion;
   return {
     reducedMotion,
     isPlaying,
-    setIsPlaying,
-    togglePlay: () => setIsPlaying((p) => !p),
+    setIsPlaying: (next: boolean | ((p: boolean) => boolean)) =>
+      setManualPlaying((prev) => (typeof next === "function" ? next(prev ?? !reducedMotion) : next)),
+    togglePlay: () => setManualPlaying((prev) => !(prev ?? !reducedMotion)),
   };
 }
 
@@ -50,21 +53,22 @@ export function useAutoCycle(length: number, intervalMs: number) {
   };
 }
 
+function subscribeOnline(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("online", onStoreChange);
+  window.addEventListener("offline", onStoreChange);
+  return () => {
+    window.removeEventListener("online", onStoreChange);
+    window.removeEventListener("offline", onStoreChange);
+  };
+}
+
 export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState(true);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    setOnline(navigator.onLine);
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener("online", on);
-    window.addEventListener("offline", off);
-    return () => {
-      window.removeEventListener("online", on);
-      window.removeEventListener("offline", off);
-    };
-  }, []);
-  return online;
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => (typeof navigator !== "undefined" ? navigator.onLine : true),
+    () => true
+  );
 }
 
 /** Safari fallback for native <dialog closedby="any"> (modern-web-guidance: dialog) */

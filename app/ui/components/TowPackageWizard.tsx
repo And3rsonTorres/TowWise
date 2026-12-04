@@ -44,18 +44,12 @@ const TABLE_COL_KEYS: MessageKey[] = [
   "wiz.col.maxTow",
 ];
 
-export default function TowPackageWizard({ vehicle, unit, onResolvedChange }: TowPackageWizardProps) {
+function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWizardProps) {
   const { t } = useLocale();
   const [answers, setAnswers] = useState<WizardAnswers>({});
   const [showAllTable, setShowAllTable] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [lastScan, setLastScan] = useState<StickerScanResult | null>(null);
-
-  useEffect(() => {
-    setAnswers({});
-    setShowAllTable(false);
-    setLastScan(null);
-  }, [vehicle.Year, vehicle.Make, vehicle.Model]);
 
   const summary = useMemo(() => simplifyVehicleTrims(vehicle.Trim || [], answers), [vehicle.Trim, answers]);
 
@@ -265,4 +259,9 @@ export default function TowPackageWizard({ vehicle, unit, onResolvedChange }: To
       )}
     </div>
   );
+}
+
+export default function TowPackageWizard(props: TowPackageWizardProps) {
+  const vehicleKey = `${props.vehicle.Year}-${props.vehicle.Make}-${props.vehicle.Model}`;
+  return <TowPackageWizardInner key={vehicleKey} {...props} />;
 }

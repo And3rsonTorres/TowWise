@@ -126,7 +126,7 @@ export default function VinSearch() {
                 }}
                 autoComplete="off"
                 autoCorrect="off"
-                spellCheck={false}
+                spellCheck="false"
                 variant="bordered"
                 color={error ? "danger" : vin.length === 17 ? "success" : "primary"}
                 isInvalid={!!error}

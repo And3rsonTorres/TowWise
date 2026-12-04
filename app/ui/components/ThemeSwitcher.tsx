@@ -8,17 +8,16 @@
 
 import { Button, Tooltip } from "@heroui/react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import ThemeIcon from "./ThemeIcon";
 import { useLocale } from "@/app/lib/i18n";
 
+const emptySubscribe = () => () => {};
+
 export function ThemeSwitcher() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { resolvedTheme, systemTheme, setTheme } = useTheme();
   const { t } = useLocale();
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) return null;
 

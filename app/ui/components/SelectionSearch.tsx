@@ -240,7 +240,7 @@ export default function SearchBySelection() {
                     classNames={DARK_SELECT_CLASSES}
                   >
                     {s.options.map((opt) => (
-                      <SelectItem key={opt} value={opt} textValue={opt} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
+                      <SelectItem key={opt} textValue={opt} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                         {opt}
                       </SelectItem>
                     ))}

@@ -12,8 +12,8 @@
 
 <p align="center">
   <!-- Tech Stack Badges with Official Brand Colors -->
-  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" /></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 18" /></a>
+  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" /></a>
   <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
   <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
@@ -214,18 +214,18 @@ TowWise operates **100% offline** at runtime without relying on live government 
 ## Tech Stack & Official Brand Palettes
 
 ### Frontend
-- **Framework**: [Next.js 15 App Router](https://nextjs.org/) (`next@15.5.29` — `#000000`) with `optimizePackageImports` (`@heroui/react`) and `next/dynamic` code splitting
-- **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.6.14` — `#000000`)
+- **Framework (v4.0)**: [Next.js 16 App Router (Turbopack)](https://nextjs.org/) (`next@^16.5.0` — `#000000`) & [React 19](https://react.dev/) (`react@^19.3.1`), with `optimizePackageImports` (`@heroui/react`), `next/dynamic` code splitting, and ~1.5s Turbopack production builds
+- **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.8.10` — `#000000`)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
 - **Animations (v3.3)**: Reduced-motion CSS compositor keyframes (`@media (prefers-reduced-motion: no-preference)`) in [`app/globals.css`](app/globals.css) — zero third-party runtime motion JS
 - **Theming (v3.2)**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
 - **Internationalization (v3.2.1)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) across all primary & secondary views (wizards, scanner, advisors, compare, certificates, SVG micro-guides), with browser auto-detection, `localStorage` persistence, and automatic `/guides` video sync
-- **Tooling & Testing (v3.3)**: ESLint 9 flat config (`eslint.config.mjs` via `eslint .`), 7 calculation/guard/i18n unit test suites (`npm test`), and live HTTP security + headless Chromium CDP smoke test (`npm run test:e2e`) in hardened GitHub Actions CI (`ci.yml`)
-- **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) (`#3E67B1`)
+- **Tooling & Testing (v4.0)**: Native ESLint 9 flat config (`eslint.config.mjs` with `eslint-config-next/core-web-vitals` & React 19 Hook rules via `eslint .`), 7 calculation/guard/i18n unit test suites (`npm test`), live HTTP security + headless Chromium CDP smoke test (`npm run test:e2e`), and **0 `npm audit` vulnerabilities**
+- **Forms & Validation (v4.0)**: [React Hook Form](https://react-hook-form.com/) (`^7.92.0`) + [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) (`^5.9.2`) & [Zod 4](https://zod.dev/) (`^4.6.7` — `#3E67B1`)
 
 ### Backend & Data
-- **API Routes**: Next.js App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
-- **API Hardening (v3.3)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, payload caps, escaped Mongo regex queries, and strict Zod schemas
+- **API Routes**: Next.js 16 App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
+- **API Hardening (v4.0)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, payload caps, escaped Mongo regex queries, and Zod 4 (`z.flattenError`) schemas
 - **VIN Engine**: 100% Offline Local US DOT NHTSA vPIC Engine (`#0284C7`)
 - **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose
 - **Maintenance**: Annual NHTSA vPIC Dataset Updater CLI (`npm run update-vpic`)

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 const PANEL_VARIANTS = {
   panel: "bg-surface/85 p-5 rounded-xl border border-edge shadow-sm",
@@ -140,13 +141,12 @@ export function ErrorFallback({ title, detail, onReset }: { title?: string; deta
         >
           {t("err.retry")}
         </button>
-        <button
-          type="button"
-          onClick={() => window.location.assign("/")}
-          className="rounded-lg border border-edge-strong bg-surface-raised px-4 py-2 text-sm font-semibold text-ink transition hover:opacity-90"
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center rounded-lg border border-edge-strong bg-surface-raised px-4 py-2 text-sm font-semibold text-ink transition hover:opacity-90"
         >
           {t("err.home")}
-        </button>
+        </Link>
       </div>
     </div>
   );
