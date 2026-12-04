@@ -155,10 +155,10 @@ export default function SearchBySelection() {
           window.history.replaceState({}, "", `${window.location.pathname}?${p.toString()}`);
         }
       } else {
-        setSearchError(`No towing specs found for ${state.year} ${state.make} ${state.model} ${state.trim || ""}.`);
+        setSearchError(t("select.noSpecsFound", { vehicle: `${state.year} ${state.make} ${state.model} ${state.trim || ""}`.trim() }));
       }
     } catch {
-      setSearchError("Failed to retrieve towing specifications. Please try again.");
+      setSearchError(t("select.fetchFailed"));
     } finally {
       setIsSearching(false);
     }
@@ -178,7 +178,7 @@ export default function SearchBySelection() {
     return (
       <div className="py-12">
         <Loading />
-        <p className="text-center text-sm text-ink-muted mt-4 animate-pulse">Loading vehicle towing catalog...</p>
+        <p className="text-center text-sm text-ink-muted mt-4 animate-pulse">{t("select.loadingCatalog")}</p>
       </div>
     );
   }
@@ -207,11 +207,11 @@ export default function SearchBySelection() {
             <CardBody className="gap-6">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🚗</span> {t("select.title")}</h2>
-                <p className="text-sm text-ink-muted mt-1">Choose your vehicle&apos;s model year, manufacturer make, model, and trim package.</p>
+                <p className="text-sm text-ink-muted mt-1">{t("select.subtitle")}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-edge text-xs">
-                <span className="text-ink-muted font-semibold mr-1">Selection Steps:</span>
+                <span className="text-ink-muted font-semibold mr-1">{t("select.steps")}</span>
                 {steps.map((s, idx) => (
                   <React.Fragment key={s.label}>
                     {idx > 0 && <span className="text-ink-subtle font-bold">→</span>}

@@ -11,6 +11,7 @@ import {
 } from "@/app/lib/utils/HitchDropCalculator";
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { MetricTile, statusToChipColor } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 interface HitchLevelingDiagramProps {
   vehicleName: string;
@@ -21,11 +22,11 @@ interface HitchLevelingDiagramProps {
   tongueWeight?: number;
 }
 
-const VEHICLE_LABELS: Record<VehicleBodyType, string> = {
-  truck: "Pickup Truck",
-  suv: "Full-Size SUV",
-  van: "Passenger / Cargo Van",
-  crossover_car: "Crossover / Car",
+const VEHICLE_LABEL_KEYS: Record<VehicleBodyType, MessageKey> = {
+  truck: "hitch.veh.truck",
+  suv: "hitch.veh.suv",
+  van: "hitch.veh.van",
+  crossover_car: "hitch.veh.crossover_car",
 };
 
 const FALR_NOTICE_CLASSES: Record<string, string> = {
@@ -129,6 +130,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   grossTrailerWeight,
   tongueWeight,
 }) => {
+  const { t } = useLocale();
   const [showCorrected, setShowCorrected] = useState(true);
   const effectiveBallSize = ballSize || hitchDropResult.ballDiameterRecommendation;
   const ballR = effectiveBallSize === '1-7/8"' ? 5.2 : effectiveBallSize === '2-5/16"' ? 7.8 : 6.5;
@@ -156,32 +158,34 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const simCouplerLevelY = Number((groundY - hitchDropResult.trailerCouplerHeight * 2.6).toFixed(1));
   const simCouplerY = showCorrected ? simCouplerLevelY : simHitchY;
   const trailerAngle = showCorrected ? 0 : Number((-(activeHitchH - hitchDropResult.trailerCouplerHeight) * 1.6).toFixed(1));
-  const vehicleTypeLabel = VEHICLE_LABELS[vehicleBodyType] ?? "Crossover / Car";
+  const vehicleTypeLabel = t(VEHICLE_LABEL_KEYS[vehicleBodyType] ?? "hitch.veh.crossover_car");
   const falrColor = statusToChipColor(wdh.falrStatus);
   const stanceOk = showCorrected || hitchDropResult.trailerStance === "level";
   const flexArch = Number(((falrPercent / 100) * 4.5).toFixed(1));
+  const falrLabelLoc = t(`hitch.falr.${wdh.falrStatus}.label` as MessageKey);
+  const falrAdviceLoc = t(`hitch.falr.${wdh.falrStatus}.advice` as MessageKey);
 
   return (
     <div className="bg-surface-deep/80 p-4 sm:p-5 rounded-xl border border-edge shadow-xl mb-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 pb-3 border-b border-edge/80">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Vehicle &amp; Trailer Stance Simulation</span>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">{t("hitch.title")}</span>
             <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{vehicleTypeLabel}</Chip>
-            <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{effectiveBallSize} Ball</Chip>
+            <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{t("advisor.ballSuffix", { size: effectiveBallSize })}</Chip>
           </div>
-          <p className="text-[11px] text-ink-subtle mt-0.5">Physics-accurate leveling model with pivot rotation around trailer axle</p>
+          <p className="text-[11px] text-ink-subtle mt-0.5">{t("hitch.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <QuickGuideButton guideId="hitch-wdh" label="Measure & WDH Guide" compact />
+          <QuickGuideButton guideId="hitch-wdh" label={t("hitch.guideBtn")} compact />
           {hitchDropResult.mountType !== "level" && (
             <Button size="sm" variant={showCorrected ? "solid" : "bordered"} color={showCorrected ? "primary" : "warning"} className="text-xs font-semibold h-7 px-2.5" onPress={() => setShowCorrected(!showCorrected)}>
-              {showCorrected ? "Showing: Corrected (Level)" : "Showing: Uncorrected (Tilted)"}
+              {showCorrected ? t("hitch.corrected") : t("hitch.uncorrected")}
             </Button>
           )}
           <Chip size="sm" variant="dot" color={stanceOk ? "success" : statusToChipColor(hitchDropResult.trailerStance)} className="text-xs font-semibold">
-            {stanceOk ? "Level Towing (Optimal)" : hitchDropResult.trailerStance === "nose_high" ? "Nose-High Warning" : "Nose-Low Warning"}
+            {stanceOk ? t("hitch.stanceOptimal") : hitchDropResult.trailerStance === "nose_high" ? t("hitch.stanceNoseHigh") : t("hitch.stanceNoseLow")}
           </Chip>
         </div>
       </div>
@@ -199,14 +203,14 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           </defs>
 
           <line x1="10" y1={groundY} x2="610" y2={groundY} stroke="#475569" strokeWidth="2.5" strokeDasharray="6 4" />
-          <text x="575" y={groundY + 14} fill="#64748B" fontSize="9" fontWeight="bold">GROUND</text>
+          <text x="575" y={groundY + 14} fill="#64748B" fontSize="9" fontWeight="bold">{t("hitch.svgGround")}</text>
 
           <g id="vehicle-rear-profile">
             <SvgAlloyWheel cx={75} cy={groundY - 18} r={18} rimR={10} rimFill="#334155" rimStroke="#2DD4BF" lugFill="#CBD5E1" />
             <VehicleBodySvg type={vehicleBodyType} />
             <rect x="118" y={simHitchY - 6} width="24" height="14" rx="2" fill="#1E293B" stroke="#0284C7" strokeWidth="2" />
             <rect x="139" y={simHitchY - 8} width="4" height="18" rx="1" fill="#38BDF8" />
-            <text x="75" y={simHitchY - 10} fill="#38BDF8" fontSize="9" fontWeight="extrabold">Hitch {hitchDropResult.effectiveHitchHeight}&quot;</text>
+            <text x="75" y={simHitchY - 10} fill="#38BDF8" fontSize="9" fontWeight="extrabold">{t("hitch.svgHitch")} {hitchDropResult.effectiveHitchHeight}&quot;</text>
             <line x1="120" y1={simHitchY} x2="120" y2={groundY} stroke="#0284C7" strokeWidth="1" strokeDasharray="2 2" />
           </g>
 
@@ -256,7 +260,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           </g>
 
           <g id="trailer-assembly" transform={`rotate(${trailerAngle}, 415, ${groundY - 17})`} className="transition-transform duration-500 ease-out">
-            <text x="175" y={simCouplerLevelY - 14} fill="#10B981" fontSize="9" fontWeight="extrabold">Coupler {hitchDropResult.trailerCouplerHeight}&quot;</text>
+            <text x="175" y={simCouplerLevelY - 14} fill="#10B981" fontSize="9" fontWeight="extrabold">{t("hitch.svgCoupler")} {hitchDropResult.trailerCouplerHeight}&quot;</text>
             <line x1="172" y1={simCouplerLevelY} x2="172" y2={groundY} stroke="#10B981" strokeWidth="1" strokeDasharray="2 2" />
             <path d={`M 172 ${simCouplerY - 7} L 180 ${simCouplerY - 7} L 182 ${simCouplerY} L 195 ${simCouplerY} L 245 116`} fill="none" stroke="#E2E8F0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
             <rect x="174" y={simCouplerY - 11} width="6" height="4" rx="1" fill="#2DD4BF" />
@@ -295,19 +299,19 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-[11px] text-ink-subtle pt-2 border-t border-edge gap-1">
-        <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" />Vehicle Hitch: Ground to Inside Receiver Ceiling</span>
-        <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />Trailer Coupler: Ground to Coupler Lip When Level</span>
+        <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" />{t("hitch.legendHitch")}</span>
+        <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />{t("hitch.legendCoupler")}</span>
       </div>
 
       <div className="mt-4 pt-3 border-t border-edge">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Weight Distribution (WDH) &amp; Sway Control</span>
-            {isWdhRecommended && <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">★ WDH Recommended (&gt;5k lbs / 500 lbs TW)</Chip>}
-            {wdhEnabled && <Chip size="sm" variant="dot" color={falrColor} className="text-[11px] font-bold">{wdh.statusLabel}</Chip>}
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">{t("hitch.wdhTitle")}</span>
+            {isWdhRecommended && <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">{t("hitch.wdhRecChip")}</Chip>}
+            {wdhEnabled && <Chip size="sm" variant="dot" color={falrColor} className="text-[11px] font-bold">{falrLabelLoc}</Chip>}
           </div>
           <Button size="sm" variant={wdhEnabled ? "solid" : "bordered"} color={wdhEnabled ? "primary" : "default"} className="text-xs font-bold h-7 px-3" onPress={() => setWdhEnabled(!wdhEnabled)}>
-            {wdhEnabled ? "✓ WDH Engaged" : "+ Engage WDH"}
+            {wdhEnabled ? t("hitch.wdhEngaged") : t("hitch.wdhEngageBtn")}
           </Button>
         </div>
 
@@ -316,46 +320,46 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <div>
               <div className="flex justify-between items-center mb-1.5 flex-wrap gap-1">
                 <label className="text-xs font-semibold text-ink-muted">
-                  Front Axle Load Restoration (FALR): <span className="text-primary-400 font-extrabold text-sm">{falrPercent}%</span>
+                  {t("hitch.falrLabel")} <span className="text-primary-400 font-extrabold text-sm">{falrPercent}%</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-ink-subtle">SAE J2807 Target: 50%–75%</span>
+                  <span className="text-[10px] text-ink-subtle">{t("hitch.falrTarget")}</span>
                   {falrPercent !== 50 && (
                     <Button size="sm" variant="light" color="primary" className="text-[10px] h-5 px-1.5 min-w-0" onPress={() => setFalrPercent(50)}>
-                      Reset to 50%
+                      {t("hitch.falrReset")}
                     </Button>
                   )}
                 </div>
               </div>
               <Slider size="sm" step={5} minValue={0} maxValue={120} value={falrPercent} onChange={(v) => setFalrPercent(typeof v === "number" ? v : v[0])} color={falrColor} className="max-w-full" />
               <div className="flex justify-between text-[10px] text-ink-subtle mt-1 font-medium">
-                <span>0% (Loose Bars)</span>
-                <span className="text-emerald-700 dark:text-emerald-400 font-bold">50% (Recommended)</span>
+                <span>{t("hitch.falrTick0")}</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold">{t("hitch.falrTick50")}</span>
                 <span>75%</span>
-                <span>100% (Full Return)</span>
-                <span className="text-rose-700 dark:text-rose-400">120% (Over-Tensioned)</span>
+                <span>{t("hitch.falrTick100")}</span>
+                <span className="text-rose-700 dark:text-rose-400">{t("hitch.falrTick120")}</span>
               </div>
             </div>
 
             <div className={`p-2.5 rounded-lg border text-xs leading-relaxed ${FALR_NOTICE_CLASSES[wdh.falrStatus] ?? FALR_NOTICE_CLASSES.over_tensioned}`}>
-              💡 <strong>{wdh.statusLabel}:</strong> {wdh.statusAdvice}
+              💡 <strong>{falrLabelLoc}:</strong> {falrAdviceLoc}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <MetricTile align="center" tone="deep" size="sm" label="1. Front Axle Restored" value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub="Recovers steering authority" />
-              <MetricTile align="center" tone="deep" size="sm" label="2. Rear Axle Relieved" value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub={`Lifts sag by ${wdh.squatRecoveryInches}"`} />
-              <MetricTile align="center" tone="deep" size="sm" label="3. Trailer Axle Load" value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" sub="Distributed back to trailer" />
+              <MetricTile align="center" tone="deep" size="sm" label={t("hitch.tileFront")} value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub={t("hitch.tileFrontSub")} />
+              <MetricTile align="center" tone="deep" size="sm" label={t("hitch.tileRear")} value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub={t("hitch.tileRearSub", { inches: wdh.squatRecoveryInches })} />
+              <MetricTile align="center" tone="deep" size="sm" label={t("hitch.tileTrailer")} value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" sub={t("hitch.tileTrailerSub")} />
             </div>
 
             <div className="pt-1">
               <button type="button" onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)} className="text-[11px] text-ink-subtle hover:text-ink-muted flex items-center gap-1 font-semibold transition-colors">
-                <span>{showAdvancedGeometry ? "▼ Hide" : "▶ Show"} Advanced Geometry (Wheelbase &amp; Overhang)</span>
+                <span>{showAdvancedGeometry ? t("hitch.advHide") : t("hitch.advShow")} {t("hitch.advLabel")}</span>
               </button>
               {showAdvancedGeometry && (
                 <div className="mt-2 p-3 bg-surface-deep/70 rounded-lg border border-edge grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {[
-                    { label: "Vehicle Wheelbase (WB)", val: customWheelbase, min: 70, max: 200, floor: 60, fallback: 120, set: setCustomWheelbase, tip: "Front axle center to rear axle center" },
-                    { label: "Rear Hitch Overhang", val: customOverhang, min: 20, max: 80, floor: 20, fallback: 45, set: setCustomOverhang, tip: "Rear axle center to hitch ball" },
+                    { label: t("hitch.advWbLabel"), val: customWheelbase, min: 70, max: 200, floor: 60, fallback: 120, set: setCustomWheelbase, tip: t("hitch.advWbTip") },
+                    { label: t("hitch.advOhLabel"), val: customOverhang, min: 20, max: 80, floor: 20, fallback: 45, set: setCustomOverhang, tip: t("hitch.advOhTip") },
                   ].map((g) => (
                     <div key={g.label}>
                       <label className="text-ink-muted font-semibold block mb-1">{g.label}</label>
@@ -368,7 +372,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                           onChange={(e) => g.set(Math.max(g.floor, parseInt(e.target.value, 10) || g.fallback))}
                           className="w-full bg-surface border border-edge-strong rounded px-2.5 py-1 text-ink font-bold text-xs"
                         />
-                        <span className="text-ink-subtle text-xs">in</span>
+                        <span className="text-ink-subtle text-xs">{t("hitch.advUnit")}</span>
                       </div>
                       <span className="text-[10px] text-slate-500 block mt-0.5">{g.tip}</span>
                     </div>
@@ -384,7 +388,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                         setCustomOverhang(defaultGeo.rearOverhangInches);
                       }}
                     >
-                      Reset to {vehicleTypeLabel} Presets ({defaultGeo.wheelbaseInches}&quot; / {defaultGeo.rearOverhangInches}&quot;)
+                      {t("hitch.advReset", { type: vehicleTypeLabel, wb: defaultGeo.wheelbaseInches, oh: defaultGeo.rearOverhangInches })}
                     </Button>
                   </div>
                 </div>
@@ -393,9 +397,9 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           </div>
         ) : (
           <div className="p-3 bg-surface/30 rounded-xl border border-edge/60 text-xs text-ink-subtle flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-            <span>ℹ️ Standard weight-carrying hitch active. Spring bars and sway brackets are disengaged.</span>
+            <span>ℹ️ {t("hitch.disengagedBanner")}</span>
             <Button size="sm" variant="flat" color="primary" className="text-[11px] font-semibold h-6 px-2.5" onPress={() => setWdhEnabled(true)}>
-              Simulate WDH Spring Bars
+              {t("hitch.simulateBtn")}
             </Button>
           </div>
         )}

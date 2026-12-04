@@ -219,7 +219,8 @@ TowWise operates **100% offline** at runtime without relying on live government 
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
 - **Animations**: [Motion](https://motion.dev/) (`motion@12.0.6` — `#0055FF`)
 - **Theming (v3.2)**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
-- **Internationalization (v3.2)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) with browser auto-detection, `localStorage` persistence, and automatic `/guides` video language sync
+- **Internationalization (v3.2.1)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) across all primary & secondary views (wizards, scanner, advisors, compare, certificates, SVG micro-guides), with browser auto-detection, `localStorage` persistence, and automatic `/guides` video sync
+- **Automated Testing (v3.2.1)**: 7 calculation/guard/i18n unit test suites (`npm test`) + live HTTP security & headless Chromium CDP smoke test (`npm run test:e2e`) in hardened GitHub Actions CI (`ci.yml`)
 - **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) (`#3E67B1`)
 
 ### Backend & Data

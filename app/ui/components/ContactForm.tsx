@@ -57,16 +57,16 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
       });
       const result = await response.json();
       if (response.ok) {
-        toast.success(result.savedToDatabase ? "Your feedback was saved to the database! Thank you!" : "Your feedback has been received! Thank you!", TOAST_OPTS);
+        toast.success(result.savedToDatabase ? t("contact.savedDbToast") : t("contact.savedLogToast"), TOAST_OPTS);
         reset();
         setRating(undefined);
         onClearVehicleContext?.();
         setVehicleContext(null);
       } else {
-        toast.error(result.error?.message || "Failed to send feedback. Please try again.", TOAST_OPTS);
+        toast.error(result.error?.message || t("contact.errFailed"), TOAST_OPTS);
       }
     } catch {
-      toast.error("Network error while submitting feedback. Please check your connection.", TOAST_OPTS);
+      toast.error(t("contact.errNetwork"), TOAST_OPTS);
     } finally {
       setIsSubmitting(false);
     }
@@ -77,10 +77,10 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
       <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-8">
         <CardBody>
           <div className="text-center mb-6">
-            <span className="text-xs uppercase tracking-widest text-primary font-bold">User Feedback &amp; Inquiries</span>
+            <span className="text-xs uppercase tracking-widest text-primary font-bold">{t("contact.eyebrow")}</span>
             <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-1">{t("contact.title")}</h2>
             <p className="text-sm text-ink-muted mt-2">
-              Help us expand TowWise! Request missing vehicle models, suggest new features, or let us know how your towing experience went.
+              {t("contact.subtitle")}
             </p>
           </div>
 
@@ -88,16 +88,16 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
             <div className="mb-4 p-3 bg-teal-500/10 border border-teal-500/30 rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-700 dark:text-teal-200">
                 <span>📌</span>
-                <span>Referencing: <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
+                <span>{t("contact.referencing")} <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
               </div>
               <Button size="sm" variant="light" color="primary" className="h-6 text-xs" onPress={() => { setVehicleContext(null); onClearVehicleContext?.(); }}>
-                Clear
+                {t("contact.clearContext")}
               </Button>
             </div>
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Select label={t("contact.category")} placeholder="Choose category" variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
+            <Select label={t("contact.category")} placeholder={t("contact.categoryPh")} variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
               {FEEDBACK_TYPES.map((ft) => (
                 <SelectItem key={ft.key} value={ft.key} textValue={t(ft.labelKey)} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                   {t(ft.labelKey)}
@@ -129,7 +129,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
             </div>
 
             <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/40 border border-edge">
-              <span id="rating-label" className="text-xs sm:text-sm text-ink-muted font-medium">App Satisfaction Rating (optional):</span>
+              <span id="rating-label" className="text-xs sm:text-sm text-ink-muted font-medium">{t("contact.ratingLabel")}</span>
               <div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -139,7 +139,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
                     aria-checked={rating === star}
                     onClick={() => setRating(rating === star ? undefined : star)}
                     className="text-xl transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
-                    aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                    aria-label={star === 1 ? t("contact.starSingle", { n: star }) : t("contact.starPlural", { n: star })}
                   >
                     {rating && rating >= star ? "⭐" : "☆"}
                   </button>

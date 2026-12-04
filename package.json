@@ -1,6 +1,6 @@
 {
   "name": "towwise",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,8 @@
     "benchmark": "node scripts/benchmark.mjs",
     "audit-trims": "node scripts/audit-db-trims.mjs",
     "sanitize-trims": "node scripts/sanitize-all-db-trims.mjs",
-    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs"
+    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs",
+    "test:e2e": "node tests/e2e-smoke.mjs"
   },
   "dependencies": {
     "@heroui/react": "^2.6.14",

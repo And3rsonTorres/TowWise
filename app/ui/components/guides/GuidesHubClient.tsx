@@ -78,7 +78,7 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
             <track src={track.vtt} kind="captions" srcLang={lang} label={lang === "es" ? "Español" : "English"} default />
           </video>
         ) : (
-          <div className="text-xs text-ink-subtle font-mono">Loading player…</div>
+          <div className="text-xs text-ink-subtle font-mono">{t("guides.loadingPlayer")}</div>
         )}
       </div>
     </div>
@@ -175,7 +175,7 @@ export default function GuidesHubClient() {
             </h2>
             <p className="text-xs sm:text-sm text-ink-muted mt-0.5">{t("guides.videoSub")}</p>
           </div>
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-edge" role="group" aria-label="Video narration language">
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-edge" role="group" aria-label={t("guides.narrationAria")}>
             {(["en", "es"] as const).map((lang) => (
               <button
                 key={lang}

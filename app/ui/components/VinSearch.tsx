@@ -27,17 +27,17 @@ const SAMPLE_VINS = [
   { label: "2023 Tesla Model 3 (EV)", vin: "5YJ3E1EB8PF123456" },
 ];
 
-const VIN_ORIGINS: Record<string, { name: string; flag: string }> = {
-  "1": { name: "United States", flag: "🇺🇸" },
-  "4": { name: "United States", flag: "🇺🇸" },
-  "5": { name: "United States", flag: "🇺🇸" },
-  "2": { name: "Canada", flag: "🇨🇦" },
-  "3": { name: "Mexico", flag: "🇲🇽" },
-  J: { name: "Japan", flag: "🇯🇵" },
-  K: { name: "South Korea", flag: "🇰🇷" },
-  S: { name: "United Kingdom", flag: "🇬🇧" },
-  W: { name: "Germany / Europe", flag: "🇪🇺" },
-  V: { name: "Germany / Europe", flag: "🇪🇺" },
+const VIN_ORIGINS: Record<string, { key: MessageKey; flag: string }> = {
+  "1": { key: "vin.country.us", flag: "🇺🇸" },
+  "4": { key: "vin.country.us", flag: "🇺🇸" },
+  "5": { key: "vin.country.us", flag: "🇺🇸" },
+  "2": { key: "vin.country.ca", flag: "🇨🇦" },
+  "3": { key: "vin.country.mx", flag: "🇲🇽" },
+  J: { key: "vin.country.jp", flag: "🇯🇵" },
+  K: { key: "vin.country.kr", flag: "🇰🇷" },
+  S: { key: "vin.country.uk", flag: "🇬🇧" },
+  W: { key: "vin.country.de", flag: "🇪🇺" },
+  V: { key: "vin.country.de", flag: "🇪🇺" },
 };
 
 const VIN_SEGMENTS: { key: MessageKey; slice: [number, number]; box: string; lbl: string; val: string }[] = [
@@ -57,9 +57,9 @@ export default function VinSearch() {
 
   const handleDecode = async (targetVin?: string) => {
     const q = (targetVin || vin).trim().toUpperCase();
-    if (!q) return setError("Please enter a 17-character VIN");
-    if (q.length !== 17) return setError(`VIN must be exactly 17 characters long (current length: ${q.length})`);
-    if (/[IOQ]/i.test(q)) return setError("Invalid VIN: Letters I, O, and Q are not permitted in standard vehicle VINs");
+    if (!q) return setError(t("vin.errEmpty"));
+    if (q.length !== 17) return setError(t("vin.errLength", { n: q.length }));
+    if (/[IOQ]/i.test(q)) return setError(t("vin.errIoq"));
 
     setError(null);
     setLoading(true);
@@ -68,11 +68,11 @@ export default function VinSearch() {
     try {
       const response = await fetch(`/api/vin?vin=${encodeURIComponent(q)}`);
       const data = await response.json();
-      if (!response.ok) return setError(data.error || "Failed to decode VIN. Please verify the number.");
+      if (!response.ok) return setError(data.error || t("vin.errFailed"));
       setDecodedData(data.decoded);
       if (data.matchedVehicle) setMatchedVehicle(data.matchedVehicle);
     } catch {
-      setError("Network error while connecting to VIN decoder service.");
+      setError(t("vin.errNetwork"));
     } finally {
       setLoading(false);
     }
@@ -102,7 +102,7 @@ export default function VinSearch() {
                 {t("vin.subtitle")}
               </p>
             </div>
-            <Chip color="success" variant="flat" size="sm" className="self-start sm:self-auto font-semibold">⚡ 100% Offline Engine</Chip>
+            <Chip color="success" variant="flat" size="sm" className="self-start sm:self-auto font-semibold">{t("vin.offlineBadge")}</Chip>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -147,7 +147,7 @@ export default function VinSearch() {
               )}
             </div>
 
-            <Button color="default" variant="flat" size="lg" onPress={handlePasteClipboard} className="px-4 font-medium h-[56px] text-ink-muted hover:text-ink bg-surface-raised border border-edge-strong" title="Paste from clipboard">
+            <Button color="default" variant="flat" size="lg" onPress={handlePasteClipboard} className="px-4 font-medium h-[56px] text-ink-muted hover:text-ink bg-surface-raised border border-edge-strong" title={t("vin.pasteTitle")}>
               📋 {t("vin.paste")}
             </Button>
             <Button color="primary" size="lg" variant="shadow" onPress={() => handleDecode()} isDisabled={vin.length < 11 || loading} className="px-8 font-semibold h-[56px]">
@@ -158,8 +158,8 @@ export default function VinSearch() {
           {vin.length >= 3 && (
             <div className="p-3 bg-surface-deep/60 rounded-xl border border-edge text-xs">
               <div className="text-ink-muted font-semibold mb-1 flex items-center justify-between">
-                <span>VIN Structure Breakdown:</span>
-                {country && <span className="text-ink-muted">{country.flag} Origin: <strong>{country.name}</strong></span>}
+                <span>{t("vin.breakdown")}</span>
+                {country && <span className="text-ink-muted">{country.flag} {t("vin.origin")} <strong>{t(country.key)}</strong></span>}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 {VIN_SEGMENTS.map((seg) => (
@@ -185,22 +185,22 @@ export default function VinSearch() {
             <div className="mt-4 p-5 rounded-xl bg-surface-raised/70 border border-edge-strong">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-strong pb-3 mb-4">
                 <div>
-                  <span className="text-xs text-ink-muted uppercase font-bold tracking-wider">Decoded Vehicle</span>
+                  <span className="text-xs text-ink-muted uppercase font-bold tracking-wider">{t("vin.decodedHeading")}</span>
                   <h3 className="text-xl sm:text-2xl font-extrabold text-ink">{decodedData.year} {decodedData.make} {decodedData.model}</h3>
                   {decodedData.trim && <span className="text-sm text-ink-muted">{decodedData.trim}</span>}
                 </div>
-                <Chip color="success" variant="flat" size="sm" className="font-semibold">NHTSA Verified</Chip>
+                <Chip color="success" variant="flat" size="sm" className="font-semibold">{t("vin.nhtsaVerified")}</Chip>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                 {[
-                  ["Engine", decodedData.engine],
-                  ["Drivetrain", decodedData.driveType],
-                  ["Body Class", decodedData.bodyClass],
-                  ["GVWR Class", decodedData.gvwr],
-                ].map(([label, val]) => (
-                  <div key={label}>
+                  [t("vin.engine"), decodedData.engine, false],
+                  [t("vin.drivetrain"), decodedData.driveType, false],
+                  [t("vin.bodyClass"), decodedData.bodyClass, false],
+                  [t("vin.gvwrClass"), decodedData.gvwr, true],
+                ].map(([label, val, small]) => (
+                  <div key={String(label)}>
                     <span className="text-xs text-ink-muted block font-medium">{label}</span>
-                    <span className={`font-semibold text-ink ${label === "GVWR Class" ? "text-xs" : ""}`}>{val || "N/A"}</span>
+                    <span className={`font-semibold text-ink ${small ? "text-xs" : ""}`}>{val || "N/A"}</span>
                   </div>
                 ))}
               </div>

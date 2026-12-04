@@ -7,6 +7,7 @@ import QuickGuideButton from "./guides/QuickGuideModal";
 import { isImeEnter } from "../primitives/hooks";
 import { DARK_MODAL_CLASSES, ChipTone } from "../primitives/TelemetryPrimitives";
 import type { VisionScanMode } from "@/app/lib/utils/Validations";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 export type CameraScanMode = VisionScanMode;
 
@@ -17,28 +18,35 @@ interface CameraTowScannerProps {
   onScanApplied: (result: StickerScanResult) => void;
 }
 
-const MODE_INFO: Record<CameraScanMode, { tab: string; title: string; guide: string; badge: string; prompt: string }> = {
+const MODE_INFO: Record<CameraScanMode, { tabKey: MessageKey; titleKey: MessageKey; guideKey: MessageKey; badgeKey: MessageKey; prompt: string }> = {
   door_jamb: {
-    tab: "1. Door-Jamb Sticker",
-    title: "Door-Jamb Sticker & VIN",
-    guide: "Point at the driver-side B-pillar Tire & Loading sticker (yellow/white) or certification label to capture exact Payload, GVWR, VIN barcode, and AXLE code.",
-    badge: "Payload + Axle Code",
+    tabKey: "scan.door_jamb.tab",
+    titleKey: "scan.door_jamb.title",
+    guideKey: "scan.door_jamb.guide",
+    badgeKey: "scan.door_jamb.badge",
     prompt: "Read this vehicle door-jamb sticker. Return compact JSON: {vin, payloadLbs, gvwrLbs, axleCode, axleRatio, summary}.",
   },
   rpo_sticker: {
-    tab: "2. RPO / Window Sticker",
-    title: "RPO / Window Sticker",
-    guide: "Scan your glovebox RPO/SPID QR code or Monroney window sticker to detect factory Tow Packages (e.g. Ford 53T/53C, GM NHT/Z82, Ram AHC).",
-    badge: "Tow Package Codes",
+    tabKey: "scan.rpo_sticker.tab",
+    titleKey: "scan.rpo_sticker.title",
+    guideKey: "scan.rpo_sticker.guide",
+    badgeKey: "scan.rpo_sticker.badge",
     prompt: "Read this vehicle RPO or window sticker. Return compact JSON: {rpoCodes, towPackageName, axleRatio, summary}.",
   },
   hardware_check: {
-    tab: "3. Hitch & Hardware",
-    title: "Hitch & Hardware Photo",
-    guide: "Take a photo of your rear hitch receiver & 7-pin plug (or dash Trailer Brake Controller) to verify hitch class and factory tow prep.",
-    badge: "Visual Inspection",
+    tabKey: "scan.hardware_check.tab",
+    titleKey: "scan.hardware_check.title",
+    guideKey: "scan.hardware_check.guide",
+    badgeKey: "scan.hardware_check.badge",
     prompt: "Inspect this vehicle hitch receiver or brake controller. Return compact JSON: {hitchClass, has7Pin, hasBrakeController, summary}.",
   },
+};
+
+const SOURCE_KEY: Record<StickerScanResult["source"], MessageKey> = {
+  barcode: "scan.source.barcode",
+  device_ai: "scan.source.device_ai",
+  cloud_vision: "scan.source.cloud_vision",
+  manual_code: "scan.source.manual_code",
 };
 
 const toDataUrl = (blob: Blob) =>
@@ -66,6 +74,7 @@ const downscaleImage = async (file: File, max = 1280): Promise<{ data: string; m
 };
 
 export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", onScanApplied }: CameraTowScannerProps) {
+  const { t } = useLocale();
   const [scanMode, setScanMode] = useState<CameraScanMode>("door_jamb");
   const [manualInput, setManualInput] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -163,9 +172,9 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
     setScanResult(null);
 
     const tiers = [
-      { enabled: true, msg: "Tier 1: Checking offline VIN / RPO barcodes...", ok: "Decoded instantaneously offline via native BarcodeDetector.", run: () => tryOfflineBarcode(file) },
-      { enabled: deviceAiAvailable, msg: "Tier 2: Analyzing photo locally with On-Device Browser AI...", ok: "Analyzed 100% privately with On-Device Browser AI.", run: () => tryOnDeviceAi(file, scanMode) },
-      { enabled: true, msg: "Tier 3: Analyzing photo with TowWise Cloud Vision...", ok: "Analyzed via Cloud Vision & verified against OEM code database.", run: () => tryCloudVision(file, scanMode) },
+      { enabled: true, msg: t("scan.tier1Msg"), ok: t("scan.tier1Ok"), run: () => tryOfflineBarcode(file) },
+      { enabled: deviceAiAvailable, msg: t("scan.tier2Msg"), ok: t("scan.tier2Ok"), run: () => tryOnDeviceAi(file, scanMode) },
+      { enabled: true, msg: t("scan.tier3Msg"), ok: t("scan.tier3Ok"), run: () => tryCloudVision(file, scanMode) },
     ];
 
     try {
@@ -179,7 +188,7 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
           return;
         }
       }
-      setStatusMessage("No barcode detected and Cloud Vision is offline/unconfigured. Type your Door-Jamb Axle Code (e.g. L6) or RPO code (e.g. NHT, 53T) below for instant offline decoding!");
+      setStatusMessage(t("scan.tierNone"));
     } finally {
       setIsAnalyzing(false);
     }
@@ -191,18 +200,18 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
     setScanResult(parsed);
     setStatusMessage(
       parsed.matchedCodes.length || parsed.payloadLbs || parsed.axleRatio
-        ? "Decoded offline using TowWise OEM Axle & RPO Dictionary!"
-        : "Try entering a known code like Ford 'L6' or '53T', GM 'NHT' or 'GT4', Ram 'DMH', or 'Payload 1650 lbs'."
+        ? t("scan.manualOk")
+        : t("scan.manualHint")
     );
   };
 
   const detectedBadges: { label: string; color: ChipTone }[] = scanResult
     ? [
-        scanResult.axleRatio && { label: `Axle: ${scanResult.axleRatio}`, color: "warning" as ChipTone },
-        scanResult.towPackageName && { label: `Package: ${scanResult.towPackageName}`, color: "primary" as ChipTone },
-        scanResult.payloadLbs && { label: `Door-Jamb Payload: ${scanResult.payloadLbs.toLocaleString()} lbs`, color: "success" as ChipTone },
-        scanResult.hitchClass && { label: `Hitch: ${scanResult.hitchClass}`, color: "secondary" as ChipTone },
-        scanResult.hasBrakeController && { label: "✓ Brake Controller", color: "success" as ChipTone },
+        scanResult.axleRatio && { label: t("scan.badgeAxle", { val: scanResult.axleRatio }), color: "warning" as ChipTone },
+        scanResult.towPackageName && { label: t("scan.badgePackage", { val: scanResult.towPackageName }), color: "primary" as ChipTone },
+        scanResult.payloadLbs && { label: t("scan.badgePayload", { lbs: scanResult.payloadLbs.toLocaleString() }), color: "success" as ChipTone },
+        scanResult.hitchClass && { label: t("scan.badgeHitch", { val: scanResult.hitchClass }), color: "secondary" as ChipTone },
+        scanResult.hasBrakeController && { label: t("scan.badgeBrakeCtrl"), color: "success" as ChipTone },
       ].filter((x): x is { label: string; color: ChipTone } => Boolean(x))
     : [];
 
@@ -211,14 +220,14 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1">
           <div className="flex items-center justify-between pr-6">
-            <h3 className="text-lg font-bold">📷 V3 Tow Package Camera &amp; Code Scanner</h3>
+            <h3 className="text-lg font-bold">📷 {t("scan.title")}</h3>
             <div className="flex items-center gap-1.5">
-              {barcodeApiAvailable && <Chip size="sm" color="success" variant="flat" className="text-[10px]">Offline Barcode</Chip>}
-              {deviceAiAvailable && <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">On-Device AI Ready</Chip>}
+              {barcodeApiAvailable && <Chip size="sm" color="success" variant="flat" className="text-[10px]">{t("scan.badgeBarcode")}</Chip>}
+              {deviceAiAvailable && <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">{t("scan.badgeDeviceAi")}</Chip>}
             </div>
           </div>
           <p className="text-xs font-normal text-ink-subtle">
-            Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload{vehicleLabel ? ` for ${vehicleLabel}` : ""}.
+            {vehicleLabel ? t("scan.subtitleFor", { vehicle: vehicleLabel }) : t("scan.subtitle")}
           </p>
         </ModalHeader>
 
@@ -232,27 +241,27 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
             classNames={{ tabList: "w-full bg-surface-deep/70 border-edge", tabContent: "text-xs font-semibold" }}
           >
             {(Object.keys(MODE_INFO) as CameraScanMode[]).map((k) => (
-              <Tab key={k} title={MODE_INFO[k].tab} />
+              <Tab key={k} title={t(MODE_INFO[k].tabKey)} />
             ))}
           </Tabs>
 
           <div className="bg-surface-deep/70 border border-edge rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-ink">{MODE_INFO[scanMode].title}</span>
+              <span className="text-sm font-bold text-ink">{t(MODE_INFO[scanMode].titleKey)}</span>
               <div className="flex items-center gap-2">
-                <QuickGuideButton guideId="sticker-scan" label="Where to find labels" compact />
-                <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">{MODE_INFO[scanMode].badge}</Chip>
+                <QuickGuideButton guideId="sticker-scan" label={t("scan.whereLabels")} compact />
+                <Chip size="sm" color="primary" variant="flat" className="text-[11px] font-semibold">{t(MODE_INFO[scanMode].badgeKey)}</Chip>
               </div>
             </div>
-            <p className="text-xs text-ink-muted leading-relaxed">{MODE_INFO[scanMode].guide}</p>
+            <p className="text-xs text-ink-muted leading-relaxed">{t(MODE_INFO[scanMode].guideKey)}</p>
 
-            <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="hidden" aria-label="Capture or upload vehicle sticker or hitch photo" />
+            <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="hidden" aria-label={t("scan.inputAria")} />
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button color="primary" variant="shadow" size="sm" isDisabled={isAnalyzing} onPress={() => fileInputRef.current?.click()} className="font-semibold">
-                {isAnalyzing ? <><Spinner size="sm" color="current" /> Analyzing...</> : "📸 Take Photo / Upload Image"}
+                {isAnalyzing ? <><Spinner size="sm" color="current" /> {t("scan.analyzing")}</> : `📸 ${t("scan.takePhoto")}`}
               </Button>
-              <span className="text-[11px] text-ink-subtle">3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision</span>
+              <span className="text-[11px] text-ink-subtle">{t("scan.tiersNote")}</span>
             </div>
 
             {previewUrl && (
@@ -265,13 +274,13 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
 
           <div className="bg-surface-raised/40 border border-edge-strong/70 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">⚡ Instant 100% Offline Code Lookup</span>
-              <span className="text-[11px] text-ink-subtle">Ford • GM • Ram • Toyota</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t("scan.manualHeading")}</span>
+              <span className="text-[11px] text-ink-subtle">{t("scan.manualMakes")}</span>
             </div>
             <div className="flex gap-2">
               <Input
                 size="sm"
-                placeholder="e.g. L6 53T, NHT GT4, DMH, or Payload 1650 lbs"
+                placeholder={t("scan.manualPlaceholder")}
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -280,11 +289,11 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
                     handleManualDecode();
                   }
                 }}
-                aria-label="Enter OEM axle or RPO tow package code"
+                aria-label={t("scan.manualAria")}
                 classNames={{ input: "text-ink font-mono text-xs", inputWrapper: "bg-surface-deep/70 border-edge-strong" }}
               />
               <Button size="sm" color="secondary" variant="flat" onPress={handleManualDecode} className="font-semibold shrink-0">
-                Decode Offline
+                {t("scan.decodeOffline")}
               </Button>
             </div>
           </div>
@@ -298,8 +307,8 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
           {scanResult && (
             <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-700/60 rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">✓ Detected Vehicle &amp; Tow Specs</span>
-                <Chip size="sm" color="success" variant="flat" className="text-[10px] uppercase">{scanResult.source.replace("_", " ")}</Chip>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">{t("scan.detectedHeader")}</span>
+                <Chip size="sm" color="success" variant="flat" className="text-[10px] uppercase">{t(SOURCE_KEY[scanResult.source])}</Chip>
               </div>
               <p className="text-sm font-semibold text-ink">{scanResult.summary}</p>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -312,7 +321,7 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
         </ModalBody>
 
         <ModalFooter>
-          <Button variant="light" color="default" onPress={onClose}>Cancel</Button>
+          <Button variant="light" color="default" onPress={onClose}>{t("scan.cancel")}</Button>
           <Button
             color="success"
             variant="shadow"
@@ -325,7 +334,7 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
             }}
             className="font-bold text-slate-950"
           >
-            Apply to Vehicle Specs
+            {t("scan.apply")}
           </Button>
         </ModalFooter>
       </ModalContent>

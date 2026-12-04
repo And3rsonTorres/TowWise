@@ -3,15 +3,16 @@ import React from "react";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip, Divider } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import { DARK_MODAL_CLASSES, MetricTile } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
-const CHECKLIST = [
-  "Hitch coupler locked onto ball with safety pin in place.",
-  'Dual safety chains crossed in an "X" under the tongue to cradle coupler if unhooked.',
-  "Breakaway switch cable secured to vehicle frame (not hitch ball).",
-  "7-pin electrical plug connected and tested (Brake lights, Turn signals, Running lights).",
-  "Trailer brake controller tested with manual lever at low speed (5–10 MPH).",
-  "Trailer and vehicle tires inflated to cold PSI stated on door jamb & trailer placards.",
-  "Wheel lug nuts torqued to manufacturer specifications.",
+const CHECKLIST_KEYS: MessageKey[] = [
+  "rep.chk1",
+  "rep.chk2",
+  "rep.chk3",
+  "rep.chk4",
+  "rep.chk5",
+  "rep.chk6",
+  "rep.chk7",
 ];
 
 export default function TowReportModal({
@@ -25,6 +26,7 @@ export default function TowReportModal({
   vehicle: Vehicles;
   trailerWeight: number;
 }) {
+  const { locale, t } = useLocale();
   const trim = vehicle.Trim?.[0];
   const maxTow = trim?.["Max Towing Capacity"] || 0;
   const safety80 = Math.round(maxTow * 0.8);
@@ -32,34 +34,35 @@ export default function TowReportModal({
   const utilization = maxTow > 0 ? Math.round((trailerWeight / maxTow) * 100) : 0;
   const isSafe = trailerWeight <= safety80;
   const isCaution = trailerWeight > safety80 && trailerWeight <= maxTow;
+  const formattedDate = new Date().toLocaleDateString(locale === "es" ? "es-MX" : "en-US");
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="3xl" scrollBehavior="inside" classNames={DARK_MODAL_CLASSES}>
       <ModalContent>
         <ModalHeader className="flex justify-between items-center pr-8">
           <div>
-            <h3 className="text-xl font-bold">📄 Official Tow Safety Clearance Certificate</h3>
-            <p className="text-xs text-ink-subtle font-normal mt-0.5">TowWise Compliance &amp; Roadside Safety Sheet</p>
+            <h3 className="text-xl font-bold">📄 {t("rep.title")}</h3>
+            <p className="text-xs text-ink-subtle font-normal mt-0.5">{t("rep.subtitle")}</p>
           </div>
           <Chip color={isSafe ? "success" : isCaution ? "warning" : "danger"} variant="flat">
-            {isSafe ? "VERIFIED SAFE" : isCaution ? "CAUTION" : "OVERLOADED"}
+            {isSafe ? t("rep.statusSafe") : isCaution ? t("rep.statusCaution") : t("rep.statusOverloaded")}
           </Chip>
         </ModalHeader>
 
         <ModalBody className="py-4 space-y-4" id="tow-certificate">
           <div className="hidden print:block text-center border-b pb-4 mb-4">
-            <h1 className="text-2xl font-black text-black">TOWWISE SAFETY CLEARANCE CERTIFICATE</h1>
-            <p className="text-sm text-gray-600">Generated on {new Date().toLocaleDateString()}</p>
+            <h1 className="text-2xl font-black text-black">{t("rep.printHeading")}</h1>
+            <p className="text-sm text-gray-600">{t("rep.generatedOn", { date: formattedDate })}</p>
           </div>
 
           <div className="p-4 bg-surface-raised/60 rounded-xl border border-edge-strong/60">
-            <h4 className="text-xs uppercase tracking-wider text-ink-subtle font-bold mb-2">Vehicle Specification</h4>
+            <h4 className="text-xs uppercase tracking-wider text-ink-subtle font-bold mb-2">{t("rep.specHeader")}</h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               {[
-                ["Vehicle:", `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`, true],
-                ["Trim / Edition:", trim?.TrimName || "Standard", true],
-                ["Engine:", trim?.Engine || "Standard Spec", false],
-                ["Drivetrain:", trim?.Drivetrain || "Standard", false],
+                [t("rep.vehicleLbl"), `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`, true],
+                [t("rep.trimLbl"), trim?.TrimName || t("cmp.std"), true],
+                [t("rep.engineLbl"), trim?.Engine || t("cmp.stdSpec"), false],
+                [t("rep.driveLbl"), trim?.Drivetrain || t("cmp.std"), false],
               ].map(([lbl, val, bold]) => (
                 <div key={String(lbl)}>
                   <span className="text-xs text-ink-subtle block">{lbl}</span>
@@ -70,39 +73,39 @@ export default function TowReportModal({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <MetricTile align="center" tone="dark" label="Max Rated Capacity" value={`${maxTow.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" />
-            <MetricTile align="center" tone="dark" label="80% Safety Ceiling" value={`${safety80.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" />
-            <MetricTile align="center" tone="dark" label="Loaded Trailer Weight" value={`${trailerWeight.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" />
-            <MetricTile align="center" tone="dark" label="Target Tongue Weight" value={`~${tongue12.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-300" />
+            <MetricTile align="center" tone="dark" label={t("rep.maxRated")} value={`${maxTow.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.safe80")} value={`${safety80.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.loadedWt")} value={`${trailerWeight.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.targetTw")} value={`~${tongue12.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-300" />
           </div>
 
           <div className={`p-4 rounded-xl border ${isSafe ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800" : isCaution ? "bg-orange-50 dark:bg-orange-950/30 border-orange-300 dark:border-orange-700/70" : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"}`}>
             <h4 className="text-sm font-bold mb-1">
-              {isSafe ? "✅ Safe Towing Clearance Verified" : isCaution ? "⚠️ Caution: Operating Near Tow Limit" : "❌ Dangerous Configuration: Overloaded"}
+              {isSafe ? t("rep.bannerSafe") : isCaution ? t("rep.bannerCaution") : t("rep.bannerOverloaded")}
             </h4>
             <p className="text-xs text-ink-muted leading-relaxed">
-              Trailer utilization is currently at <strong>{utilization}%</strong> of the manufacturer maximum rating.{" "}
-              {isSafe ? "This configuration maintains an optimal safety buffer for mountainous terrain, passenger comfort, and sudden braking." : "Ensure your trailer has functional electric brakes and inspect tire pressures before departure."}
+              {t("rep.utilIntro")} <strong>{utilization}%</strong> {t("rep.utilSuffix")}{" "}
+              {isSafe ? t("rep.utilSafeExtra") : t("rep.utilWarnExtra")}
             </p>
           </div>
 
           <Divider className="my-2 bg-surface-raised" />
 
           <div>
-            <h4 className="text-xs uppercase font-bold tracking-wider text-ink-subtle mb-2">Pre-Departure Safety Checklist</h4>
+            <h4 className="text-xs uppercase font-bold tracking-wider text-ink-subtle mb-2">{t("rep.checklistTitle")}</h4>
             <ul className="text-xs space-y-1.5 text-ink-muted list-disc list-inside">
-              {CHECKLIST.map((item) => <li key={item}>{item}</li>)}
+              {CHECKLIST_KEYS.map((key) => <li key={key}>{t(key)}</li>)}
             </ul>
           </div>
 
           <p className="text-[11px] text-slate-500 italic pt-2">
-            Disclaimer: TowWise is an independent informational resource. Always verify all ratings against your vehicle owner&apos;s manual and driver door jamb tire certification sticker.
+            {t("rep.disclaimer")}
           </p>
         </ModalBody>
 
         <ModalFooter className="flex justify-between items-center">
-          <Button variant="light" color="default" onPress={onClose} size="sm">Close</Button>
-          <Button color="primary" onPress={() => window.print()} size="sm" startContent={<span>🖨️</span>}>Print / Save as PDF</Button>
+          <Button variant="light" color="default" onPress={onClose} size="sm">{t("rep.close")}</Button>
+          <Button color="primary" onPress={() => window.print()} size="sm" startContent={<span>🖨️</span>}>{t("rep.printBtn")}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>
