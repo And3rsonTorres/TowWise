@@ -3,6 +3,7 @@
 import React from "react";
 import * as motion from "motion/react-client";
 import { AnimatedTextProps } from "@/app/lib/Types";
+import { useLocale } from "@/app/lib/i18n";
 
 const staggerDelay = 0.16;
 const letterStaggerDelay = 0.025;
@@ -42,8 +43,8 @@ const createLineAnimation = (text: string, lineIndex: number): JSX.Element => {
                     delay: (startOffset + charIndex) * letterStaggerDelay,
                     duration: 0.28,
                   }}
-                  className={`inline-block font-extrabold drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] ${
-                    isTealChar ? "text-teal-400" : "text-white"
+                  className={`inline-block font-extrabold dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] ${
+                    isTealChar ? "text-accent" : "text-ink"
                   }`}
                 >
                   {char}
@@ -58,13 +59,20 @@ const createLineAnimation = (text: string, lineIndex: number): JSX.Element => {
 };
 
 const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
+  const { t } = useLocale();
+  const pills = [
+    { lead: t("hero.pill1.lead"), text: t("hero.pill1.text") },
+    { lead: t("hero.pill2.lead"), text: t("hero.pill2.text") },
+    { lead: t("hero.pill3.lead"), text: t("hero.pill3.text") },
+    { lead: t("hero.pill4.lead"), text: t("hero.pill4.text") },
+  ];
   return (
     <div className="flex flex-col items-center justify-center text-center px-4 mb-6">
       {/* Main animated hero headline */}
-      <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-center drop-shadow-lg space-y-1">
+      <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-center space-y-1">
         {textLines.map((line, index) => (
           <motion.div
-            key={index}
+            key={`${index}-${line}`}
             className="inline-block mx-2"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -80,9 +88,9 @@ const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.45, duration: 0.4 }}
-        className="max-w-2xl text-slate-200 text-sm sm:text-base mt-4 leading-relaxed font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]"
+        className="max-w-2xl text-ink-muted text-sm sm:text-base mt-4 leading-relaxed font-medium"
       >
-        Verify factory towing limits, scan door-jamb payload and RPO stickers, simulate WDH hitch leveling, and decode 17-digit VINs — 100% offline.
+        {t("hero.subtitle")}
       </motion.p>
 
       {/* Core v3 capabilities */}
@@ -92,22 +100,15 @@ const AnimateText: React.FC<AnimatedTextProps> = ({ textLines }) => {
         transition={{ delay: 0.6, duration: 0.4 }}
         className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-4 text-xs font-medium"
       >
-        <span className="px-3.5 py-1.5 rounded-full bg-[#0F172A]/90 border border-slate-700/80 shadow-md backdrop-blur-md flex items-center gap-1.5 text-slate-200">
-          <span className="text-teal-400 font-bold">80%</span>
-          <span>Continuous Safety Margin</span>
-        </span>
-        <span className="px-3.5 py-1.5 rounded-full bg-[#0F172A]/90 border border-slate-700/80 shadow-md backdrop-blur-md flex items-center gap-1.5 text-slate-200">
-          <span className="text-teal-400 font-bold">3-Tier</span>
-          <span>Door-Jamb &amp; RPO Scanner</span>
-        </span>
-        <span className="px-3.5 py-1.5 rounded-full bg-[#0F172A]/90 border border-slate-700/80 shadow-md backdrop-blur-md flex items-center gap-1.5 text-slate-200">
-          <span className="text-teal-400 font-bold">WDH</span>
-          <span>Hitch Drop &amp; Axle Simulator</span>
-        </span>
-        <span className="px-3.5 py-1.5 rounded-full bg-[#0F172A]/90 border border-slate-700/80 shadow-md backdrop-blur-md flex items-center gap-1.5 text-slate-200">
-          <span className="text-teal-400 font-bold">Offline</span>
-          <span>VIN Decoder &amp; PWA</span>
-        </span>
+        {pills.map((p) => (
+          <span
+            key={p.lead}
+            className="px-3.5 py-1.5 rounded-full bg-surface/90 border border-edge-strong/80 shadow-md backdrop-blur-md flex items-center gap-1.5 text-ink-muted"
+          >
+            <span className="text-accent font-bold">{p.lead}</span>
+            <span>{p.text}</span>
+          </span>
+        ))}
       </motion.div>
     </div>
   );

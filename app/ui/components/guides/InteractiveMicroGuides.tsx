@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { MicroGuideId } from "./guideCatalog";
 import { useAutoCycle, usePlayableMotion } from "../../primitives/hooks";
 import { PillTabStrip, RangeField, SurfacePanel } from "../../primitives/CorePrimitives";
+import { useLocale } from "@/app/lib/i18n";
 
 /** Shared compact SVG wheel primitive */
 const SvgWheel = ({ cx, cy, r = 18, hub = false }: { cx: number; cy: number; r?: number; hub?: boolean }) => (
@@ -79,8 +80,8 @@ export function StickerScanGuide() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
         <SurfacePanel variant="stage" className="md:col-span-7 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-            <span className="uppercase tracking-wider font-bold text-teal-400">Vehicle Scan Blueprint</span>
+          <div className="flex items-center justify-between text-[11px] text-ink-subtle mb-2">
+            <span className="uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400">Vehicle Scan Blueprint</span>
             <span className="font-mono">ZONE {zone.step} / 03</span>
           </div>
 
@@ -112,25 +113,25 @@ export function StickerScanGuide() {
             })}
           </svg>
 
-          <p className="text-xs text-slate-300 mt-2">
-            <strong className="text-teal-300">{zone.label}:</strong> {zone.location}
+          <p className="text-xs text-ink-muted mt-2">
+            <strong className="text-teal-700 dark:text-teal-300">{zone.label}:</strong> {zone.location}
           </p>
         </SurfacePanel>
 
-        <div className="md:col-span-5 bg-slate-900/90 rounded-xl border border-slate-700/80 p-4 flex flex-col justify-between gap-3">
+        <div className="md:col-span-5 bg-surface/90 rounded-xl border border-edge-strong/80 p-4 flex flex-col justify-between gap-3">
           <div>
-            <span className="inline-block mb-2.5 text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/35">
+            <span className="inline-block mb-2.5 text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/35">
               {zone.badge}
             </span>
-            <div className="rounded-lg bg-[#070C17] border border-slate-700 overflow-hidden">
-              <div className="bg-slate-800 px-3 py-1.5 border-b border-slate-700 text-[10px] font-mono font-bold text-slate-200 tracking-wide">
+            <div className="rounded-lg bg-surface-deep border border-edge-strong overflow-hidden">
+              <div className="bg-surface-raised px-3 py-1.5 border-b border-edge-strong text-[10px] font-mono font-bold text-ink-muted tracking-wide">
                 {zone.stickerTitle}
               </div>
               <div className="p-3 space-y-2.5 font-mono">
                 {zone.lines.map((line) => (
                   <div key={line.key} className="flex flex-col gap-0.5">
-                    <span className="text-[9px] text-slate-400">{line.key}</span>
-                    <span className={`text-xs font-bold ${"accent" in line && line.accent ? "text-teal-300 bg-teal-500/15 border border-teal-500/30 rounded px-1.5 py-0.5 inline-block w-fit" : "text-slate-100"}`}>
+                    <span className="text-[9px] text-ink-subtle">{line.key}</span>
+                    <span className={`text-xs font-bold ${"accent" in line && line.accent ? "text-teal-700 dark:text-teal-300 bg-teal-500/15 border border-teal-500/30 rounded px-1.5 py-0.5 inline-block w-fit" : "text-ink"}`}>
                       {line.value}
                     </span>
                   </div>
@@ -138,7 +139,7 @@ export function StickerScanGuide() {
               </div>
             </div>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">{zone.tip}</p>
+          <p className="text-xs text-ink-muted leading-relaxed bg-surface-raised/60 p-2.5 rounded-lg border border-edge-strong/60">{zone.tip}</p>
         </div>
       </div>
     </div>
@@ -152,6 +153,7 @@ const SWAY_PRESETS = [
 ];
 
 export function TongueSwayGuide() {
+  const { t } = useLocale();
   const { reducedMotion, isPlaying, togglePlay } = usePlayableMotion();
   const [tonguePct, setTonguePct] = useState(12);
   const [phase, setPhase] = useState(0);
@@ -174,10 +176,10 @@ export function TongueSwayGuide() {
   const isSquat = tonguePct > 15;
   const accentHex = isSway ? "#F43F5E" : isSquat ? "#FB923C" : "#14B8A6";
   const badgeStyle = isSway
-    ? "bg-rose-500/15 text-rose-300 border-rose-500/40"
+    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40"
     : isSquat
-    ? "bg-orange-500/15 text-orange-300 border-orange-500/40"
-    : "bg-teal-500/15 text-teal-300 border-teal-500/40";
+    ? "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/40"
+    : "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/40";
   const trailerAngle = reducedMotion ? (isSway ? 11 : 0) : Math.sin(phase) * (isSway ? (10 - tonguePct) * 3.8 + 4 : 0.4);
   const cargoX = 128 + ((tonguePct - 6) / 12) * 96;
 
@@ -192,7 +194,7 @@ export function TongueSwayGuide() {
 
       <SurfacePanel variant="stage">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span className="text-[11px] uppercase tracking-wider font-bold text-slate-400">Top-Down 65 MPH Stability Model</span>
+          <span className="text-[11px] uppercase tracking-wider font-bold text-ink-subtle">Top-Down 65 MPH Stability Model</span>
           <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border tabular-nums ${badgeStyle}`}>
             {isSway ? `⚠ ${tonguePct}% TW — High-Speed Sway Risk` : isSquat ? `⚠ ${tonguePct}% TW — Rear Squat & Light Steering` : `✓ ${tonguePct}% TW — Optimal Tracking`}
           </span>
@@ -228,10 +230,10 @@ export function TongueSwayGuide() {
           </g>
         </svg>
 
-        <div className="mt-3 pt-3 border-t border-slate-800">
+        <div className="mt-3 pt-3 border-t border-edge">
           <RangeField
             id="guide-tw-slider"
-            label="Shift Trailer Load (Tongue Weight %):"
+            label={t("guides.swaySlider")}
             valueLabel={`${tonguePct}% of Gross Trailer Weight`}
             value={tonguePct}
             min={6}
@@ -239,10 +241,10 @@ export function TongueSwayGuide() {
             step={1}
             onChange={setTonguePct}
             footer={
-              <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
-                <span className="text-rose-400">6–9%: Tail-Heavy (Whip / Sway)</span>
-                <span className="text-teal-300 font-bold">10–15%: Sweet Spot (12%)</span>
-                <span className="text-orange-300">16–18%: Nose-Heavy (Squat)</span>
+              <div className="flex justify-between text-[10px] text-ink-subtle font-medium mt-1">
+                <span className="text-rose-700 dark:text-rose-400">6–9%: Tail-Heavy (Whip / Sway)</span>
+                <span className="text-teal-700 dark:text-teal-300 font-bold">10–15%: Sweet Spot (12%)</span>
+                <span className="text-orange-700 dark:text-orange-300">16–18%: Nose-Heavy (Squat)</span>
               </div>
             }
           />
@@ -287,8 +289,8 @@ export function HitchWdhGuide() {
 
       <SurfacePanel variant="stage">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-bold text-white">{current.title}</span>
-          <span className="text-[11px] font-mono font-bold text-teal-300 bg-teal-500/15 border border-teal-500/35 px-2.5 py-0.5 rounded-md">
+          <span className="text-xs font-bold text-ink">{current.title}</span>
+          <span className="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-300 bg-teal-500/15 border border-teal-500/35 px-2.5 py-0.5 rounded-md">
             {current.callout}
           </span>
         </div>
@@ -330,18 +332,19 @@ export function HitchWdhGuide() {
           {stepIdx === 1 && <SvgTape x={230} y1={103} y2={146} box={[174, 64, 114, 18]} text='H: 21" − 1.25" SQUAT' />}
         </svg>
 
-        <p className="text-xs text-slate-300 leading-relaxed mt-3 pt-3 border-t border-slate-800">{current.detail}</p>
+        <p className="text-xs text-ink-muted leading-relaxed mt-3 pt-3 border-t border-edge">{current.detail}</p>
       </SurfacePanel>
     </div>
   );
 }
 
 const PAYLOAD_SCENARIOS = [
-  { id: "trap", label: "⚠ Brochure Trap (9,000 lb Trailer)", trailer: 9000, cab: 850, activeClass: "bg-rose-500/20 text-rose-300 border border-rose-500/50" },
-  { id: "safe", label: "✓ Safe 80% Setup (6,500 lb Trailer)", trailer: 6500, cab: 650, activeClass: "bg-teal-500/20 text-teal-300 border border-teal-400/60" },
+  { id: "trap", label: "⚠ Brochure Trap (9,000 lb Trailer)", trailer: 9000, cab: 850, activeClass: "bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50" },
+  { id: "safe", label: "✓ Safe 80% Setup (6,500 lb Trailer)", trailer: 6500, cab: 650, activeClass: "bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-400/60" },
 ] as const;
 
 export function PayloadTrapGuide() {
+  const { t } = useLocale();
   const [trailerLbs, setTrailerLbs] = useState(9000);
   const [cabCargoLbs, setCabCargoLbs] = useState(850);
 
@@ -372,30 +375,30 @@ export function PayloadTrapGuide() {
       <SurfacePanel variant="stage" className="space-y-4">
         <div>
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-bold text-slate-200">1. Brochure Max Tow Rating (10,000 lbs)</span>
-            <span className={`font-mono font-bold tabular-nums ${trailerLbs <= 8000 ? "text-teal-300" : "text-orange-300"}`}>
+            <span className="font-bold text-ink-muted">1. Brochure Max Tow Rating (10,000 lbs)</span>
+            <span className={`font-mono font-bold tabular-nums ${trailerLbs <= 8000 ? "text-teal-700 dark:text-teal-300" : "text-orange-700 dark:text-orange-300"}`}>
               {trailerLbs.toLocaleString()} lbs ({towPct}%)
             </span>
           </div>
-          <div className="relative h-5 w-full rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
+          <div className="relative h-5 w-full rounded-full bg-surface border border-edge-strong overflow-hidden">
             <div className={`h-full transition-all duration-300 ${trailerLbs <= 8000 ? "bg-teal-500" : "bg-orange-500"}`} style={{ width: `${Math.min(100, towPct)}%` }} />
             <div className="absolute top-0 bottom-0 w-0.5 bg-white" style={{ left: "80%" }} title="80% Safe Continuous Limit (8,000 lbs)" />
           </div>
-          <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+          <div className="flex justify-between text-[10px] text-ink-subtle mt-1">
             <span>0 lbs</span>
-            <span className="text-teal-300 font-semibold">▲ 80% Safe Ceiling (8,000 lbs)</span>
+            <span className="text-teal-700 dark:text-teal-300 font-semibold">▲ 80% Safe Ceiling (8,000 lbs)</span>
             <span>10,000 lbs</span>
           </div>
         </div>
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-bold text-white">2. Door-Jamb Payload Limit (1,650 lbs)</span>
-            <span className={`font-mono font-extrabold tabular-nums ${payloadOver > 0 ? "text-rose-400" : "text-teal-300"}`}>
+            <span className="font-bold text-ink">2. Door-Jamb Payload Limit (1,650 lbs)</span>
+            <span className={`font-mono font-extrabold tabular-nums ${payloadOver > 0 ? "text-rose-700 dark:text-rose-400" : "text-teal-700 dark:text-teal-300"}`}>
               {totalPayloadUsed.toLocaleString()} / 1,650 lbs ({payloadPct}%)
             </span>
           </div>
-          <div className="h-6 w-full rounded-full bg-slate-900 border border-slate-700 overflow-hidden flex">
+          <div className="h-6 w-full rounded-full bg-surface border border-edge-strong overflow-hidden flex">
             <div className="h-full bg-sky-500 transition-all duration-300 flex items-center justify-center text-[9px] font-bold text-slate-950 truncate px-1" style={{ width: `${Math.min(100, (cabCargoLbs / maxPayloadLbs) * 100)}%` }}>
               Cab {cabCargoLbs}
             </div>
@@ -404,24 +407,24 @@ export function PayloadTrapGuide() {
               Tongue {tongueLbs}
             </div>
           </div>
-          <div className="mt-2 p-2.5 rounded-lg text-xs font-medium border bg-slate-900/80 border-slate-700/80">
+          <div className="mt-2 p-2.5 rounded-lg text-xs font-medium border bg-surface/80 border-edge-strong/80">
             {payloadOver > 0 ? (
-              <span className="text-rose-300">
+              <span className="text-rose-700 dark:text-rose-300">
                 <strong>Payload Trap Triggered:</strong> Even though the trailer is below 10,000 lbs, you exceed door-jamb payload by{" "}
-                <strong className="text-rose-200 underline">+{payloadOver.toLocaleString()} lbs</strong>.
+                <strong className="text-rose-700 dark:text-rose-200 underline">+{payloadOver.toLocaleString()} lbs</strong>.
               </span>
             ) : (
-              <span className="text-teal-300">
+              <span className="text-teal-700 dark:text-teal-300">
                 <strong>Cleared Safe Margin:</strong>{" "}
-                <strong className="text-white">{Math.abs(payloadOver).toLocaleString()} lbs</strong> of payload headroom remaining and inside the 80% continuous cooling/braking buffer.
+                <strong className="text-ink">{Math.abs(payloadOver).toLocaleString()} lbs</strong> of payload headroom remaining and inside the 80% continuous cooling/braking buffer.
               </span>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
-          <RangeField id="guide-trailer-wt" label="Loaded Trailer Weight" valueLabel={`${trailerLbs.toLocaleString()} lbs`} value={trailerLbs} min={4000} max={10000} step={250} onChange={setTrailerLbs} />
-          <RangeField id="guide-cab-wt" label="Family + Bed Cargo" valueLabel={`${cabCargoLbs.toLocaleString()} lbs`} value={cabCargoLbs} min={200} max={1100} step={50} onChange={setCabCargoLbs} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-edge">
+          <RangeField id="guide-trailer-wt" label={t("guides.trailerWt")} valueLabel={`${trailerLbs.toLocaleString()} lbs`} value={trailerLbs} min={4000} max={10000} step={250} onChange={setTrailerLbs} />
+          <RangeField id="guide-cab-wt" label={t("guides.cabWt")} valueLabel={`${cabCargoLbs.toLocaleString()} lbs`} value={cabCargoLbs} min={200} max={1100} step={50} onChange={setCabCargoLbs} />
         </div>
       </SurfacePanel>
     </div>

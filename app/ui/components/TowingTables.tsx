@@ -16,7 +16,7 @@ import { ChipTone } from "../primitives/TelemetryPrimitives";
 import toast from "react-hot-toast";
 
 const capacityBadgeColor = (lbs: number) =>
-  lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-amber-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
+  lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-teal-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
 
 const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs");
@@ -34,7 +34,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
 
   if (!vehicle || !Array.isArray(vehicle.Trim) || !vehicle.Trim.length) {
     return (
-      <div className="text-center p-8 bg-slate-900/80 rounded-xl max-w-xl mx-auto border border-slate-800 text-slate-300">
+      <div className="text-center p-8 bg-surface/80 rounded-xl max-w-xl mx-auto border border-edge text-ink-muted">
         No trim specifications found for this vehicle. Please try another selection or request via the contact form.
       </div>
     );
@@ -73,7 +73,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-900/80 p-2 rounded-xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-surface/80 p-2 rounded-xl border border-edge">
         <div className="flex flex-wrap items-center gap-2">
           {toolbarActions.map((a) => (
             <Button key={a.label} size="sm" variant="flat" color={a.color} onPress={a.onPress} className="text-xs font-semibold" startContent={<span>{a.icon}</span>}>
@@ -81,7 +81,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
             </Button>
           ))}
         </div>
-        <div className="flex items-center gap-1 bg-slate-950/60 p-1 rounded-lg border border-slate-800 text-xs">
+        <div className="flex items-center gap-1 bg-surface-deep/60 p-1 rounded-lg border border-edge text-xs">
           {(["lbs", "kg"] as const).map((u) => (
             <Button key={u} size="sm" variant={unit === u ? "solid" : "light"} color={unit === u ? "primary" : "default"} onPress={() => setUnit(u)} className="h-7 text-xs font-semibold uppercase">
               {u}
@@ -105,40 +105,40 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.5, delay: trimIdx * 0.1 }}
-              className="shadow-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
+              className="shadow-2xl bg-surface/90 border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
             >
               <div className="text-center w-full mb-6">
                 <span className="text-xs uppercase tracking-widest text-primary font-bold">Vehicle Specifications</span>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mt-1">{vehicleName}</h1>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink mt-1">{vehicleName}</h1>
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-                  <h2 className="text-lg sm:text-xl font-semibold text-teal-300 px-4 py-1 bg-teal-500/15 rounded-full border border-teal-500/35">{TrimName}</h2>
+                  <h2 className="text-lg sm:text-xl font-semibold text-teal-700 dark:text-teal-300 px-4 py-1 bg-teal-500/15 rounded-full border border-teal-500/35">{TrimName}</h2>
                   <Button size="sm" color="secondary" variant="flat" onPress={() => setIsSingleScannerOpen(true)} className="text-xs font-semibold">
                     📷 Scan Sticker (V3)
                   </Button>
                 </div>
               </div>
 
-              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} specifications`} className="w-full overflow-x-auto rounded-xl border border-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} specifications`} className="w-full overflow-x-auto rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <table className="w-full text-left border-collapse">
                   <caption className="sr-only">{vehicleName} {TrimName} technical specifications</caption>
                   <tbody>
                     {entries.map(([key, value], index) => (
-                      <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-slate-800/40" : "bg-slate-800/20"}>
-                        <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-slate-300 border-b border-slate-800/60">
-                          <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700/60">{key}</Chip>
+                      <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-surface-raised/40" : "bg-surface-raised/20"}>
+                        <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-ink-muted border-b border-edge/60">
+                          <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-surface-raised text-ink-muted border border-edge-strong/60">{key}</Chip>
                         </th>
-                        <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-white border-b border-slate-800/60">
+                        <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-ink border-b border-edge/60">
                           {key === "Max Towing Capacity" ? (
                             <div className="flex items-center gap-3">
-                              <span className={`px-3 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-md text-white ${capacityBadgeColor(Number(value) || 0)}`}>
+                              <span className={`px-3 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-md text-ink ${capacityBadgeColor(Number(value) || 0)}`}>
                                 {formatWeight(Number(value) || 0, unit)}
                               </span>
-                              <span className="text-xs text-slate-300 hidden sm:inline font-medium">(Gross Trailer Weight)</span>
+                              <span className="text-xs text-ink-muted hidden sm:inline font-medium">(Gross Trailer Weight)</span>
                             </div>
                           ) : key === "Notes" ? (
-                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-prose">{String(value)}</p>
+                            <p className="text-xs sm:text-sm text-ink-muted leading-relaxed max-w-prose">{String(value)}</p>
                           ) : (
-                            <span className="text-slate-200">{String(value)}</span>
+                            <span className="text-ink-muted">{String(value)}</span>
                           )}
                         </td>
                       </tr>
@@ -147,8 +147,8 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
                 </table>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800/80 w-full text-center">
-                <a href="#feedback-section" className="text-xs text-slate-300 hover:text-blue-400 font-medium transition-colors inline-flex items-center gap-1">
+              <div className="mt-4 pt-3 border-t border-edge/80 w-full text-center">
+                <a href="#feedback-section" className="text-xs text-ink-muted hover:text-blue-700 dark:text-blue-400 font-medium transition-colors inline-flex items-center gap-1">
                   💬 Have a question or missing trim for this {vehicleName}? Submit feedback below!
                 </a>
               </div>

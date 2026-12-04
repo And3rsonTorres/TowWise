@@ -29,16 +29,16 @@ const VEHICLE_LABELS: Record<VehicleBodyType, string> = {
 };
 
 const FALR_NOTICE_CLASSES: Record<string, string> = {
-  optimal: "bg-emerald-950/40 border-emerald-800/40 text-emerald-200",
-  full: "bg-sky-950/40 border-sky-800/40 text-sky-200",
-  under_tensioned: "bg-amber-950/40 border-amber-800/40 text-amber-200",
-  over_tensioned: "bg-rose-950/40 border-rose-800/40 text-rose-200",
+  optimal: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-200",
+  full: "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-800/40 text-sky-700 dark:text-sky-200",
+  under_tensioned: "bg-orange-50 dark:bg-orange-950/40 border-orange-300 dark:border-orange-700/50 text-orange-700 dark:text-orange-200",
+  over_tensioned: "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800/40 text-rose-700 dark:text-rose-200",
 };
 
 const SVG_GRADIENTS: { id: string; horiz?: boolean; diag?: boolean; stops: [string, string][] }[] = [
-  { id: "overlandVehGrad", stops: [["0%", "#2D3A2D"], ["100%", "#182218"]] },
+  { id: "telemetryVehGrad", stops: [["0%", "#334155"], ["100%", "#1E293B"]] },
   { id: "trailerUpperGrad", stops: [["0%", "#FEFCE8"], ["100%", "#FEF3C7"]] },
-  { id: "trailerStripeGrad", stops: [["0%", "#F59E0B"], ["100%", "#D97706"]] },
+  { id: "trailerStripeGrad", stops: [["0%", "#14B8A6"], ["100%", "#0D9488"]] },
   { id: "trailerRockGuard", stops: [["0%", "#475569"], ["100%", "#1E293B"]] },
   { id: "chromeBallGrad", diag: true, stops: [["0%", "#FFFFFF"], ["50%", "#CBD5E1"], ["100%", "#64748B"]] },
   { id: "tireGrad", stops: [["0%", "#334155"], ["100%", "#0F172A"]] },
@@ -61,8 +61,8 @@ const SvgAlloyWheel = ({ cx, cy, r, rimR, rimFill, rimStroke, lugFill }: { cx: n
 const VehicleBodySvg = ({ type }: { type: VehicleBodyType }) => {
   const arch = "M 101 110 A 26 26 0 0 0 49 110";
   const specs = {
-    truck: { path: "M 10 65 L 122 65 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "OVERLAND 4X4", tagY: 85, bumper: [112, 108, 16, 12], shackleX: 120 },
-    suv: { path: "M 10 44 L 98 44 L 118 70 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "OVERLAND SUV", tagY: 85, bumper: [114, 108, 14, 12], shackleX: 121 },
+    truck: { path: "M 10 65 L 122 65 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "TOWWISE 4X4", tagY: 85, bumper: [112, 108, 16, 12], shackleX: 120 },
+    suv: { path: "M 10 44 L 98 44 L 118 70 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "TOWWISE SUV", tagY: 85, bumper: [114, 108, 14, 12], shackleX: 121 },
     van: { path: "M 10 35 L 115 35 L 122 45 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "CARGO VAN", tagY: 85, bumper: [112, 110, 16, 12], shackleX: 0 },
     crossover_car: { path: "M 10 52 L 85 52 L 115 78 L 122 110 L 99 110 A 24 24 0 0 0 51 110 L 10 110 Z", tag: "CROSSOVER", tagY: 95, bumper: [114, 110, 12, 10], shackleX: 0 },
   }[type];
@@ -83,11 +83,11 @@ const VehicleBodySvg = ({ type }: { type: VehicleBodyType }) => {
           <rect x="85" y="42" width="5" height="4" fill="#334155" />
         </>
       )}
-      <path d={specs.path} fill="url(#overlandVehGrad)" stroke="#182218" strokeWidth="2" />
+      <path d={specs.path} fill="url(#telemetryVehGrad)" stroke="#475569" strokeWidth="2" />
       <path d={arch} fill="none" stroke="#0F172A" strokeWidth="3" />
       {type === "truck" && (
         <>
-          <line x1="114" y1="68" x2="114" y2="106" stroke="#182218" strokeWidth="1.5" />
+          <line x1="114" y1="68" x2="114" y2="106" stroke="#0F172A" strokeWidth="1.5" />
           <rect x="110" y="78" width="6" height="5" rx="1" fill="#0F172A" />
           <rect x="10" y="62" width="114" height="4" rx="1" fill="#0F172A" />
           <rect x="118" y="70" width="5" height="18" rx="1.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
@@ -102,7 +102,7 @@ const VehicleBodySvg = ({ type }: { type: VehicleBodyType }) => {
       )}
       {type === "van" && (
         <>
-          <line x1="85" y1="38" x2="85" y2="110" stroke="#182218" strokeWidth="1.5" strokeDasharray="4 2" />
+          <line x1="85" y1="38" x2="85" y2="110" stroke="#0F172A" strokeWidth="1.5" strokeDasharray="4 2" />
           <rect x="35" y="42" width="75" height="26" rx="2" fill="#0F172A" stroke="#334155" strokeWidth="1" />
           <rect x="118" y="55" width="5" height="35" rx="1" fill="#EF4444" stroke="#991B1B" strokeWidth="1" />
         </>
@@ -162,15 +162,15 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const flexArch = Number(((falrPercent / 100) * 4.5).toFixed(1));
 
   return (
-    <div className="bg-slate-950/80 p-4 sm:p-5 rounded-xl border border-slate-800 shadow-xl mb-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 pb-3 border-b border-slate-800/80">
+    <div className="bg-surface-deep/80 p-4 sm:p-5 rounded-xl border border-edge shadow-xl mb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3 pb-3 border-b border-edge/80">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-slate-300">Vehicle &amp; Trailer Stance Simulation</span>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Vehicle &amp; Trailer Stance Simulation</span>
             <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{vehicleTypeLabel}</Chip>
-            <Chip size="sm" variant="flat" color="warning" className="text-[11px] font-bold">{effectiveBallSize} Ball</Chip>
+            <Chip size="sm" variant="flat" color="primary" className="text-[11px] font-bold">{effectiveBallSize} Ball</Chip>
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">Physics-accurate leveling model with pivot rotation around trailer axle</p>
+          <p className="text-[11px] text-ink-subtle mt-0.5">Physics-accurate leveling model with pivot rotation around trailer axle</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +186,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         </div>
       </div>
 
-      <div className="w-full flex justify-center py-1 overflow-x-auto">
+      <div className="w-full flex justify-center py-2 px-2 overflow-x-auto telemetry-stage rounded-xl border border-slate-800">
         <svg viewBox="0 0 620 160" className="w-full max-w-2xl h-36 sm:h-44 overflow-visible select-none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             {SVG_GRADIENTS.map((g) => (
@@ -202,7 +202,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
           <text x="575" y={groundY + 14} fill="#64748B" fontSize="9" fontWeight="bold">GROUND</text>
 
           <g id="vehicle-rear-profile">
-            <SvgAlloyWheel cx={75} cy={groundY - 18} r={18} rimR={10} rimFill="#334155" rimStroke="#F59E0B" lugFill="#CBD5E1" />
+            <SvgAlloyWheel cx={75} cy={groundY - 18} r={18} rimR={10} rimFill="#334155" rimStroke="#2DD4BF" lugFill="#CBD5E1" />
             <VehicleBodySvg type={vehicleBodyType} />
             <rect x="118" y={simHitchY - 6} width="24" height="14" rx="2" fill="#1E293B" stroke="#0284C7" strokeWidth="2" />
             <rect x="139" y={simHitchY - 8} width="4" height="18" rx="1" fill="#38BDF8" />
@@ -217,22 +217,22 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                 <rect x="146" y={simCouplerY - 8} width="20" height="22" rx="3" fill="#1E293B" stroke="#0284C7" strokeWidth="1.5" />
                 <circle cx="151" cy={simCouplerY - 2} r="2" fill="#94A3B8" />
                 <circle cx="151" cy={simCouplerY + 6} r="2" fill="#94A3B8" />
-                <circle cx="159" cy={simCouplerY + 5} r="3" fill="#F59E0B" />
+                <circle cx="159" cy={simCouplerY + 5} r="3" fill="#2DD4BF" />
                 <rect x="162" y={simCouplerY - 3} width="14" height="4" rx="1" fill="#CBD5E1" />
                 <circle cx="170" cy={simCouplerY - ballR - 1} r={ballR} fill="url(#chromeBallGrad)" stroke="#64748B" strokeWidth="1" />
                 <path d={`M 159 ${simCouplerY + 5} Q 195 ${simCouplerY + 16 - flexArch} 234 ${simCouplerY + 12}`} fill="none" stroke="#38BDF8" strokeWidth={falrPercent > 75 ? 5.5 : 4.5} strokeLinecap="round" opacity="0.35" />
                 <path d={`M 159 ${simCouplerY + 5} Q 195 ${simCouplerY + 16 - flexArch} 234 ${simCouplerY + 12}`} fill="none" stroke="url(#springBarGrad)" strokeWidth="3.5" strokeLinecap="round" />
-                <rect x="230" y={simCouplerY + 4} width="6" height="18" rx="1" fill="#334155" stroke="#F59E0B" strokeWidth="1" />
-                <line x1="228" y1={simCouplerY + 15} x2="238" y2={simCouplerY + 15} stroke="#F59E0B" strokeWidth="2.5" />
+                <rect x="230" y={simCouplerY + 4} width="6" height="18" rx="1" fill="#334155" stroke="#2DD4BF" strokeWidth="1" />
+                <line x1="228" y1={simCouplerY + 15} x2="238" y2={simCouplerY + 15} stroke="#2DD4BF" strokeWidth="2.5" />
                 <circle cx="228" cy={simCouplerY + 15} r="2" fill="#EF4444" />
                 <rect x="231" y={simCouplerY + 11} width="4" height="2" fill="#38BDF8" />
               </g>
             ) : showCorrected && hitchDropResult.mountType !== "level" ? (
               <g id={`${hitchDropResult.mountType}-shank`}>
-                <path d={`M 124 ${simHitchY} L 150 ${simHitchY} L 150 ${simCouplerY} L 172 ${simCouplerY}`} fill="none" stroke={hitchDropResult.mountType === "drop" ? "#F59E0B" : "#8B5CF6"} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={`M 124 ${simHitchY} L 150 ${simHitchY} L 150 ${simCouplerY} L 172 ${simCouplerY}`} fill="none" stroke={hitchDropResult.mountType === "drop" ? "#F97316" : "#38BDF8"} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
                 <polygon
                   points={`150,${simHitchY} 150,${simCouplerY} 138,${hitchDropResult.mountType === "drop" ? simCouplerY : simHitchY}`}
-                  fill={hitchDropResult.mountType === "drop" ? "#D97706" : "#7C3AED"}
+                  fill={hitchDropResult.mountType === "drop" ? "#EA580C" : "#0284C7"}
                   opacity="0.6"
                 />
                 <rect x="166" y={simCouplerY - 2} width="12" height="4" rx="1" fill="#CBD5E1" />
@@ -259,7 +259,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <text x="175" y={simCouplerLevelY - 14} fill="#10B981" fontSize="9" fontWeight="extrabold">Coupler {hitchDropResult.trailerCouplerHeight}&quot;</text>
             <line x1="172" y1={simCouplerLevelY} x2="172" y2={groundY} stroke="#10B981" strokeWidth="1" strokeDasharray="2 2" />
             <path d={`M 172 ${simCouplerY - 7} L 180 ${simCouplerY - 7} L 182 ${simCouplerY} L 195 ${simCouplerY} L 245 116`} fill="none" stroke="#E2E8F0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <rect x="174" y={simCouplerY - 11} width="6" height="4" rx="1" fill="#F59E0B" />
+            <rect x="174" y={simCouplerY - 11} width="6" height="4" rx="1" fill="#2DD4BF" />
             <line x1="182" y1={simCouplerY + 3} x2="245" y2="122" stroke="#475569" strokeWidth="4" />
             <line x1="202" y1={simCouplerY - 8} x2="202" y2={simCouplerY + 18} stroke="#94A3B8" strokeWidth="3.5" />
             <rect x="198" y={simCouplerY - 12} width="8" height="4" rx="1" fill="#334155" />
@@ -270,39 +270,39 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                 <rect x={x + 3} y="84" width="4" height="4" rx="1" fill="#64748B" />
               </React.Fragment>
             ))}
-            <path d="M 285 32 L 530 32 Q 545 32 545 48 L 545 88 L 245 88 L 245 68 Q 245 32 285 32 Z" fill="url(#trailerUpperGrad)" stroke="#78716C" strokeWidth="2" />
-            <path d="M 245 88 L 545 88 L 545 102 L 245 102 Z" fill="url(#trailerStripeGrad)" stroke="#B45309" strokeWidth="1" />
+            <path d="M 285 32 L 530 32 Q 545 32 545 48 L 545 88 L 245 88 L 245 68 Q 245 32 285 32 Z" fill="url(#trailerUpperGrad)" stroke="#64748B" strokeWidth="2" />
+            <path d="M 245 88 L 545 88 L 545 102 L 245 102 Z" fill="url(#trailerStripeGrad)" stroke="#0F766E" strokeWidth="1" />
             <path d="M 245 102 L 545 102 L 545 120 L 439 120 A 24 24 0 0 0 391 120 L 245 120 Z" fill="url(#trailerRockGuard)" stroke="#1E293B" strokeWidth="2" />
             <rect x="365" y="24" width="42" height="8" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
             <line x1="375" y1="26" x2="395" y2="26" stroke="#94A3B8" strokeWidth="1" />
-            <rect x="290" y="48" width="30" height="68" rx="3" fill="#FEFCE8" stroke="#D97706" strokeWidth="1.5" />
+            <rect x="290" y="48" width="30" height="68" rx="3" fill="#F1F5F9" stroke="#14B8A6" strokeWidth="1.5" />
             <rect x="296" y="55" width="18" height="22" rx="2" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1" />
             <circle cx="316" cy="85" r="2" fill="#334155" />
             <rect x="345" y="48" width="62" height="28" rx="3" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
             <line x1="376" y1="48" x2="376" y2="76" stroke="#475569" strokeWidth="1" />
             <polygon points="348,51 370,51 362,73 348,73" fill="#38BDF8" opacity="0.25" />
             <rect x="430" y="50" width="36" height="22" rx="2" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1.5" />
-            <path d="M 389 120 A 26 26 0 0 1 441 120 Z" fill="#0F172A" stroke="#D97706" strokeWidth="2" />
+            <path d="M 389 120 A 26 26 0 0 1 441 120 Z" fill="#0F172A" stroke="#14B8A6" strokeWidth="2" />
             <SvgAlloyWheel cx={415} cy={groundY - 17} r={17} rimR={9} rimFill="#CBD5E1" rimStroke="#475569" lugFill="#FFFFFF" />
-            <circle cx="258" cy="42" r="2.5" fill="#F59E0B" stroke="#B45309" strokeWidth="0.5" />
+            <circle cx="258" cy="42" r="2.5" fill="#2DD4BF" stroke="#0F766E" strokeWidth="0.5" />
             <circle cx="538" cy="42" r="2.5" fill="#EF4444" stroke="#991B1B" strokeWidth="0.5" />
             <rect x="542" y="105" width="3" height="10" rx="1" fill="#EF4444" />
             <rect x="543" y="112" width="10" height="7" rx="1" fill="#334155" />
             <rect x="548" y="86" width="7" height="28" rx="2" fill="#0F172A" stroke="#334155" strokeWidth="1" />
-            <text x="475" y="70" fill="#92400E" fontSize="9" fontWeight="900" fontStyle="italic" letterSpacing="1">AERO</text>
+            <text x="475" y="70" fill="#0F766E" fontSize="9" fontWeight="900" fontStyle="italic" letterSpacing="1">AERO</text>
           </g>
         </svg>
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-[11px] text-slate-400 pt-2 border-t border-slate-800 gap-1">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-[11px] text-ink-subtle pt-2 border-t border-edge gap-1">
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" />Vehicle Hitch: Ground to Inside Receiver Ceiling</span>
         <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />Trailer Coupler: Ground to Coupler Lip When Level</span>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-800">
+      <div className="mt-4 pt-3 border-t border-edge">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-slate-300">Weight Distribution (WDH) &amp; Sway Control</span>
+            <span className="text-xs uppercase font-extrabold tracking-wider text-ink-muted">Weight Distribution (WDH) &amp; Sway Control</span>
             {isWdhRecommended && <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">★ WDH Recommended (&gt;5k lbs / 500 lbs TW)</Chip>}
             {wdhEnabled && <Chip size="sm" variant="dot" color={falrColor} className="text-[11px] font-bold">{wdh.statusLabel}</Chip>}
           </div>
@@ -312,14 +312,14 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
         </div>
 
         {wdhEnabled ? (
-          <div className="space-y-3 bg-slate-900/50 p-3 sm:p-4 rounded-xl border border-slate-800/80">
+          <div className="space-y-3 bg-surface/50 p-3 sm:p-4 rounded-xl border border-edge/80">
             <div>
               <div className="flex justify-between items-center mb-1.5 flex-wrap gap-1">
-                <label className="text-xs font-semibold text-slate-200">
+                <label className="text-xs font-semibold text-ink-muted">
                   Front Axle Load Restoration (FALR): <span className="text-primary-400 font-extrabold text-sm">{falrPercent}%</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-slate-400">SAE J2807 Target: 50%–75%</span>
+                  <span className="text-[10px] text-ink-subtle">SAE J2807 Target: 50%–75%</span>
                   {falrPercent !== 50 && (
                     <Button size="sm" variant="light" color="primary" className="text-[10px] h-5 px-1.5 min-w-0" onPress={() => setFalrPercent(50)}>
                       Reset to 50%
@@ -328,12 +328,12 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                 </div>
               </div>
               <Slider size="sm" step={5} minValue={0} maxValue={120} value={falrPercent} onChange={(v) => setFalrPercent(typeof v === "number" ? v : v[0])} color={falrColor} className="max-w-full" />
-              <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+              <div className="flex justify-between text-[10px] text-ink-subtle mt-1 font-medium">
                 <span>0% (Loose Bars)</span>
-                <span className="text-emerald-400 font-bold">50% (Recommended)</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-bold">50% (Recommended)</span>
                 <span>75%</span>
                 <span>100% (Full Return)</span>
-                <span className="text-rose-400">120% (Over-Tensioned)</span>
+                <span className="text-rose-700 dark:text-rose-400">120% (Over-Tensioned)</span>
               </div>
             </div>
 
@@ -342,23 +342,23 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <MetricTile align="center" tone="deep" size="sm" label="1. Front Axle Restored" value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-400" sub="Recovers steering authority" />
-              <MetricTile align="center" tone="deep" size="sm" label="2. Rear Axle Relieved" value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-400" sub={`Lifts sag by ${wdh.squatRecoveryInches}"`} />
-              <MetricTile align="center" tone="deep" size="sm" label="3. Trailer Axle Load" value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-amber-400" sub="Distributed back to trailer" />
+              <MetricTile align="center" tone="deep" size="sm" label="1. Front Axle Restored" value={`+${wdh.frontRestoredLbs.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub="Recovers steering authority" />
+              <MetricTile align="center" tone="deep" size="sm" label="2. Rear Axle Relieved" value={`-${wdh.rearRelievedLbs.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" sub={`Lifts sag by ${wdh.squatRecoveryInches}"`} />
+              <MetricTile align="center" tone="deep" size="sm" label="3. Trailer Axle Load" value={`+${wdh.trailerTransferredLbs.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" sub="Distributed back to trailer" />
             </div>
 
             <div className="pt-1">
-              <button type="button" onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)} className="text-[11px] text-slate-400 hover:text-slate-200 flex items-center gap-1 font-semibold transition-colors">
+              <button type="button" onClick={() => setShowAdvancedGeometry(!showAdvancedGeometry)} className="text-[11px] text-ink-subtle hover:text-ink-muted flex items-center gap-1 font-semibold transition-colors">
                 <span>{showAdvancedGeometry ? "▼ Hide" : "▶ Show"} Advanced Geometry (Wheelbase &amp; Overhang)</span>
               </button>
               {showAdvancedGeometry && (
-                <div className="mt-2 p-3 bg-slate-950/70 rounded-lg border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="mt-2 p-3 bg-surface-deep/70 rounded-lg border border-edge grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {[
                     { label: "Vehicle Wheelbase (WB)", val: customWheelbase, min: 70, max: 200, floor: 60, fallback: 120, set: setCustomWheelbase, tip: "Front axle center to rear axle center" },
                     { label: "Rear Hitch Overhang", val: customOverhang, min: 20, max: 80, floor: 20, fallback: 45, set: setCustomOverhang, tip: "Rear axle center to hitch ball" },
                   ].map((g) => (
                     <div key={g.label}>
-                      <label className="text-slate-300 font-semibold block mb-1">{g.label}</label>
+                      <label className="text-ink-muted font-semibold block mb-1">{g.label}</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="number"
@@ -366,9 +366,9 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                           max={g.max}
                           value={g.val}
                           onChange={(e) => g.set(Math.max(g.floor, parseInt(e.target.value, 10) || g.fallback))}
-                          className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white font-bold text-xs"
+                          className="w-full bg-surface border border-edge-strong rounded px-2.5 py-1 text-ink font-bold text-xs"
                         />
-                        <span className="text-slate-400 text-xs">in</span>
+                        <span className="text-ink-subtle text-xs">in</span>
                       </div>
                       <span className="text-[10px] text-slate-500 block mt-0.5">{g.tip}</span>
                     </div>
@@ -378,7 +378,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                       size="sm"
                       variant="light"
                       color="default"
-                      className="text-[10px] h-6 px-2 text-slate-400"
+                      className="text-[10px] h-6 px-2 text-ink-subtle"
                       onPress={() => {
                         setCustomWheelbase(defaultGeo.wheelbaseInches);
                         setCustomOverhang(defaultGeo.rearOverhangInches);
@@ -392,7 +392,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-3 bg-slate-900/30 rounded-xl border border-slate-800/60 text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div className="p-3 bg-surface/30 rounded-xl border border-edge/60 text-xs text-ink-subtle flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
             <span>ℹ️ Standard weight-carrying hitch active. Spring bars and sway brackets are disengaged.</span>
             <Button size="sm" variant="flat" color="primary" className="text-[11px] font-semibold h-6 px-2.5" onPress={() => setWdhEnabled(true)}>
               Simulate WDH Spring Bars

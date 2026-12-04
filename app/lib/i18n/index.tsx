@@ -1,0 +1,104 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { formatMessage, Locale, MessageKey } from "./messages";
+
+export type { Locale, MessageKey };
+
+const STORAGE_KEY = "towwise-lang";
+
+interface LocaleContextValue {
+  locale: Locale;
+  setLocale: (next: Locale) => void;
+  toggleLocale: () => void;
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string;
+}
+
+const LocaleContext = createContext<LocaleContextValue>({
+  locale: "en",
+  setLocale: () => {},
+  toggleLocale: () => {},
+  t: (key, vars) => formatMessage("en", key, vars),
+});
+
+function detectInitialLocale(): Locale {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "en" || stored === "es") return stored;
+  } catch {
+    /* ignore storage restrictions */
+  }
+  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>("en");
+
+  useEffect(() => {
+    const initial = detectInitialLocale();
+    setLocaleState(initial);
+    document.documentElement.lang = initial;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && (e.newValue === "en" || e.newValue === "es")) {
+        setLocaleState(e.newValue);
+        document.documentElement.lang = e.newValue;
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const setLocale = useCallback((next: Locale) => {
+    setLocaleState(next);
+    if (typeof document !== "undefined") document.documentElement.lang = next;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* ignore storage restrictions */
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === "en" ? "es" : "en");
+  }, [locale, setLocale]);
+
+  const value = useMemo<LocaleContextValue>(
+    () => ({
+      locale,
+      setLocale,
+      toggleLocale,
+      t: (key, vars) => formatMessage(locale, key, vars),
+    }),
+    [locale, setLocale, toggleLocale]
+  );
+
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+export const useLocale = () => useContext(LocaleContext);
+
+/** Compact zero-dependency EN | ES switcher pill for NavBar (synced with /guides videos). */
+export function LanguageSwitcher() {
+  const { locale, setLocale, t } = useLocale();
+  return (
+    <div
+      role="group"
+      aria-label={t("nav.switchLang")}
+      className="inline-flex items-center p-0.5 rounded-full bg-surface-raised/90 border border-edge-strong shadow-sm text-[11px] font-bold"
+    >
+      {(["en", "es"] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-pressed={locale === code}
+          onClick={() => setLocale(code)}
+          className={`px-2 py-1 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+            locale === code ? "bg-teal-500 text-slate-950 shadow-sm" : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}

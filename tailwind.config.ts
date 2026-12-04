@@ -9,6 +9,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        surface: {
+          DEFAULT: "rgb(var(--tw-surface) / <alpha-value>)",
+          deep: "rgb(var(--tw-surface-deep) / <alpha-value>)",
+          raised: "rgb(var(--tw-surface-raised) / <alpha-value>)",
+        },
+        edge: {
+          DEFAULT: "rgb(var(--tw-edge) / <alpha-value>)",
+          strong: "rgb(var(--tw-edge-strong) / <alpha-value>)",
+        },
+        ink: {
+          DEFAULT: "rgb(var(--tw-ink) / <alpha-value>)",
+          muted: "rgb(var(--tw-ink-muted) / <alpha-value>)",
+          subtle: "rgb(var(--tw-ink-subtle) / <alpha-value>)",
+        },
+        accent: "rgb(var(--tw-accent) / <alpha-value>)",
         telemetry: {
           50: "#F0FDFA",
           100: "#CCFBF1",
@@ -22,6 +37,7 @@ const config: Config = {
           900: "#134E4A",
         },
         canvas: {
+          DEFAULT: "rgb(var(--tw-canvas) / <alpha-value>)",
           950: "#070C17",
           900: "#0B1120",
           850: "#0F172A",
@@ -44,6 +60,10 @@ const config: Config = {
               DEFAULT: "#14B8A6",
               foreground: "#042F2E",
             },
+            warning: {
+              DEFAULT: "#F97316",
+              foreground: "#0F172A",
+            },
             focus: "#2DD4BF",
           },
         },
@@ -51,6 +71,10 @@ const config: Config = {
           colors: {
             primary: {
               DEFAULT: "#0D9488",
+              foreground: "#FFFFFF",
+            },
+            warning: {
+              DEFAULT: "#EA580C",
               foreground: "#FFFFFF",
             },
             focus: "#14B8A6",

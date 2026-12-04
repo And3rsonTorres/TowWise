@@ -218,7 +218,8 @@ TowWise operates **100% offline** at runtime without relying on live government 
 - **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.6.14` — `#000000`)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
 - **Animations**: [Motion](https://motion.dev/) (`motion@12.0.6` — `#0055FF`)
-- **Theming**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6` — Light / Dark mode)
+- **Theming (v3.2)**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
+- **Internationalization (v3.2)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) with browser auto-detection, `localStorage` persistence, and automatic `/guides` video language sync
 - **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) (`#3E67B1`)
 
 ### Backend & Data
