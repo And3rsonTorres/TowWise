@@ -214,18 +214,18 @@ TowWise operates **100% offline** at runtime without relying on live government 
 ## Tech Stack & Official Brand Palettes
 
 ### Frontend
-- **Framework**: [Next.js 15 App Router](https://nextjs.org/) (`next@15.5.27` — `#000000`)
+- **Framework**: [Next.js 15 App Router](https://nextjs.org/) (`next@15.5.29` — `#000000`) with `optimizePackageImports` (`@heroui/react`) and `next/dynamic` code splitting
 - **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.6.14` — `#000000`)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
-- **Animations**: [Motion](https://motion.dev/) (`motion@12.0.6` — `#0055FF`)
+- **Animations (v3.3)**: Reduced-motion CSS compositor keyframes (`@media (prefers-reduced-motion: no-preference)`) in [`app/globals.css`](app/globals.css) — zero third-party runtime motion JS
 - **Theming (v3.2)**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
 - **Internationalization (v3.2.1)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) across all primary & secondary views (wizards, scanner, advisors, compare, certificates, SVG micro-guides), with browser auto-detection, `localStorage` persistence, and automatic `/guides` video sync
-- **Automated Testing (v3.2.1)**: 7 calculation/guard/i18n unit test suites (`npm test`) + live HTTP security & headless Chromium CDP smoke test (`npm run test:e2e`) in hardened GitHub Actions CI (`ci.yml`)
+- **Tooling & Testing (v3.3)**: ESLint 9 flat config (`eslint.config.mjs` via `eslint .`), 7 calculation/guard/i18n unit test suites (`npm test`), and live HTTP security + headless Chromium CDP smoke test (`npm run test:e2e`) in hardened GitHub Actions CI (`ci.yml`)
 - **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/) (`#3E67B1`)
 
 ### Backend & Data
 - **API Routes**: Next.js App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
-- **API Hardening (v3.1)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min), payload caps, escaped Mongo regex queries, and strict Zod schemas
+- **API Hardening (v3.3)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, payload caps, escaped Mongo regex queries, and strict Zod schemas
 - **VIN Engine**: 100% Offline Local US DOT NHTSA vPIC Engine (`#0284C7`)
 - **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose
 - **Maintenance**: Annual NHTSA vPIC Dataset Updater CLI (`npm run update-vpic`)
@@ -251,6 +251,10 @@ FEEDBACK_DB_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net
 
 # Optional: Cloud Vision tier of the camera scanner (falls back to offline tiers when unset)
 GEMINI_API_KEY=""
+
+# Optional: Distributed API rate limiter via Upstash Redis REST (falls back to per-instance in-memory when unset)
+UPSTASH_REDIS_REST_URL=""
+UPSTASH_REDIS_REST_TOKEN=""
 
 # Optional: disable the per-IP API rate limiter (e.g. for `npm run benchmark`)
 RATE_LIMIT_DISABLED="1"
