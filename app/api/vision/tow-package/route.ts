@@ -18,7 +18,7 @@ const MODE_PROMPTS: Record<VisionScanMode, string> = {
 export async function POST(req: NextRequest) {
   const maxBytes = VISION_MAX_BYTES + 4096;
   const extra = { fallbackToOffline: true };
-  const blocked = guardRequest(req, "vision", { maxBytes, requireOrigin: true, extra });
+  const blocked = await guardRequest(req, "vision", { maxBytes, requireOrigin: true, extra });
   if (blocked) return blocked;
   try {
     const body = await readJsonWithLimit(req, maxBytes, extra);

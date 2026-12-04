@@ -146,7 +146,7 @@ function estimateCapacityByVehicleClass(
  * Fully serverless with embedded catalog + dynamic NHTSA Auto-Enrichment fallback.
  */
 export async function GET(req: NextRequest) {
-  const blocked = guardRequest(req, "lookup");
+  const blocked = await guardRequest(req, "lookup");
   if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
   const rawYear = searchParams.get("year")?.trim() || "";

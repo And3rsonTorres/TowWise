@@ -14,7 +14,7 @@ import { exactCi, guardRequest } from "@/app/lib/utils/guard";
  * - Cross-references with MongoDB Towing/capacities and TowWise embedded dataset.
  */
 export async function GET(req: NextRequest) {
-  const blocked = guardRequest(req, "lookup");
+  const blocked = await guardRequest(req, "lookup");
   if (blocked) return blocked;
   const { searchParams } = new URL(req.url);
   const vin = searchParams.get("vin")?.trim().toUpperCase();
