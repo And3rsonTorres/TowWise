@@ -12,18 +12,15 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
   const { t } = useLocale();
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [errorSrc, setErrorSrc] = useState<string | null>(null);
   const track = item[lang];
+  const hasError = errorSrc === track.src;
   const isVertical = item.aspect === "9:16";
 
   useEffect(() => {
-    setHasError(false);
-  }, [lang, track.src]);
-
-  useEffect(() => {
     if (!cardRef.current || typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
+      const id = window.setTimeout(() => setInView(true), 0);
+      return () => window.clearTimeout(id);
     }
     const obs = new IntersectionObserver(
       (entries) => {
@@ -71,7 +68,7 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
             poster={track.poster}
             width={item.width}
             height={item.height}
-            onError={() => setHasError(true)}
+            onError={() => setErrorSrc(track.src)}
             className="w-full h-full object-contain bg-black"
           >
             <source src={track.src} type="video/mp4" />

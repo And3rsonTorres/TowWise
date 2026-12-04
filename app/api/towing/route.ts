@@ -1,6 +1,7 @@
 import ConnectDB from "@/app/lib/mongo";
 import VehicleModel from "@/app/models/Towing";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { TowingSchema } from "@/app/lib/utils/Validations";
 import { SERVERLESS_VEHICLES } from "@/app/lib/data/vehicleData";
 import { Vehicles } from "@/app/lib/Types";
@@ -241,7 +242,7 @@ export async function GET(req: NextRequest) {
 
   const parsed = TowingSchema.safeParse(params);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: z.flattenError(parsed.error) }, { status: 400 });
   }
 
   // Match embedded dataset (case-insensitive)

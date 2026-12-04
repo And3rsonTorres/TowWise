@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { ContactSchema } from "@/app/lib/utils/Validations";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +9,8 @@ import { Button, Input, Textarea, Card, CardBody, Select, SelectItem } from "@he
 import { DARK_SELECT_CLASSES } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
-type ContactFormData = z.infer<typeof ContactSchema>;
+type ContactFormInput = z.input<typeof ContactSchema>;
+type ContactFormData = z.output<typeof ContactSchema>;
 
 interface ContactFormProps {
   initialVehicleContext?: { Year?: number; Make?: string; Model?: string; Trim?: string; VIN?: string } | null;
@@ -36,13 +37,11 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackType, setFeedbackType] = useState("general");
   const [rating, setRating] = useState<number | undefined>();
-  const [vehicleContext, setVehicleContext] = useState(initialVehicleContext);
+  const [clearedContext, setClearedContext] = useState<ContactFormProps["initialVehicleContext"]>(null);
+  const vehicleContext =
+    initialVehicleContext && initialVehicleContext !== clearedContext ? initialVehicleContext : null;
 
-  useEffect(() => {
-    if (initialVehicleContext) setVehicleContext(initialVehicleContext);
-  }, [initialVehicleContext]);
-
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<ContactFormData>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ContactFormInput, unknown, ContactFormData>({
     resolver: zodResolver(ContactSchema),
     defaultValues: { FeedbackType: "general" },
   });
@@ -61,7 +60,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
         reset();
         setRating(undefined);
         onClearVehicleContext?.();
-        setVehicleContext(null);
+        setClearedContext(initialVehicleContext ?? null);
       } else {
         toast.error(result.error?.message || t("contact.errFailed"), TOAST_OPTS);
       }
@@ -90,7 +89,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
                 <span>📌</span>
                 <span>{t("contact.referencing")} <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
               </div>
-              <Button size="sm" variant="light" color="primary" className="h-6 text-xs" onPress={() => { setVehicleContext(null); onClearVehicleContext?.(); }}>
+              <Button size="sm" variant="light" color="primary" className="h-6 text-xs" onPress={() => { setClearedContext(initialVehicleContext ?? null); onClearVehicleContext?.(); }}>
                 {t("contact.clearContext")}
               </Button>
             </div>
@@ -99,7 +98,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Select label={t("contact.category")} placeholder={t("contact.categoryPh")} variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
               {FEEDBACK_TYPES.map((ft) => (
-                <SelectItem key={ft.key} value={ft.key} textValue={t(ft.labelKey)} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
+                <SelectItem key={ft.key} textValue={t(ft.labelKey)} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                   {t(ft.labelKey)}
                 </SelectItem>
               ))}

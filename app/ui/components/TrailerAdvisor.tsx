@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { Card, CardHeader, CardBody, Chip, Button, Tabs, Tab } from "@heroui/react";
 import {
   calculate80PercentRule,
@@ -62,12 +62,15 @@ const BALL_KEY_MAP: Record<BallDiameterSize, "small" | "std" | "heavy"> = {
 export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scannedPayloadLbs }: TrailerAdvisorProps) {
   const { t } = useLocale();
   const [activeTab, setActiveTab] = useState("compatibility");
-  const [trailerWeight, setTrailerWeight] = useState(Math.round(maxTowingCapacity * 0.7));
+  const defaultTrailerWeight = Math.round(maxTowingCapacity * 0.7);
   const estimatedPayload = useMemo(() => estimateVehiclePayload(vehicleName, maxTowingCapacity), [vehicleName, maxTowingCapacity]);
-  const [maxPayload, setMaxPayload] = useState(scannedPayloadLbs || estimatedPayload);
-
-  useEffect(() => setTrailerWeight(Math.round(maxTowingCapacity * 0.7)), [maxTowingCapacity]);
-  useEffect(() => setMaxPayload(scannedPayloadLbs && scannedPayloadLbs > 0 ? scannedPayloadLbs : estimatedPayload), [scannedPayloadLbs, estimatedPayload]);
+  const defaultMaxPayload = scannedPayloadLbs && scannedPayloadLbs > 0 ? scannedPayloadLbs : estimatedPayload;
+  const [trailerWeightOverride, setTrailerWeightOverride] = useState<{ base: number; value: number } | null>(null);
+  const [maxPayloadOverride, setMaxPayloadOverride] = useState<{ base: number; value: number } | null>(null);
+  const trailerWeight = trailerWeightOverride?.base === defaultTrailerWeight ? trailerWeightOverride.value : defaultTrailerWeight;
+  const maxPayload = maxPayloadOverride?.base === defaultMaxPayload ? maxPayloadOverride.value : defaultMaxPayload;
+  const setTrailerWeight = (value: number) => setTrailerWeightOverride({ base: defaultTrailerWeight, value });
+  const setMaxPayload = (value: number) => setMaxPayloadOverride({ base: defaultMaxPayload, value });
 
   const [adultCount, setAdultCount] = useState(2);
   const [childCount, setChildCount] = useState(0);

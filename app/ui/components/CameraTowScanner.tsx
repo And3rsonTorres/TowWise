@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip, Input, Tabs, Tab, Spinner } from "@heroui/react";
 import { parseStickerText, StickerScanResult } from "@/app/lib/utils/OemTowCodes";
 import QuickGuideButton from "./guides/QuickGuideModal";
@@ -73,6 +73,8 @@ const downscaleImage = async (file: File, max = 1280): Promise<{ data: string; m
   return { data: await toDataUrl(file), mimeType: file.type || "image/jpeg" };
 };
 
+const emptySubscribe = () => () => {};
+
 export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", onScanApplied }: CameraTowScannerProps) {
   const { t } = useLocale();
   const [scanMode, setScanMode] = useState<CameraScanMode>("door_jamb");
@@ -81,22 +83,29 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<StickerScanResult | null>(null);
   const [deviceAiAvailable, setDeviceAiAvailable] = useState(false);
-  const [barcodeApiAvailable, setBarcodeApiAvailable] = useState(false);
+  const barcodeApiAvailable = useSyncExternalStore(
+    emptySubscribe,
+    () => typeof window !== "undefined" && "BarcodeDetector" in window,
+    () => false
+  );
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setBarcodeApiAvailable("BarcodeDetector" in window);
+    let cancelled = false;
     (async () => {
       try {
         const lm = (window as any).LanguageModel;
         const avail = await lm?.availability?.({ expectedInputs: [{ type: "image" }] });
-        setDeviceAiAvailable(avail === "available" || avail === "readily");
+        if (!cancelled) setDeviceAiAvailable(avail === "available" || avail === "readily");
       } catch {
-        setDeviceAiAvailable(false);
+        if (!cancelled) setDeviceAiAvailable(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

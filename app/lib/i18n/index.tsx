@@ -1,11 +1,13 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { formatMessage, Locale, MessageKey } from "./messages";
 
 export type { Locale, MessageKey };
 
 const STORAGE_KEY = "towwise-lang";
+const LOCALE_EVENT = "towwise-locale-change";
+let memoryLocale: Locale | null = null;
 
 interface LocaleContextValue {
   locale: Locale;
@@ -28,33 +30,44 @@ function detectInitialLocale(): Locale {
   } catch {
     /* ignore storage restrictions */
   }
+  if (memoryLocale) return memoryLocale;
   return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es") ? "es" : "en";
 }
 
+function getClientLocale(): Locale {
+  return typeof window === "undefined" ? "en" : detectInitialLocale();
+}
+
+function subscribeLocale(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) onStoreChange();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(LOCALE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(LOCALE_EVENT, onStoreChange);
+  };
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const locale = useSyncExternalStore(subscribeLocale, getClientLocale, () => "en" as Locale);
 
   useEffect(() => {
-    const initial = detectInitialLocale();
-    setLocaleState(initial);
-    document.documentElement.lang = initial;
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && (e.newValue === "en" || e.newValue === "es")) {
-        setLocaleState(e.newValue);
-        document.documentElement.lang = e.newValue;
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
+    memoryLocale = next;
     if (typeof document !== "undefined") document.documentElement.lang = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       /* ignore storage restrictions */
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(LOCALE_EVENT));
     }
   }, []);
 
