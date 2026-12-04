@@ -17,7 +17,7 @@ import {
 } from "@/app/lib/utils/HitchDropCalculator";
 import { HitchLevelingDiagram } from "./HitchLevelingDiagram";
 import QuickGuideButton from "./guides/QuickGuideModal";
-import { useLocale } from "@/app/lib/i18n";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import {
   GaugeProgressCard,
   HeightSliderTile,
@@ -33,13 +33,27 @@ interface TrailerAdvisorProps {
   scannedPayloadLbs?: number;
 }
 
-const TRAILER_CATEGORIES = [
-  { title: "Class I: Light Utility & Watercraft", weightRange: "Up to 2,000 lbs", minWeight: 500, maxWeight: 2000, icon: "🚤", examples: "Jet skis, canoe/kayak trailer, motorcycle trailer, teardrop micro-camper" },
-  { title: "Class II: Small Campers & Fishing Boats", weightRange: "2,001 – 3,500 lbs", minWeight: 2001, maxWeight: 3500, icon: "🏕️", examples: "Pop-up tent campers, 16–20 ft aluminum fishing boats, small enclosed cargo trailers" },
-  { title: "Class III: Mid-Size Travel Trailers", weightRange: "3,501 – 5,000 lbs", minWeight: 3501, maxWeight: 5000, icon: "🚙", examples: "20–24 ft travel trailers, fiberglass bowriders/ski boats, single-horse trailers" },
-  { title: "Class IV: Heavy Travel Trailers & Toy Haulers", weightRange: "5,001 – 10,000 lbs", minWeight: 5001, maxWeight: 10000, icon: "🚐", examples: "25–34 ft travel trailers, dual-horse trailers, multi-ATV toy haulers, heavy dump trailers" },
-  { title: "Class V: 5th Wheels & Commercial Hauling", weightRange: "10,001+ lbs", minWeight: 10001, maxWeight: 30000, icon: "🚛", examples: "Fifth-wheel RVs, multi-car haulers, industrial machinery, gooseneck trailers" },
-] as const;
+const TRAILER_CATEGORIES: { titleKey: MessageKey; rangeKey: MessageKey; exKey: MessageKey; minWeight: number; maxWeight: number; icon: string }[] = [
+  { titleKey: "advisor.cat1.title", rangeKey: "advisor.cat1.range", exKey: "advisor.cat1.ex", minWeight: 500, maxWeight: 2000, icon: "🚤" },
+  { titleKey: "advisor.cat2.title", rangeKey: "advisor.cat2.range", exKey: "advisor.cat2.ex", minWeight: 2001, maxWeight: 3500, icon: "🏕️" },
+  { titleKey: "advisor.cat3.title", rangeKey: "advisor.cat3.range", exKey: "advisor.cat3.ex", minWeight: 3501, maxWeight: 5000, icon: "🚙" },
+  { titleKey: "advisor.cat4.title", rangeKey: "advisor.cat4.range", exKey: "advisor.cat4.ex", minWeight: 5001, maxWeight: 10000, icon: "🚐" },
+  { titleKey: "advisor.cat5.title", rangeKey: "advisor.cat5.range", exKey: "advisor.cat5.ex", minWeight: 10001, maxWeight: 30000, icon: "🚛" },
+];
+
+const HITCH_KEY_MAP = {
+  "Class I": "c1",
+  "Class II": "c2",
+  "Class III": "c3",
+  "Class IV": "c4",
+  "Class V": "c5",
+} as const;
+
+const BALL_KEY_MAP: Record<BallDiameterSize, "small" | "std" | "heavy"> = {
+  '1-7/8"': "small",
+  '2"': "std",
+  '2-5/16"': "heavy",
+};
 
 export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scannedPayloadLbs }: TrailerAdvisorProps) {
   const { t } = useLocale();
@@ -76,11 +90,53 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
     [maxPayload, adultCount, childCount, cargoWeight, tongue.recommendedTongueWeight, hitchEquipmentWeight]
   );
 
+  const hitchCode = HITCH_KEY_MAP[hitchClass.hitchClass];
+  const hitchLabelLoc = t(`advisor.hitch.${hitchCode}.label` as MessageKey);
+  const hitchRecvLoc = t(`advisor.hitch.${hitchCode}.recv` as MessageKey);
+  const hitchDescLoc = t(`advisor.hitch.${hitchCode}.desc` as MessageKey);
+
+  const eightyBadgeLoc = t(`advisor.eighty.${eighty.status}.badge` as MessageKey);
+  const eightyAdviceLoc =
+    eighty.status === "overloaded"
+      ? t("advisor.eighty.overloaded.advice", { over: Math.max(0, eighty.testWeight - eighty.maxCapacity).toLocaleString() })
+      : t(`advisor.eighty.${eighty.status}.advice` as MessageKey);
+
+  const tongueBadgeLoc = t(`advisor.tongue.${tongue.status}.badge` as MessageKey);
+  const tongueAdviceLoc = t(`advisor.tongue.${tongue.status}.advice` as MessageKey);
+
+  const payloadBadgeLoc = t(`advisor.payload.${payload.status}.badge` as MessageKey);
+  const payloadAdviceLoc = t(`advisor.payload.${payload.status}.advice` as MessageKey, {
+    lbs: (payload.status === "overloaded" ? Math.abs(payload.remainingPayload) : payload.remainingPayload).toLocaleString(),
+  });
+
+  const mountNameLoc = useMemo(() => {
+    if (hitchDrop.mountType === "level") return t("advisor.drop.level");
+    const req = hitchDrop.requiredInches;
+    if (hitchDrop.mountType === "drop") {
+      if (req <= 2.5) return t("advisor.drop.dropFixed", { in: 2 });
+      if (req <= 4.5) return t("advisor.drop.dropFixed", { in: 4 });
+      if (req <= 6.5) return t("advisor.drop.dropFixed", { in: 6 });
+      if (req <= 8.5) return t("advisor.drop.dropFixed", { in: 8 });
+      return t("advisor.drop.dropDeep", { in: Math.round(req) });
+    }
+    if (req <= 2.5) return t("advisor.drop.riseFixed", { in: 2 });
+    if (req <= 4.5) return t("advisor.drop.riseFixed", { in: 4 });
+    return t("advisor.drop.riseDeep", { in: Math.round(req) });
+  }, [hitchDrop.mountType, hitchDrop.requiredInches, t]);
+
+  const stanceAdviceLoc =
+    hitchDrop.trailerStance === "level"
+      ? t("advisor.stance.level")
+      : t(`advisor.stance.${hitchDrop.trailerStance}` as MessageKey, {
+          diff: Math.abs(hitchDrop.difference),
+          mount: mountNameLoc,
+        });
+
   const payloadFields = [
-    { label: "Adults (175 lbs)", value: adultCount, min: 1, max: 8, onChange: setAdultCount, helper: `= ${adultCount * 175} lbs` },
-    { label: "Children (80 lbs)", value: childCount, min: 0, max: 6, onChange: setChildCount, helper: `= ${childCount * 80} lbs` },
-    { label: "Cargo / Luggage (lbs)", value: cargoWeight, min: 0, onChange: setCargoWeight, helper: "Trunk & bed gear" },
-    { label: "Hitch Gear / WDH", value: hitchEquipmentWeight, min: 0, onChange: setHitchEquipmentWeight, helper: "Hitch ball & bars" },
+    { label: t("advisor.field.adults"), value: adultCount, min: 1, max: 8, onChange: setAdultCount, helper: `= ${adultCount * 175} lbs` },
+    { label: t("advisor.field.children"), value: childCount, min: 0, max: 6, onChange: setChildCount, helper: `= ${childCount * 80} lbs` },
+    { label: t("advisor.field.cargo"), value: cargoWeight, min: 0, onChange: setCargoWeight, helper: t("advisor.field.cargoHelper") },
+    { label: t("advisor.field.hitchGear"), value: hitchEquipmentWeight, min: 0, onChange: setHitchEquipmentWeight, helper: t("advisor.field.hitchHelper") },
   ];
 
   return (
@@ -93,11 +149,12 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               <h3 className="text-xl md:text-2xl font-bold text-ink">{t("advisor.title")}</h3>
             </div>
             <Chip color="primary" variant="flat" size="sm" className="hidden sm:flex font-semibold">
-              v3 Telemetry Suite
+              {t("advisor.badgeV3")}
             </Chip>
           </div>
           <p className="text-sm text-ink-muted">
-            Real-time multi-metric calculations for <span className="text-teal-700 dark:text-teal-400 font-semibold">{vehicleName}</span> ({maxTowingCapacity.toLocaleString()} lbs rated).
+            {t("advisor.subtitleFor")} <span className="text-teal-700 dark:text-teal-400 font-semibold">{vehicleName}</span>{" "}
+            {t("advisor.ratedSuffix", { lbs: maxTowingCapacity.toLocaleString() })}
           </p>
         </CardHeader>
 
@@ -108,22 +165,22 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               value={eighty.safetyCeiling.toLocaleString()}
               unit="lbs"
               valueClass="text-emerald-700 dark:text-emerald-400"
-              badge={{ text: `${eighty.utilizationPercent}% Used`, color: statusToChipColor(eighty.status) }}
+              badge={{ text: t("advisor.pctUsed", { pct: eighty.utilizationPercent }), color: statusToChipColor(eighty.status) }}
             />
             <MetricTile
               label={t("advisor.tongue12")}
               value={tongue.recommendedTongueWeight.toLocaleString()}
               unit="lbs"
               valueClass="text-sky-700 dark:text-sky-400"
-              sub={`Safe: ${tongue.minTongueWeight}–${tongue.maxTongueWeight} lbs`}
+              sub={t("advisor.safeSub", { min: tongue.minTongueWeight, max: tongue.maxTongueWeight })}
             />
-            <MetricTile label={t("advisor.hitchClass")} value={hitchClass.hitchClass} valueClass="text-teal-700 dark:text-teal-400" sub={hitchClass.receiverSize} />
+            <MetricTile label={t("advisor.hitchClass")} value={hitchLabelLoc} valueClass="text-teal-700 dark:text-teal-400" sub={hitchRecvLoc} />
             <MetricTile
               label={t("advisor.payloadLeft")}
               value={payload.remainingPayload.toLocaleString()}
               unit="lbs"
               valueClass={payload.remainingPayload >= 0 ? "text-teal-700 dark:text-teal-400" : "text-rose-700 dark:text-rose-400"}
-              badge={{ text: payload.status === "overloaded" ? "Overloaded" : `${payload.utilizationPercent}% Used`, color: statusToChipColor(payload.status) }}
+              badge={{ text: payload.status === "overloaded" ? t("advisor.overloaded") : t("advisor.pctUsed", { pct: payload.utilizationPercent }), color: statusToChipColor(payload.status) }}
             />
           </div>
 
@@ -143,25 +200,25 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               <div className="space-y-5 pt-3">
                 <GaugeProgressCard
                   title={t("advisor.simTitle")}
-                  statusText={eighty.badgeText}
+                  statusText={eightyBadgeLoc}
                   statusColor={statusToChipColor(eighty.status)}
-                  advice={eighty.advice}
-                  inputLabel="Trailer Weight (lbs)"
+                  advice={eightyAdviceLoc}
+                  inputLabel={t("advisor.trailerWtInput")}
                   inputValue={trailerWeight}
                   onInputChange={setTrailerWeight}
                   progressPercent={eighty.utilizationPercent}
                   barLabels={[
                     <span key="l">0 lbs</span>,
-                    <span key="m" className="text-emerald-700 dark:text-emerald-400 font-semibold">80% Margin ({eighty.safetyCeiling.toLocaleString()} lbs)</span>,
-                    <span key="r" className="text-orange-700 dark:text-orange-400 font-semibold">100% Rating ({maxTowingCapacity.toLocaleString()} lbs)</span>,
+                    <span key="m" className="text-emerald-700 dark:text-emerald-400 font-semibold">{t("advisor.margin80Label", { lbs: eighty.safetyCeiling.toLocaleString() })}</span>,
+                    <span key="r" className="text-orange-700 dark:text-orange-400 font-semibold">{t("advisor.rating100Label", { lbs: maxTowingCapacity.toLocaleString() })}</span>,
                   ]}
-                  footerLeft={<>Simulating: <strong className="text-ink">{trailerWeight.toLocaleString()} lbs</strong></>}
-                  footerRight={<>Current Load: <strong className="text-ink">{eighty.utilizationPercent}%</strong> of vehicle capacity</>}
+                  footerLeft={<>{t("advisor.simulating")} <strong className="text-ink">{trailerWeight.toLocaleString()} lbs</strong></>}
+                  footerRight={<>{t("advisor.currentLoad")} <strong className="text-ink">{eighty.utilizationPercent}%</strong> {t("advisor.ofCapacity")}</>}
                 />
 
                 <div>
                   <h4 className="text-sm font-bold text-ink-muted uppercase tracking-wider mb-3">
-                    Compatible Trailer Classes for {maxTowingCapacity.toLocaleString()} lbs
+                    {t("advisor.compatHeading", { lbs: maxTowingCapacity.toLocaleString() })}
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {TRAILER_CATEGORIES.map((cat) => {
@@ -169,7 +226,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                       const partial = !full && maxTowingCapacity >= cat.minWeight;
                       return (
                         <div
-                          key={cat.title}
+                          key={cat.titleKey}
                           className={`p-3 rounded-lg border flex flex-col justify-between ${
                             full ? "bg-surface-raised/40 border-edge-strong" : partial ? "bg-orange-50 dark:bg-orange-950/20 border-orange-300 dark:border-orange-700/50" : "bg-surface/30 border-edge/40 opacity-60"
                           }`}
@@ -177,14 +234,14 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-semibold text-ink flex items-center gap-2 text-sm">
                               <span>{cat.icon}</span>
-                              <span>{cat.title}</span>
+                              <span>{t(cat.titleKey)}</span>
                             </span>
                             <Chip size="sm" color={full ? "success" : partial ? "warning" : "danger"} variant="flat">
-                              {full ? "Fully Compatible" : partial ? "Light Models Only" : "Exceeds Capacity"}
+                              {full ? t("advisor.fullyCompat") : partial ? t("advisor.lightModels") : t("advisor.exceedsCap")}
                             </Chip>
                           </div>
-                          <p className="text-xs text-teal-700 dark:text-teal-400 font-medium">{cat.weightRange}</p>
-                          <p className="text-xs text-ink-muted mt-1 leading-relaxed">{cat.examples}</p>
+                          <p className="text-xs text-teal-700 dark:text-teal-400 font-medium">{t(cat.rangeKey)}</p>
+                          <p className="text-xs text-ink-muted mt-1 leading-relaxed">{t(cat.exKey)}</p>
                         </div>
                       );
                     })}
@@ -201,11 +258,11 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                     <div className="flex items-center gap-2">
                       <QuickGuideButton guideId="tongue-sway" label={t("advisor.swayGuide")} compact />
                       <Chip color={statusToChipColor(tongue.status)} variant="flat" size="sm" className="font-semibold">
-                        {tongue.statusText}
+                        {tongueBadgeLoc}
                       </Chip>
                     </div>
                   </div>
-                  <p className="text-xs text-ink-muted leading-relaxed mb-4">{tongue.advice}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed mb-4">{tongueAdviceLoc}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <MetricTile align="center" tone="dark" label={t("advisor.min10")} value={`${tongue.minTongueWeight.toLocaleString()} lbs`} valueClass="text-orange-700 dark:text-orange-400" sub={t("advisor.min10Sub")} />
                     <MetricTile align="center" tone="emerald" label={t("advisor.rec12")} labelClass="text-emerald-700 dark:text-emerald-300" value={`${tongue.recommendedTongueWeight.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" sub={t("advisor.rec12Sub")} />
@@ -215,10 +272,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
 
                 <SurfacePanel>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-base font-bold text-ink">🔩 {t("advisor.hitchReq")}: {hitchClass.hitchClass}</h4>
-                    <Chip color="primary" variant="flat" size="sm" className="font-semibold">{hitchClass.receiverSize}</Chip>
+                    <h4 className="text-base font-bold text-ink">🔩 {t("advisor.hitchReq")}: {hitchLabelLoc}</h4>
+                    <Chip color="primary" variant="flat" size="sm" className="font-semibold">{hitchRecvLoc}</Chip>
                   </div>
-                  <p className="text-xs text-ink-muted leading-relaxed mb-4">{hitchClass.description}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed mb-4">{hitchDescLoc}</p>
                   <div className="grid grid-cols-2 gap-3">
                     <MetricTile tone="dark" size="sm" label={t("advisor.hitchGtw")} value={`${hitchClass.maxGrossTrailerWeight.toLocaleString()} lbs`} />
                     <MetricTile tone="dark" size="sm" label={t("advisor.hitchTw")} value={`${hitchClass.maxTongueWeight.toLocaleString()} lbs`} />
@@ -231,35 +288,35 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               <div className="space-y-5 pt-3">
                 <GaugeProgressCard
                   title={`📦 ${t("advisor.payloadTitle")}`}
-                  statusText={payload.statusText}
+                  statusText={payloadBadgeLoc}
                   statusColor={statusToChipColor(payload.status)}
-                  advice={payload.advice}
+                  advice={payloadAdviceLoc}
                   extraAction={<QuickGuideButton guideId="payload-trap" label={t("advisor.payloadGuide")} compact />}
-                  inputLabel="Door Sticker Payload (lbs)"
-                  inputDescription="Check driver door tire placard"
+                  inputLabel={t("advisor.doorPayloadInput")}
+                  inputDescription={t("advisor.doorPayloadDesc")}
                   inputValue={maxPayload}
                   inputMin={1}
                   onInputChange={setMaxPayload}
                   progressPercent={payload.utilizationPercent}
                   barLabels={[
                     <span key="l">0 lbs</span>,
-                    <span key="m">Total Load: <strong className="text-ink">{payload.totalLoad.toLocaleString()} lbs</strong></span>,
-                    <span key="r" className="text-orange-700 dark:text-orange-400 font-semibold">GVWR Payload Limit: {maxPayload.toLocaleString()} lbs</span>,
+                    <span key="m">{t("advisor.totalLoad")} <strong className="text-ink">{payload.totalLoad.toLocaleString()} lbs</strong></span>,
+                    <span key="r" className="text-orange-700 dark:text-orange-400 font-semibold">{t("advisor.gvwrLimit", { lbs: maxPayload.toLocaleString() })}</span>,
                   ]}
                   footerLeft={
                     <>
-                      Remaining Headroom:{" "}
+                      {t("advisor.remainingHeadroom")}{" "}
                       <strong className={payload.remainingPayload >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}>
                         {payload.remainingPayload.toLocaleString()} lbs
                       </strong>
                     </>
                   }
-                  footerRight={<>Utilization: <strong className="text-ink">{payload.utilizationPercent}%</strong></>}
+                  footerRight={<>{t("advisor.utilization")} <strong className="text-ink">{payload.utilizationPercent}%</strong></>}
                 />
 
                 <div className="bg-surface-raised/40 p-4 rounded-xl border border-edge-strong/80">
                   <h4 className="text-xs uppercase font-bold tracking-wider text-ink-muted mb-3">
-                    What&apos;s Inside Your Vehicle (Payload Breakdown)
+                    {t("advisor.payloadBreakdownTitle")}
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {payloadFields.map((f) => (
@@ -268,9 +325,9 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   </div>
                   <div className="mt-3 p-2.5 bg-blue-50 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800/40 rounded-lg text-xs text-blue-700 dark:text-blue-200 flex items-center justify-between">
                     <span>
-                      🔗 Trailer Tongue Weight automatically included: <strong className="text-ink">{tongue.recommendedTongueWeight.toLocaleString()} lbs</strong>
+                      🔗 {t("advisor.tongueSynced")} <strong className="text-ink">{tongue.recommendedTongueWeight.toLocaleString()} lbs</strong>
                     </span>
-                    <span className="text-[10px] text-blue-700 dark:text-blue-300">Synced from Tab 1 &amp; 2</span>
+                    <span className="text-[10px] text-blue-700 dark:text-blue-300">{t("advisor.syncedFromTabs")}</span>
                   </div>
                 </div>
               </div>
@@ -282,16 +339,16 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
                     <div>
                       <h4 className="text-base font-bold text-ink flex flex-wrap items-center gap-2">
-                        <span>📐 Ball Mount Requirement:</span>
+                        <span>📐 {t("advisor.ballMountReq")}</span>
                         <Chip color={statusToChipColor(hitchDrop.mountType)} variant="flat" size="sm" className="font-bold text-sm">
-                          {hitchDrop.recommendedMountSize}
+                          {mountNameLoc}
                         </Chip>
                       </h4>
-                      <p className="text-xs text-ink-muted mt-1 leading-relaxed">{hitchDrop.stanceAdvice}</p>
+                      <p className="text-xs text-ink-muted mt-1 leading-relaxed">{stanceAdviceLoc}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 bg-surface/80 px-3 py-2 rounded-xl border border-edge-strong">
-                      <span className="text-xs text-ink-subtle font-semibold">Hitch Ball Size:</span>
-                      <Chip color="primary" variant="solid" size="sm" className="font-extrabold text-sm">{activeBallSize} Ball</Chip>
+                      <span className="text-xs text-ink-subtle font-semibold">{t("advisor.hitchBallSize")}</span>
+                      <Chip color="primary" variant="solid" size="sm" className="font-extrabold text-sm">{t("advisor.ballSuffix", { size: activeBallSize })}</Chip>
                     </div>
                   </div>
 
@@ -309,35 +366,35 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                       label={t("advisor.hitchH")}
                       value={hitchHeight}
                       defaultValue={defaultHitchHeight}
-                      defaultTag={`Default (${defaultHitchHeight}")`}
+                      defaultTag={t("advisor.defaultTag", { val: defaultHitchHeight })}
                       min={10}
                       max={32}
                       color="primary"
                       badgeClass="text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-800/60"
                       resetClass="text-sky-700 dark:text-sky-400 hover:text-sky-700 dark:text-sky-300"
-                      helper="Ground to inside receiver tube"
+                      helper={t("advisor.hitchHelper")}
                       onChange={setHitchHeight}
                     />
                     <HeightSliderTile
                       label={t("advisor.couplerC")}
                       value={couplerHeight}
                       defaultValue={17}
-                      defaultTag='Std (17")'
+                      defaultTag={t("advisor.stdTag")}
                       min={10}
                       max={30}
                       color="success"
                       badgeClass="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800/60"
                       resetClass="text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:text-emerald-300"
-                      helper="Ground to level coupler base"
+                      helper={t("advisor.couplerHelper")}
                       onChange={setCouplerHeight}
                     />
                     <SurfacePanel variant="subtle" className="flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-center mb-1">
-                          <label className="text-xs font-semibold text-ink-muted">3. Suspension Squat</label>
-                          <span className="text-[10px] text-ink-subtle">Under Load</span>
+                          <label className="text-xs font-semibold text-ink-muted">{t("advisor.squatTitle")}</label>
+                          <span className="text-[10px] text-ink-subtle">{t("advisor.squatSub")}</span>
                         </div>
-                        <span className="text-[10px] text-ink-subtle block mb-2">Pickups &amp; SUVs squat ~1.25&quot; under tongue weight</span>
+                        <span className="text-[10px] text-ink-subtle block mb-2">{t("advisor.squatNote")}</span>
                       </div>
                       <Button
                         size="sm"
@@ -346,7 +403,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                         onPress={() => setAccountForSquat(!accountForSquat)}
                         className="w-full text-xs font-semibold"
                       >
-                        {accountForSquat ? '✓ Squat Compensated (-1.25")' : "Off (Unladen Height Only)"}
+                        {accountForSquat ? t("advisor.squatOn") : t("advisor.squatOff")}
                       </Button>
                     </SurfacePanel>
                   </div>
@@ -355,16 +412,16 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
                       <div>
                         <h5 className="text-sm font-bold text-ink flex items-center gap-2">
-                          <span>⚪ Hitch Ball Size:</span>
-                          <Chip size="sm" variant="flat" color="primary" className="font-bold text-xs">Active: {activeBallSize}</Chip>
+                          <span>⚪ {t("advisor.hitchBallSize")}</span>
+                          <Chip size="sm" variant="flat" color="primary" className="font-bold text-xs">{t("advisor.ballActive", { size: activeBallSize })}</Chip>
                         </h5>
                         <p className="text-xs text-ink-muted mt-0.5">
-                          Select a commercial hitch ball diameter to verify capacity and preview its physical scale in the diagram.
+                          {t("advisor.ballDesc")}
                         </p>
                       </div>
                       {selectedBallSize && selectedBallSize !== hitchDrop.ballDiameterRecommendation && (
                         <Button size="sm" variant="light" color="primary" className="text-xs h-7 font-semibold" onPress={() => setSelectedBallSize(null)}>
-                          ↺ Auto-Match ({hitchDrop.ballDiameterRecommendation})
+                          {t("advisor.autoMatch", { size: hitchDrop.ballDiameterRecommendation })}
                         </Button>
                       )}
                     </div>
@@ -374,6 +431,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                         const isSelected = opt.size === activeBallSize;
                         const isRec = opt.size === hitchDrop.ballDiameterRecommendation;
                         const underrated = trailerWeight > opt.maxGrossWeightLbs;
+                        const bk = BALL_KEY_MAP[opt.size];
                         return (
                           <div
                             key={opt.size}
@@ -386,19 +444,19 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                           >
                             <div>
                               <div className="flex justify-between items-start gap-1 mb-1.5">
-                                <span className="text-xs font-bold text-ink group-hover:text-teal-700 dark:text-teal-200 transition-colors">⚪ {opt.label}</span>
+                                <span className="text-xs font-bold text-ink group-hover:text-teal-700 dark:text-teal-200 transition-colors">⚪ {t(`advisor.ball.${bk}.label` as MessageKey)}</span>
                                 {(isRec || isSelected) && (
                                   <Chip size="sm" color="primary" variant={isRec ? "solid" : "flat"} className="text-[10px] font-bold h-5 px-1">
-                                    {isRec ? "★ Recommended" : "Selected"}
+                                    {isRec ? t("advisor.recommended") : t("advisor.selected")}
                                   </Chip>
                                 )}
                               </div>
-                              <p className="text-[11px] text-ink-subtle mb-2 leading-snug">{opt.description}</p>
+                              <p className="text-[11px] text-ink-subtle mb-2 leading-snug">{t(`advisor.ball.${bk}.desc` as MessageKey)}</p>
                               <div className="space-y-1 text-[11px] pt-1.5 border-t border-edge">
                                 {[
-                                  ["Class Rating:", opt.classRating, "font-semibold text-ink-muted"],
-                                  ["Max GTW Rating:", `${opt.maxGrossWeightLbs.toLocaleString()} lbs`, `font-bold ${underrated ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`],
-                                  ["Shank Size:", opt.shankDiameter, "text-ink-muted"],
+                                  [t("advisor.classRating"), t(`advisor.ball.${bk}.class` as MessageKey), "font-semibold text-ink-muted"],
+                                  [t("advisor.maxGtwRating"), `${opt.maxGrossWeightLbs.toLocaleString()} lbs`, `font-bold ${underrated ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`],
+                                  [t("advisor.shankSize"), t(`advisor.ball.${bk}.shank` as MessageKey), "text-ink-muted"],
                                 ].map(([k, v, cls]) => (
                                   <div key={k} className="flex justify-between">
                                     <span className="text-ink-subtle">{k}</span>
@@ -409,7 +467,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                             </div>
                             {underrated && isSelected && (
                               <div className="mt-2.5 p-1.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-700 dark:text-rose-200 font-medium">
-                                ⚠️ Underrated: Rated for {opt.maxGrossWeightLbs.toLocaleString()} lbs, but trailer is {trailerWeight.toLocaleString()} lbs!
+                                ⚠️ {t("advisor.underrated", { max: opt.maxGrossWeightLbs.toLocaleString(), gtw: trailerWeight.toLocaleString() })}
                               </div>
                             )}
                           </div>
@@ -419,7 +477,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   </div>
 
                   <div className="mt-4 p-3 bg-surface/80 rounded-xl border border-edge-strong text-xs text-ink-muted leading-relaxed">
-                    💡 <strong>How to measure:</strong> Park vehicle and trailer on level concrete. Level your trailer frame using the tongue jack and a bubble level. Measure from the ground to the bottom of the coupler. Then measure from the ground to the top inside edge of your vehicle receiver tube. The difference equals your required drop or rise.
+                    💡 <strong>{t("advisor.howToMeasureLabel")}</strong> {t("advisor.howToMeasureText")}
                   </div>
                 </SurfacePanel>
               </div>

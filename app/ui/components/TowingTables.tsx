@@ -13,12 +13,22 @@ import CameraTowScanner from "./CameraTowScanner";
 import { StickerScanResult } from "../../lib/utils/OemTowCodes";
 import { formatWeight } from "../primitives/hooks";
 import { ChipTone } from "../primitives/TelemetryPrimitives";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import toast from "react-hot-toast";
+
+const SPEC_KEY_MAP: Record<string, MessageKey> = {
+  Engine: "table.spec.Engine",
+  Transmission: "table.spec.Transmission",
+  Drivetrain: "table.spec.Drivetrain",
+  "Max Towing Capacity": "table.spec.MaxTowing",
+  Notes: "table.spec.Notes",
+};
 
 const capacityBadgeColor = (lbs: number) =>
   lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-teal-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
 
 const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
+  const { t } = useLocale();
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs");
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [compareList, setCompareList] = useState<Vehicles[]>([]);
@@ -35,14 +45,14 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
   if (!vehicle || !Array.isArray(vehicle.Trim) || !vehicle.Trim.length) {
     return (
       <div className="text-center p-8 bg-surface/80 rounded-xl max-w-xl mx-auto border border-edge text-ink-muted">
-        No trim specifications found for this vehicle. Please try another selection or request via the contact form.
+        {t("table.noTrims")}
       </div>
     );
   }
 
   const vehicleName = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
   const hasMultiplePackages = vehicle.Trim.length > 1;
-  const maxCapacityInTrims = Math.max(0, ...vehicle.Trim.map((t) => Number(t["Max Towing Capacity"]) || 0));
+  const maxCapacityInTrims = Math.max(0, ...vehicle.Trim.map((tr) => Number(tr["Max Towing Capacity"]) || 0));
   const activeCapacity = hasMultiplePackages && resolvedCapacity !== null ? resolvedCapacity : maxCapacityInTrims;
 
   const handleShareLink = () => {
@@ -50,25 +60,25 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
     const trimName = vehicle.Trim[0]?.TrimName || "";
     const url = `${window.location.origin}/?year=${vehicle.Year}&make=${encodeURIComponent(vehicle.Make)}&model=${encodeURIComponent(vehicle.Model)}${trimName ? `&trim=${encodeURIComponent(trimName)}` : ""}`;
     navigator.clipboard.writeText(url);
-    toast.success("Shareable link copied to clipboard!", { id: "share-link" });
+    toast.success(t("table.shareToast"), { id: "share-link" });
   };
 
   const handleAddToCompare = () => {
     if (compareList.length >= 3) {
-      toast.error("You can compare up to 3 vehicles at once.", { id: "compare-limit" });
+      toast.error(t("table.compareLimitToast"), { id: "compare-limit" });
       return setIsCompareOpen(true);
     }
     if (!compareList.some((v) => v.Year === vehicle.Year && v.Make === vehicle.Make && v.Model === vehicle.Model)) {
       setCompareList((prev) => [...prev, vehicle]);
-      toast.success(`Added ${vehicleName} to comparison!`, { id: "compare-add" });
+      toast.success(t("table.compareAddedToast", { vehicle: vehicleName }), { id: "compare-add" });
     }
     setIsCompareOpen(true);
   };
 
-  const toolbarActions: { label: string; icon: string; color: ChipTone; onPress: () => void }[] = [
-    { label: "Share Link", icon: "🔗", color: "primary", onPress: handleShareLink },
-    { label: "Export Tow Certificate", icon: "📄", color: "success", onPress: () => setIsReportOpen(true) },
-    { label: `Compare (${compareList.length})`, icon: "⚖️", color: "warning", onPress: handleAddToCompare },
+  const toolbarActions: { id: string; label: string; icon: string; color: ChipTone; onPress: () => void }[] = [
+    { id: "share", label: t("table.share"), icon: "🔗", color: "primary", onPress: handleShareLink },
+    { id: "cert", label: t("table.exportCert"), icon: "📄", color: "success", onPress: () => setIsReportOpen(true) },
+    { id: "cmp", label: t("table.compareCount", { n: compareList.length }), icon: "⚖️", color: "warning", onPress: handleAddToCompare },
   ];
 
   return (
@@ -76,7 +86,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-surface/80 p-2 rounded-xl border border-edge">
         <div className="flex flex-wrap items-center gap-2">
           {toolbarActions.map((a) => (
-            <Button key={a.label} size="sm" variant="flat" color={a.color} onPress={a.onPress} className="text-xs font-semibold" startContent={<span>{a.icon}</span>}>
+            <Button key={a.id} size="sm" variant="flat" color={a.color} onPress={a.onPress} className="text-xs font-semibold" startContent={<span>{a.icon}</span>}>
               {a.label}
             </Button>
           ))}
@@ -108,48 +118,51 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
               className="shadow-2xl bg-surface/90 border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
             >
               <div className="text-center w-full mb-6">
-                <span className="text-xs uppercase tracking-widest text-primary font-bold">Vehicle Specifications</span>
+                <span className="text-xs uppercase tracking-widest text-primary font-bold">{t("table.specsEyebrow")}</span>
                 <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink mt-1">{vehicleName}</h1>
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
                   <h2 className="text-lg sm:text-xl font-semibold text-teal-700 dark:text-teal-300 px-4 py-1 bg-teal-500/15 rounded-full border border-teal-500/35">{TrimName}</h2>
                   <Button size="sm" color="secondary" variant="flat" onPress={() => setIsSingleScannerOpen(true)} className="text-xs font-semibold">
-                    📷 Scan Sticker (V3)
+                    📷 {t("table.scanStickerV3")}
                   </Button>
                 </div>
               </div>
 
-              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} specifications`} className="w-full overflow-x-auto rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} ${t("table.specsEyebrow")}`} className="w-full overflow-x-auto rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <table className="w-full text-left border-collapse">
-                  <caption className="sr-only">{vehicleName} {TrimName} technical specifications</caption>
+                  <caption className="sr-only">{vehicleName} {TrimName} {t("table.specsEyebrow")}</caption>
                   <tbody>
-                    {entries.map(([key, value], index) => (
-                      <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-surface-raised/40" : "bg-surface-raised/20"}>
-                        <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-ink-muted border-b border-edge/60">
-                          <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-surface-raised text-ink-muted border border-edge-strong/60">{key}</Chip>
-                        </th>
-                        <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-ink border-b border-edge/60">
-                          {key === "Max Towing Capacity" ? (
-                            <div className="flex items-center gap-3">
-                              <span className={`px-3 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-md text-ink ${capacityBadgeColor(Number(value) || 0)}`}>
-                                {formatWeight(Number(value) || 0, unit)}
-                              </span>
-                              <span className="text-xs text-ink-muted hidden sm:inline font-medium">(Gross Trailer Weight)</span>
-                            </div>
-                          ) : key === "Notes" ? (
-                            <p className="text-xs sm:text-sm text-ink-muted leading-relaxed max-w-prose">{String(value)}</p>
-                          ) : (
-                            <span className="text-ink-muted">{String(value)}</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {entries.map(([key, value], index) => {
+                      const displayKey = SPEC_KEY_MAP[key] ? t(SPEC_KEY_MAP[key]) : key;
+                      return (
+                        <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-surface-raised/40" : "bg-surface-raised/20"}>
+                          <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-ink-muted border-b border-edge/60">
+                            <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-surface-raised text-ink-muted border border-edge-strong/60">{displayKey}</Chip>
+                          </th>
+                          <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-ink border-b border-edge/60">
+                            {key === "Max Towing Capacity" ? (
+                              <div className="flex items-center gap-3">
+                                <span className={`px-3 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-md text-ink ${capacityBadgeColor(Number(value) || 0)}`}>
+                                  {formatWeight(Number(value) || 0, unit)}
+                                </span>
+                                <span className="text-xs text-ink-muted hidden sm:inline font-medium">{t("table.gtwUnit")}</span>
+                              </div>
+                            ) : key === "Notes" ? (
+                              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed max-w-prose">{String(value)}</p>
+                            ) : (
+                              <span className="text-ink-muted">{String(value)}</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
 
               <div className="mt-4 pt-3 border-t border-edge/80 w-full text-center">
                 <a href="#feedback-section" className="text-xs text-ink-muted hover:text-blue-700 dark:text-blue-400 font-medium transition-colors inline-flex items-center gap-1">
-                  💬 Have a question or missing trim for this {vehicleName}? Submit feedback below!
+                  💬 {t("table.feedbackPrompt", { vehicle: vehicleName })}
                 </a>
               </div>
             </motion.div>
@@ -168,7 +181,7 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
         onScanApplied={(res: StickerScanResult) => {
           if (res.payloadLbs) {
             setScannedPayloadLbs(res.payloadLbs);
-            toast.success(`Synced door-jamb payload: ${res.payloadLbs.toLocaleString()} lbs!`);
+            toast.success(t("table.payloadSyncedToast", { lbs: res.payloadLbs.toLocaleString() }));
           } else {
             toast.success(res.summary);
           }

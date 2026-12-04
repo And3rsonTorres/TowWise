@@ -6,8 +6,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Button, Tooltip } from "@heroui/react";
+import { useLocale } from "@/app/lib/i18n";
 
 export default function Up() {
+  const { t } = useLocale();
   const [visible, setVisible] = useState(false);
 
   const scrollUp = () => {
@@ -27,10 +29,10 @@ export default function Up() {
     <div
       className={`fixed bottom-5 right-5 ${visible ? "visible" : "hidden"} hover:-translate-y-1 hover:scale-110`}
     >
-      <Tooltip content="Scroll to Top">
+      <Tooltip content={t("nav.scrollTop")}>
         <Button
           isIconOnly
-          aria-label="Scroll to Top"
+          aria-label={t("nav.scrollTop")}
           onClick={scrollUp}
           radius="full"
         >
