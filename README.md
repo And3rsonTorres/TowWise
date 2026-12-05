@@ -1,7 +1,7 @@
 # 🚙 TowWise
 
 <p align="center">
-  <strong>High-Performance Vehicle Towing Capacity, Trailer Category Compatibility & 80% Safety Advisor</strong>
+  <strong>High-Performance Vehicle Towing Capacity, Trailer Compatibility &amp; 80% Safety Advisor</strong>
 </p>
 
 <p align="center">
@@ -15,36 +15,36 @@
   <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" /></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" /></a>
-  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS_3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3.4" /></a>
   <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB_Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Atlas" /></a>
   <a href="https://vpic.nhtsa.dot.gov/"><img src="https://img.shields.io/badge/NHTSA_vPIC-0284C7?style=for-the-badge&logo=speedtest&logoColor=white" alt="NHTSA vPIC" /></a>
   <a href="https://web.dev/explore/progressive-web-apps"><img src="https://img.shields.io/badge/PWA-100%25_Offline-14B8A6?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Offline Ready" /></a>
 </p>
 
 <p align="center">
-  <!-- Verified Performance & Stats Badges with Official Colors -->
+  <!-- Verified Performance, Coverage & Security Badges -->
   <img src="https://img.shields.io/badge/Verified_Vehicles-2%2C510%2B-00ED64?style=flat-square&logo=mongodb&logoColor=white" alt="2510+ Verified Vehicles" />
   <img src="https://img.shields.io/badge/Model_Years-2000--2026-14B8A6?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
   <img src="https://img.shields.io/badge/Automakers-30_Brands-0055FF?style=flat-square&logo=subaru&logoColor=white" alt="30 Automakers" />
-  <img src="https://img.shields.io/badge/Offline_Engine-100%25_Local-0284C7?style=flat-square&logo=cloudflarepages&logoColor=white" alt="100% Offline Engine" />
-  <img src="https://img.shields.io/badge/SSR_Shell_Latency-%3C_2.5ms-8B5CF6?style=flat-square&logo=fastapi&logoColor=white" alt="Sub-2.5ms Latency" />
+  <img src="https://img.shields.io/badge/Bilingual-EN_%2F_ES_(615_Keys)-0EA5E9?style=flat-square" alt="Bilingual EN / ES" />
+  <img src="https://img.shields.io/badge/npm_audit-0_Vulnerabilities-10B981?style=flat-square&logo=npm&logoColor=white" alt="0 npm audit vulnerabilities" />
   <img src="https://img.shields.io/badge/Trim_Integrity-0_Anachronisms-10B981?style=flat-square&logo=shieldcheck&logoColor=white" alt="Trim Integrity Audited" />
 </p>
 
----
+<p align="center">
+  <img src="public/opengraph-image.png" alt="TowWise Towing Telemetry & Safety Suite" width="720" />
+</p>
 
 > [!NOTE]
-> ### 🚀 TowWise v3 · Telemetry Teal Suite
-> <p align="center">
->   <img src="public/opengraph-image.png" alt="TowWise v3 Towing Telemetry & Safety Suite" width="680" style="border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.35);" />
-> </p>
+> ### 🚀 TowWise v4.0 · Telemetry Teal Suite
 >
-> **TowWise v3** unifies vehicle towing telemetry, field hardware verification, and offline safety tools in a clean **Telemetry Teal & Deep Slate** design system:
-> - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos.
+> **TowWise v4.0** pairs vehicle towing telemetry, field hardware verification, and 100% offline safety calculators with a zero-vulnerability **Next.js 16.5 (Turbopack) + React 19 + Zod 4** runtime:
+> - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos (offline BarcodeDetector, on-device AI, or optional Cloud Vision).
 > - 🧩 **Adaptive Multi-Package Tow Wizard**: Narrow down factory tow packages, drivetrains, cab/bed configs, and axle ratios with conservative safe defaults.
 > - ⚖️ **Weight Distribution Hitch (WDH) & Drop Simulator**: Interactive trunnion-bar tensioning, Front Axle Load Restoration (FALR), and selectable commercial ball mount hardware.
-> - 🧭 **Offline Interactive Micro-Guides & `/guides` Hub**: 4 contextual native `<dialog>` micro-guides (Door-Jamb/RPO Scan, Sway Physics, Hitch Drop & WDH, 80% & Payload Trap) plus bilingual EN/ES narrated videos.
-> - 🌲 **100% Offline PWA Field Mode**: Pre-cached application shell, local NHTSA vPIC VIN decoding, and offline safety calculations (narrated MP4s stream on demand to keep offline cache tiny).
+> - 🌐 **Full Bilingual EN/ES UI & Light/Dark Semantic Theme**: 615 verified EN/ES localization keys synced with `/guides` videos, plus adaptive Telemetry Teal & Signal Orange tokens (`light-dark()` + `.telemetry-stage` SVG viewports).
+> - 🛡️ **Hardened APIs & Optional Distributed Rate Limiting**: Zero-dependency [`guardRequest()`](app/lib/utils/guard.ts) enforcing same-origin checks, Zod 4 validation, payload caps, and per-IP rate limits backed by optional Upstash Redis REST with automatic in-memory fallback.
+> - 🌲 **100% Offline PWA Field Mode**: Pre-cached app shell, local NHTSA vPIC VIN decoding, and offline safety calculations (narrated MP4s stream on demand to keep offline cache small).
 
 ---
 
@@ -52,22 +52,24 @@
 
 ```text
 ========================================================================================
-   TOWWISE AUDITED METRICS DASHBOARD (2000–2026)
+   TOWWISE AUDITED METRICS DASHBOARD (v4.0.0 · 2000–2026)
 ========================================================================================
-  • Verified MongoDB Records:     2,510 documents (Towing/capacities)
-  • Major Automaker Coverage:     30 Brands (100% full span 2000–2026)
+  • Verified Atlas Records:       2,510+ documents (Towing/capacities, 674 embedded)
+  • Major Automaker Coverage:     30 Brands (2000–2026, generation-accurate)
   • Model Year Gating Span:       27 Years (Strict generational launch accuracy)
   • Anachronistic Trim Count:     0 Mismatched Trims (Audited via audit-trims)
-  • Runtime Network Calls:        0 Calls (100% Offline self-hosted NHTSA vPIC)
-  • Homepage SSR Latency:         1.89 ms
-  • 100% Offline VIN Latency:     20.43 ms
-  • High-Concurrency Throughput:  160 req/sec (30 parallel load workers)
+  • Runtime VIN Network Calls:    0 Calls (100% Offline self-hosted NHTSA vPIC)
+  • Bilingual Localization:       615 EN/ES Keys (100% verified parity)
+  • Automated Test Coverage:      7 Unit Suites + Live HTTP / Headless Chromium E2E
+  • Dependency Security Audit:    0 Vulnerabilities (Next.js 16.5 · React 19 · Zod 4.6)
 ========================================================================================
 ```
 
 ---
 
 ## Table of Contents
+
+* [Key Stats & Technical Metrics](#key-stats--technical-metrics)
 * [Interactive Guides & Bilingual Launch Media](#interactive-guides--bilingual-launch-media)
 * [Background](#background)
 * [Features](#features)
@@ -75,18 +77,20 @@
 * [Architecture & 100% Offline Engine](#architecture--100-offline-engine)
 * [Tech Stack & Official Brand Palettes](#tech-stack--official-brand-palettes)
 * [Getting Started](#getting-started)
+* [Testing & Quality Verification](#testing--quality-verification)
 * [Database Configuration](#database-configuration)
 * [Performance Benchmarks](#performance-benchmarks)
 * [Annual NHTSA vPIC Maintenance](#annual-nhtsa-vpic-maintenance)
 * [Trim Accuracy & Generation Integrity](#trim-accuracy--generation-integrity)
-* [Authors](#authors)
+* [Disclaimer & Trademark Notice](#disclaimer--trademark-notice)
+* [Authors & Development Note](#authors--development-note)
 
 ---
 
 ## Interactive Guides & Bilingual Launch Media
 
 ### 1. Offline Interactive Micro-Guides (`/guides` & Contextual `<dialog>` Triggers)
-Four lightweight, reduced-motion-aware interactive SVG guides work **100% offline** in both the dedicated `/guides` hub and contextual **"Quick Guide"** buttons inside TowWise v3 tools:
+Four lightweight, reduced-motion-aware interactive SVG guides work **100% offline** in both the dedicated `/guides` hub and contextual **"Quick Guide"** buttons inside TowWise tools:
 1. **Door-Jamb, RPO & Hitch Scan Guide** — embedded inside the 3-Tier Camera Tow Scanner (`CameraTowScanner`).
 2. **Tongue Weight & Trailer Sway Physics** — interactive cargo-balance slider inside the Tongue Weight & Hitch Advisor (`TrailerAdvisor` Tab 2).
 3. **Hitch Drop Measurement & WDH Leveling** — 3-step physical tape-measure check and trunnion-bar FALR explainer inside `HitchLevelingDiagram`.
@@ -107,28 +111,37 @@ Compressed, faststart web-optimized H.264 MP4s, `.vtt` caption tracks, and poste
 
 ## Background
 
-In vehicle and trailer rentals, customers frequently overestimate their vehicle's towing ability without considering transmission fluid heating, braking distances, or dangerous trailer sway. TowWise bridges this gap by offering:
+In vehicle and trailer rentals, customers frequently overestimate their vehicle's towing ability without considering transmission fluid heating, braking distances, payload ceilings, or dangerous trailer sway. TowWise bridges this gap by offering:
 - Instant specification lookups across trucks, SUVs, crossovers, EVs, and compact sedans.
 - 100% offline US & Canadian VIN decoding with zero government server dependencies.
 - Clear Class I hitch guidance for compact cars (Corolla, Civic, Mazda3, Jetta, Impreza).
-- An interactive safety advisor applying the industry-standard 80% continuous towing rule.
+- An interactive safety advisor applying the industry-standard 80% continuous towing rule, tongue weight targets, payload budgeting, and WDH leveling physics.
 
 ---
 
 ## Features
 
-* **Hitch Drop / Rise & Ball Mount Leveling Calculator**:
-  * 📐 **Dynamic Leveling Visualizer**: Interactive side-profile diagram showing vehicle receiver, ball mount drop/rise shank, and trailer frame leveling angle.
-  * ⚖️ **Suspension Squat Compensation**: Factoring in 1"–1.5" vehicle suspension drop under tongue weight for loaded towing precision.
+* **3-Tier Camera Tow Scanner**:
+  * 📷 **Tier 1 (Offline Barcode & Manual Codes)**: Instant local `BarcodeDetector` QR/barcode scanning plus offline Ford, GM, and Ram axle & RPO dictionary parsing.
+  * 🧠 **Tier 2 (On-Device Multimodal AI)**: Private browser `LanguageModel` analysis when available.
+  * ☁️ **Tier 3 (Optional Cloud Vision)**: Client-side canvas downscaling (`1280px` JPEG) with optional `GEMINI_API_KEY` extraction for door-jamb stickers, RPO labels, and hitch/7-pin hardware checks.
+* **Adaptive Multi-Package Tow Wizard**:
+  * 🧩 Progressively filters cab/bed configuration, engine, drivetrain, axle ratio, and factory tow package options with conservative safe-default capacity ranges and upgrade explanations.
+* **Weight Distribution Hitch (WDH) & Hitch Drop/Rise Leveling Simulator**:
+  * 📐 **Dynamic Leveling Visualizer**: Interactive side-profile diagram showing vehicle receiver, ball mount drop/rise shank, WDH trunnion-bar FALR tensioning, and trailer frame leveling angle.
+  * ⚖️ **Suspension Squat Compensation**: Accounts for 1"–1.5" vehicle suspension drop under tongue weight for loaded towing precision.
   * 🔩 **Ball Mount & Ball Size Matching**: Recommends exact commercial drop/rise shank (2", 4", 6", 8" Drop or Rise) and required ball diameter (1-7/8", 2", 2-5/16").
+* **Full Bilingual EN/ES Localization & Light/Dark Semantic Theme**:
+  * 🌐 Zero-dependency `LocaleProvider` ([`app/lib/i18n/`](app/lib/i18n/)) covering 615 verified EN/ES keys across every calculator, modal, table, SVG micro-guide, and `/guides` video track with browser auto-detection and `localStorage` persistence.
+  * 🎨 Semantic Light/Dark theme switcher (`next-themes`) using CSS custom properties, `color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports, and Signal Orange safety warnings.
 * **Progressive Web App (PWA) & 100% Offline Field Mode**:
-  * 📲 **Installable Standalone App**: One-click install prompt to add TowWise directly to iOS, Android, macOS, or Windows home screens.
-  * 🌲 **Off-Grid Field Ready**: Service worker pre-caches application shell, photography, and vehicle catalogs for lookups at remote boat ramps and trailheads with zero cellular reception.
-  * ⚡ **Live Connectivity Status**: Real-time indicator notifying when the app transitions into 100% offline mode.
+  * 📲 **Installable Standalone App**: Add TowWise directly to iOS, Android, macOS, or Windows home screens.
+  * 🌲 **Off-Grid Field Ready**: Service worker (`public/sw.js`) pre-caches the app shell, icons, and lookups for remote boat ramps and trailheads with zero cellular reception.
+  * ⚡ **Live Connectivity Status**: Real-time indicator notifying when the app transitions into offline mode.
 * **Advanced Towing & Weight Calculator Suite**:
-  * ⚖️ **Multi-Metric Safety Dashboard**: Instant live gauges for 80% Towing Margin, Tongue Weight, Hitch Receiver Class, and Remaining Payload Headroom.
+  * ⚖️ **Multi-Metric Safety Dashboard**: Live gauges for 80% Towing Margin, Tongue Weight, Hitch Receiver Class, and Remaining Payload Headroom.
   * 🎯 **Tongue Weight & Hitch Class Matching**: Calculates 10%–15% target range, alerts on high-speed trailer sway risk (< 10%) or rear suspension squat (> 15%), and matches required SAE Hitch Class (I–V) with receiver tube dimensions (1-1/4", 2", 2-1/2", 3").
-  * 📦 **Payload & Passenger Allowance Calculator**: Real-time vehicle payload headroom calculation factoring in passengers (adult & child steppers), cargo, hitch hardware, and auto-synced tongue weight, with driver-door placard override.
+  * 📦 **Payload & Passenger Allowance Calculator**: Real-time vehicle payload headroom factoring in passengers (adult & child steppers), cargo, hitch hardware, and auto-synced tongue weight, with door-jamb placard override.
   * 🛡️ **80% Safety Rule & Trailer Compatibility**: Calculates recommended continuous towing limits (80% margin) and matches across 6 standard trailer categories.
 * **Electric Vehicle (EV) Towing Range Estimator**:
   * ⚡ Automatically activates for electric pickups & SUVs (Rivian R1T/R1S, Tesla Cybertruck, Ford F-150 Lightning, Chevrolet Silverado EV, Tesla Model X/Y).
@@ -137,31 +150,25 @@ In vehicle and trailer rentals, customers frequently overestimate their vehicle'
 * **Official Printable / PDF Tow Safety Clearance Certificate**:
   * 📄 One-click exportable certificate with vehicle specs, safety margins, tongue weight, and a pre-departure safety checklist (hitch pin, crossed chains, breakaway cable, trailer brakes, cold tire PSI).
   * 🖨️ Formatted with dedicated `@media print` CSS rules for clean, distraction-free printing or saving to PDF.
-* **Deep-Link Shareable URLs**:
-  * 🔗 URL parameter synchronization (`?year=...&make=...&model=...&trim=...`) allowing instant link sharing with friends, buyers, or dealers that auto-loads the vehicle on visit.
-  * 📋 One-click "Share Link" button with toast notification.
-* **Side-by-Side Multi-Vehicle Comparison Drawer**:
-  * ⚖️ Pin up to 3 vehicles and compare towing capacities, payload ratings, hitch receiver classes, and powertrain specs side-by-side with winner highlights.
+* **Deep-Link Shareable URLs & Side-by-Side Comparison**:
+  * 🔗 URL parameter synchronization (`?year=...&make=...&model=...&trim=...`) for instant link sharing that auto-loads the vehicle on visit.
+  * ⚖️ Pin up to 3 vehicles in the comparison drawer to evaluate towing capacities, payload ratings, hitch classes, and powertrains side-by-side.
 * **3 Ways to Look Up Towing Limits**:
   * 🚗 **Vehicle Selector**: Step-by-step selector from Model Year **2000 through 2026**, Make, Model, and Trim package with generational accuracy, reset controls, and visual breadcrumbs.
-  * ⚡ **Instant Autocomplete Search**: Start typing any vehicle name or filter by category pills (🛻 Trucks, 🚙 SUVs, 🚘 Compacts, ⚡ EVs & Hybrids) for instant results.
-  * 📋 **100% Offline US & Canadian VIN Decoder**: Enter any 17-character VIN with clipboard paste support, real-time character counter, country flags, and interactive WMI/VDS structural breakdown diagram.
-* **Full 2000–2026 Model Year Coverage & Complete Brand Integrity**:
-  * Over **2,510 verified vehicle documents** in MongoDB Atlas (`Towing/capacities`).
-  * 100% full-span coverage across all 30 major manufacturers.
-  * Generational trim sanitization ensures trims reflect actual launch dates (e.g. Subaru Wilderness trims strictly 2022+, Ford PowerBoost 2021+, Ram Hurricane 2025+, MDX Gen 4 2022+).
+  * ⚡ **Instant Autocomplete Search**: Start typing any vehicle name or filter by category pills (🛻 Trucks, 🚙 SUVs, 🚘 Compacts, ⚡ EVs & Hybrids).
+  * 📋 **100% Offline US & Canadian VIN Decoder**: Enter any 17-character VIN with clipboard paste support, real-time character counter, country flags, and interactive WMI/VDS breakdown diagram.
+* **Hardened APIs & Optional Distributed Rate Limiting**:
+  * 🔒 Shared [`guardRequest()`](app/lib/utils/guard.ts) enforces same-origin validation, streaming payload byte limits, regex-safe MongoDB lookups (`exactCi()`), strict Zod 4 schemas, and per-IP rate limits (optional Upstash Redis REST pipeline with automatic in-memory fallback).
 * **Small Car & Compact Vehicle Towing Support**:
-  * Dedicated Class I hitch specifications (1,000–1,500 lbs max gross trailer weight, 100–150 lbs tongue weight).
-  * Guidance on unbraked vs. braked trailer limits and transmission cooling for compact cars (Corolla, Civic, Impreza, Mazda3, Jetta, Elantra, etc.).
+  * Dedicated Class I hitch specifications (1,000–1,500 lbs max gross trailer weight, 100–150 lbs tongue weight) with unbraked vs. braked trailer and transmission cooling guidance (Corolla, Civic, Impreza, Mazda3, Jetta, Elantra, etc.).
 * **Feedback & Vehicle Inquiries System**:
-  * In-app feedback form with category selection, 5-star ratings, and auto-attached vehicle context.
-  * Persists directly to MongoDB Atlas (`Towing/contacts`) with graceful serverless logging fallback.
+  * Write-only `POST /api/contact` form with category selection, 5-star ratings, and auto-attached vehicle context persisting to MongoDB Atlas (`Towing/contacts`) with non-PII serverless logging fallback.
 
 ---
 
 ## Brand Coverage Matrix (30 Automakers)
 
-All 30 major automotive brands have complete, generation-accurate coverage in MongoDB Atlas (`Towing/capacities`):
+All 30 major automotive brands have generation-accurate coverage in MongoDB Atlas (`Towing/capacities`), with 674 core models across 23 makes also bundled in [`app/lib/data/vehicleData.ts`](app/lib/data/vehicleData.ts) for zero-config offline operation:
 
 | Brand Badge | Automaker | Verified Docs | Production Years | Key Models Included |
 | :---: | :--- | :---: | :---: | :--- |
@@ -195,39 +202,39 @@ All 30 major automotive brands have complete, generation-accurate coverage in Mo
 | <img src="https://img.shields.io/badge/Toyota-EB0A1E?style=flat-square&logo=toyota&logoColor=white" alt="Toyota" /> | **Toyota** | **270** | 2000–2026 | Tundra, Tacoma, Sequoia, 4Runner, Highlander, RAV4 |
 | <img src="https://img.shields.io/badge/Volkswagen-001E50?style=flat-square&logo=volkswagen&logoColor=white" alt="Volkswagen" /> | **Volkswagen** | **33** | 2000–2026 | Atlas, Touareg, Tiguan, Jetta, Golf |
 | <img src="https://img.shields.io/badge/Volvo-003057?style=flat-square&logo=volvo&logoColor=white" alt="Volvo" /> | **Volvo** | **71** | 2000–2026 | XC90, XC60, XC70, V90 Cross Country |
-| **Total Verified** | **All 30 Brands** | **2,510** | **2000–2026** | **0 Trim Mismatches / 100% Coverage** |
+| **Total Verified** | **All 30 Brands** | **2,528** | **2000–2026** | **0 Trim Mismatches · Generation-Accurate Coverage** |
 
 ---
 
 ## Architecture & 100% Offline Engine
 
 TowWise operates **100% offline** at runtime without relying on live government servers:
-- **Self-Hosted NHTSA vPIC Engine** (`app/lib/nhtsa/localVpicDatabase.ts`):
+- **Self-Hosted NHTSA vPIC Engine** ([`app/lib/nhtsa/localVpicDatabase.ts`](app/lib/nhtsa/localVpicDatabase.ts)):
   - Embedded World Manufacturer Identifier (WMI) registry covering 26+ makes and 70+ country codes.
   - 10th-character VIN model year map covering 1980 through 2039.
   - Vehicle Descriptor Section (VDS) pattern matcher for instant local identification.
-  - Direct integration with MongoDB `Towing/capacities` (2,510+ vehicles) and embedded fallback catalogs.
-  - **Zero runtime network calls** — eliminates API rate limits, latency, and government downtime.
+  - Direct integration with MongoDB `Towing/capacities` (2,510+ vehicles) and embedded fallback catalog ([`app/lib/data/vehicleData.ts`](app/lib/data/vehicleData.ts), 674 vehicles across 23 makes).
+  - **Zero runtime external VIN network calls** — eliminates API rate limits, latency, and government downtime.
 
 ---
 
 ## Tech Stack & Official Brand Palettes
 
 ### Frontend
-- **Framework (v4.0)**: [Next.js 16 App Router (Turbopack)](https://nextjs.org/) (`next@^16.5.0` — `#000000`) & [React 19](https://react.dev/) (`react@^19.3.1`), with `optimizePackageImports` (`@heroui/react`), `next/dynamic` code splitting, and ~1.5s Turbopack production builds
+- **Framework**: [Next.js 16 App Router (Turbopack)](https://nextjs.org/) (`next@^16.5.0` — `#000000`) & [React 19](https://react.dev/) (`react@^19.3.1`), with `optimizePackageImports` (`@heroui/react`), `next/dynamic` code splitting, and fast Turbopack production builds
 - **UI Library**: [HeroUI](https://heroui.com/) (`@heroui/react@^2.8.10` — `#000000`)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@3.4.19` — `#06B6D4`)
-- **Animations (v3.3)**: Reduced-motion CSS compositor keyframes (`@media (prefers-reduced-motion: no-preference)`) in [`app/globals.css`](app/globals.css) — zero third-party runtime motion JS
-- **Theming (v3.2)**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
-- **Internationalization (v3.2.1)**: Zero-dependency EN/ES `LocaleProvider` (`app/lib/i18n/`) across all primary & secondary views (wizards, scanner, advisors, compare, certificates, SVG micro-guides), with browser auto-detection, `localStorage` persistence, and automatic `/guides` video sync
-- **Tooling & Testing (v4.0)**: Native ESLint 9 flat config (`eslint.config.mjs` with `eslint-config-next/core-web-vitals` & React 19 Hook rules via `eslint .`), 7 calculation/guard/i18n unit test suites (`npm test`), live HTTP security + headless Chromium CDP smoke test (`npm run test:e2e`), and **0 `npm audit` vulnerabilities**
-- **Forms & Validation (v4.0)**: [React Hook Form](https://react-hook-form.com/) (`^7.92.0`) + [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) (`^5.9.2`) & [Zod 4](https://zod.dev/) (`^4.6.7` — `#3E67B1`)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) (`tailwindcss@^3.4.19` — `#06B6D4`)
+- **Animations**: Reduced-motion CSS compositor keyframes (`@media (prefers-reduced-motion: no-preference)`) in [`app/globals.css`](app/globals.css) — zero third-party runtime motion JS
+- **Theming**: [next-themes](https://github.com/pacocoursey/next-themes) (`next-themes@^0.4.6`) with semantic Light/Dark CSS tokens (`color-scheme: light dark`, `light-dark()` progressive enhancement, `.telemetry-stage` SVG viewports) and Signal Orange safety cautions
+- **Internationalization**: Zero-dependency EN/ES `LocaleProvider` ([`app/lib/i18n/`](app/lib/i18n/)) with 615 verified keys across all primary & secondary views, browser auto-detection, `localStorage` persistence, and automatic `/guides` video sync
+- **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) (`^7.92.0`), [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers) (`^5.9.2`), [Zod 4](https://zod.dev/) (`^4.6.7` — `#3E67B1`), and [react-hot-toast](https://react-hot-toast.com/) (`^2.6.1`)
+- **Tooling**: Native ESLint 9 flat config ([`eslint.config.mjs`](eslint.config.mjs) using `eslint-config-next/core-web-vitals` & React 19 Hook rules via `eslint .`), TypeScript 5, and **0 `npm audit` vulnerabilities**
 
 ### Backend & Data
 - **API Routes**: Next.js 16 App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
-- **API Hardening (v4.0)**: Shared zero-dependency `guardRequest()` ([`app/lib/utils/guard.ts`](app/lib/utils/guard.ts)) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, payload caps, escaped Mongo regex queries, and Zod 4 (`z.flattenError`) schemas
+- **API Hardening**: Shared zero-dependency [`guardRequest()`](app/lib/utils/guard.ts) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, streaming payload caps, escaped Mongo regex queries (`exactCi()`), and Zod 4 (`z.flattenError`) schemas
 - **VIN Engine**: 100% Offline Local US DOT NHTSA vPIC Engine (`#0284C7`)
-- **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose
+- **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose (`^8.24.12`)
 - **Maintenance**: Annual NHTSA vPIC Dataset Updater CLI (`npm run update-vpic`)
 
 ---
@@ -240,7 +247,11 @@ npm install
 ```
 
 ### 2. Configure Environment (Optional)
-TowWise works out-of-the-box with zero configuration using its embedded catalog. To connect to MongoDB Atlas, create `.env.local`:
+TowWise works out-of-the-box with zero configuration using its embedded catalog. To connect to MongoDB Atlas or enable optional cloud services, copy [`.env.example`](.env.example) to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
 
 ```bash
 # Vehicle Towing Capacities (Database: Towing, Collection: capacities)
@@ -253,17 +264,17 @@ FEEDBACK_DB_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net
 GEMINI_API_KEY=""
 
 # Optional: Distributed API rate limiter via Upstash Redis REST (falls back to per-instance in-memory when unset)
-UPSTASH_REDIS_REST_URL=""
-UPSTASH_REDIS_REST_TOKEN=""
+# UPSTASH_REDIS_REST_URL=""
+# UPSTASH_REDIS_REST_TOKEN=""
 
-# Optional: disable the per-IP API rate limiter (e.g. for `npm run benchmark`)
-RATE_LIMIT_DISABLED="1"
+# Optional: Set to 1 ONLY for local load testing (e.g. `RATE_LIMIT_DISABLED=1 npm run benchmark`)
+# RATE_LIMIT_DISABLED="1"
 ```
 
 > Feedback is write-only via `POST /api/contact`; read submissions directly in MongoDB Atlas (`Towing/contacts`).
 
-### 3. Verify Database Connection
-Run the diagnostic test script:
+### 3. Verify Database Connection (Optional)
+Run the diagnostic test script if `TOWING_URI` is configured:
 ```bash
 node scripts/test-mongo.mjs
 ```
@@ -274,6 +285,32 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Testing & Quality Verification
+
+Run the full local quality, security, and end-to-end verification suite:
+
+```bash
+# TypeScript strict type checking
+npx tsc --noEmit
+
+# ESLint 9 flat config (Next.js Core Web Vitals + React 19 Hook rules)
+npm run lint
+
+# 7 unit test suites (Towing, EV Range, Hitch Drop, WDH, Trim Simplifier, Guard/Upstash, 615-key EN/ES i18n)
+npm test
+
+# Production build (Next.js 16 Turbopack)
+npm run build
+
+# Live HTTP security checks + real Headless Chromium CDP UI, theme, i18n, lazy-chunk & CSP smoke test
+npm run test:e2e
+
+# Dependency vulnerability audit
+npm audit
+```
 
 ---
 
@@ -293,13 +330,13 @@ npm run seed
 
 ## Performance Benchmarks
 
-TowWise includes an automated high-concurrency performance benchmark suite verifying sub-25ms response times across all endpoints:
+TowWise includes an automated high-concurrency performance benchmark suite (`scripts/benchmark.mjs`) verifying low-latency responses across SSR and API endpoints:
 
 ```bash
-npm run benchmark
+RATE_LIMIT_DISABLED=1 npm run benchmark
 ```
 
-### Benchmark Results (Next.js 15 Production Engine)
+### Baseline Benchmark Results (MongoDB Atlas + Production Server)
 | Endpoint / Operation | Average Latency | P95 Latency | Concurrency / Load | Throughput | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Homepage UI Shell** | **1.89 ms** | 2.63 ms | Single / SSR | ~520 req/s | `200 OK` |
@@ -338,7 +375,7 @@ npm run sanitize-trims
 
 ## Disclaimer & Trademark Notice
 
-TowWise is an independent, community-driven information tool developed solely for informational and educational purposes. 
+TowWise is an independent, community-driven information tool developed solely for informational and educational purposes.
 
 - **Non-Affiliation**: TowWise is **not affiliated with, associated with, authorized by, endorsed by, or in any way officially connected with any automotive manufacturer, brand, or subsidiary** mentioned in this project (including but not limited to Ford, Chevrolet, Toyota, Honda, Subaru, Acura, Ram, GMC, Jeep, and others).
 - **Trademarks & Intellectual Property**: All product names, company names, logos, brand names, vehicle model names, trim designations, and registered trademarks belong exclusively to their respective owners. TowWise does not own, claim, or represent any rights, ownership, or licensing to these trademarks, patents, or intellectual property.
@@ -349,5 +386,4 @@ TowWise is an independent, community-driven information tool developed solely fo
 ## Authors & Development Note
 
 - [Anderson Torres](https://www.github.com/and3rsontorres)
-- **AI-Assisted Development (v1.2 → v3.0.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — progressing directly from `v1.2` straight to **`v3.0.0`** to unify the Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline interactive `/guides` hub, bilingual EN/ES launch media studio, and shared UI primitives.
-
+- **AI-Assisted Development (v1.2 → v4.0.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — advancing from `v1.2` to **`v3.0.0`** (Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline `/guides` hub, and bilingual launch media studio), through **`v3.1–v3.3`** (API hardening & optional Upstash Redis distributed rate limiting, Light/Dark semantic tokens, full 615-key EN/ES i18n, CSS compositor bundle diet, ESLint 9, and headless Chromium E2E testing), up to **`v4.0.0`** (Next.js 16.5 Turbopack, React 19, HeroUI 2.8, Zod 4.6, and zero `npm audit` vulnerabilities).
