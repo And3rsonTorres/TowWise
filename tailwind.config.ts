@@ -53,6 +53,7 @@ const config: Config = {
   darkMode: "class",
   plugins: [
     heroui({
+      defaultTheme: "light",
       themes: {
         dark: {
           colors: {
@@ -70,14 +71,22 @@ const config: Config = {
         light: {
           colors: {
             primary: {
-              DEFAULT: "#0D9488",
+              DEFAULT: "#0F766E",
               foreground: "#FFFFFF",
             },
             warning: {
-              DEFAULT: "#EA580C",
+              DEFAULT: "#C2410C",
               foreground: "#FFFFFF",
             },
-            focus: "#14B8A6",
+            danger: {
+              DEFAULT: "#BE123C",
+              foreground: "#FFFFFF",
+            },
+            success: {
+              DEFAULT: "#047857",
+              foreground: "#FFFFFF",
+            },
+            focus: "#0F766E",
           },
         },
       },

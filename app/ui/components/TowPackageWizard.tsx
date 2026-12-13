@@ -104,13 +104,13 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
 
   return (
     <div className="space-y-4 my-5">
-      <Card className="bg-surface/90 border border-edge-strong/80 shadow-2xl backdrop-blur-md">
+      <Card className="bg-surface border border-edge shadow-2xl rounded-2xl">
         <CardBody className="gap-4 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Chip color="primary" variant="flat" size="sm" className="font-bold text-xs">{t("wiz.badge")}</Chip>
-                <Chip color={summary.isExactMatch ? "success" : "warning"} variant="dot" size="sm" className="font-semibold text-xs">
+                <Chip color={summary.isExactMatch ? "success" : "warning"} variant="dot" size="sm" className="font-semibold text-xs text-ink">
                   {t("wiz.matchCount", { matched: summary.matchingTrims.length, total: summary.totalTrims })}
                 </Chip>
               </div>
@@ -118,11 +118,11 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" color="secondary" variant="flat" onPress={() => setIsScannerOpen(true)} className="font-semibold text-xs">
+              <Button size="sm" radius="full" color="primary" variant="solid" onPress={() => setIsScannerOpen(true)} className="font-bold text-xs px-4">
                 📷 {t("wiz.scanBtn")}
               </Button>
               {answeredEntries.length > 0 && (
-                <Button size="sm" variant="light" color="default" onPress={() => { setAnswers({}); setLastScan(null); }} className="text-xs text-ink-muted">
+                <Button size="sm" radius="lg" variant="flat" color="default" onPress={() => { setAnswers({}); setLastScan(null); }} className="text-xs font-semibold text-ink bg-surface-raised border border-edge-strong">
                   {t("wiz.resetFilters")}
                 </Button>
               )}
@@ -130,7 +130,7 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
           </div>
 
           {lastScan && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-700/60 text-xs text-emerald-700 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500 dark:border-emerald-700 text-xs text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
               <span>📷 <strong>{t("wiz.scanApplied")}</strong> {lastScan.summary}</span>
               {lastScan.payloadLbs && (
                 <Chip size="sm" color="success" variant="flat" className="font-bold">
@@ -151,7 +151,7 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
           )}
 
           {summary.nextQuestion && (
-            <div className="p-4 rounded-xl bg-surface-deep/75 border border-edge space-y-3">
+            <div className="p-4 rounded-xl bg-surface-deep border border-edge space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm sm:text-base font-bold text-ink">{t(QUESTION_KEYS[summary.nextQuestion.dimension].label)}</h3>
@@ -159,11 +159,11 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {summary.nextQuestion.isTechnical && (
-                    <Button size="sm" color="secondary" variant="bordered" onPress={() => setIsScannerOpen(true)} className="text-xs font-semibold h-7">
+                    <Button size="sm" radius="lg" color="primary" variant="bordered" onPress={() => setIsScannerOpen(true)} className="text-xs font-semibold h-8">
                       📷 {t("wiz.scanShort")}
                     </Button>
                   )}
-                  <Button size="sm" color="warning" variant="flat" onPress={() => selectOption(summary.nextQuestion!.dimension, "unsure")} className="text-xs font-semibold h-7">
+                  <Button size="sm" radius="lg" color="warning" variant="flat" onPress={() => selectOption(summary.nextQuestion!.dimension, "unsure")} className="text-xs font-semibold h-8">
                     {t("wiz.notSureBtn")}
                   </Button>
                 </div>
@@ -175,10 +175,10 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
                     key={opt.value}
                     type="button"
                     onClick={() => selectOption(summary.nextQuestion!.dimension, opt.value)}
-                    className="text-left p-3 rounded-xl bg-surface hover:bg-surface-raised border border-edge-strong/80 hover:border-sky-500 transition flex flex-col justify-between gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                    className="text-left p-3 rounded-xl bg-surface hover:bg-surface-raised border border-edge-strong hover:border-accent transition flex flex-col justify-between gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <span className="text-xs sm:text-sm font-bold text-ink leading-snug">{opt.value}</span>
-                    <div className="flex items-center justify-between text-[11px] text-ink-subtle">
+                    <div className="flex items-center justify-between text-xs text-ink-subtle">
                       <span>{opt.minCap === opt.maxCap ? fmt(opt.maxCap) : `${fmt(opt.minCap)} – ${fmt(opt.maxCap)}`}</span>
                       <span>{opt.count} {opt.count === 1 ? t("wiz.specSingle") : t("wiz.specPlural")}</span>
                     </div>
@@ -188,24 +188,24 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
             </div>
           )}
 
-          <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-edge-strong/80 space-y-3">
+          <div className="p-4 sm:p-5 rounded-2xl bg-surface-deep border border-edge-strong space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <span className="text-[11px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
+                <span className="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                   {summary.isExactMatch ? `✓ ${t("wiz.exactLimit")}` : `🛡️ ${t("wiz.safeDefault")}`}
                 </span>
                 <p className="text-3xl sm:text-4xl font-extrabold text-ink mt-1">{fmt(summary.conservativeMinCapacity)}</p>
               </div>
               {!summary.isExactMatch && (
                 <div className="sm:border-l sm:border-edge sm:pl-4">
-                  <span className="text-[11px] uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400 block">{t("wiz.potentialMax")}</span>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-teal-700 dark:text-teal-300 mt-1">{t("wiz.upTo", { wt: fmt(summary.potentialMaxCapacity) })}</p>
+                  <span className="text-xs uppercase tracking-wider font-bold text-accent block">{t("wiz.potentialMax")}</span>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-accent mt-1">{t("wiz.upTo", { wt: fmt(summary.potentialMaxCapacity) })}</p>
                 </div>
               )}
             </div>
 
             {localizedUpgradeSummary && (
-              <p className="text-xs sm:text-sm text-ink-muted bg-surface-raised/60 px-3 py-2 rounded-lg border border-edge-strong/60">💡 {localizedUpgradeSummary}</p>
+              <p className="text-xs sm:text-sm text-ink-muted bg-surface px-3.5 py-2.5 rounded-xl border border-edge">💡 {localizedUpgradeSummary}</p>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -214,7 +214,7 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <QuickGuideButton guideId="payload-trap" label={t("wiz.payloadGuide")} compact />
-                <Button size="sm" variant="bordered" color="default" onPress={() => setShowAllTable(!showAllTable)} className="text-xs font-semibold text-ink-muted border-edge-strong">
+                <Button size="sm" radius="lg" variant="bordered" color="default" onPress={() => setShowAllTable(!showAllTable)} className="text-xs font-semibold text-ink border-edge-strong bg-surface">
                   {showAllTable ? t("wiz.hideTable") : t("wiz.viewTable", { n: summary.matchingTrims.length, unit: summary.matchingTrims.length === 1 ? t("wiz.matchingSingle") : t("wiz.matchingPlural") })}
                 </Button>
               </div>
@@ -226,7 +226,7 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <caption className="sr-only">{vehicleTitle}</caption>
                 <thead>
-                  <tr className="bg-surface-deep/90 text-ink-muted border-b border-edge">
+                  <tr className="bg-surface-deep text-ink-muted border-b border-edge">
                     {TABLE_COL_KEYS.map((colKey, i) => (
                       <th key={colKey} scope="col" className={`px-3 py-2.5 font-bold ${i === 4 ? "text-right" : ""}`}>{t(colKey)}</th>
                     ))}

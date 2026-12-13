@@ -2,7 +2,7 @@
 import React, { useEffect, useReducer, createContext, useState } from "react";
 import dynamic from "next/dynamic";
 import { fetchTrims, processingVehicles, fetchingVehicle } from "@/app/lib/utils/VehicleUtils";
-import { Button, Select, SelectItem, Chip, Tabs, Tab, Card, CardBody } from "@heroui/react";
+import { Button, Select, SelectItem, Tabs, Tab, Card, CardBody } from "@heroui/react";
 import { CheckIcon } from "./CheckIcon";
 import { Vehicles, VehicleContextType, State, Action } from "@/app/lib/Types";
 import Loading from "./Loading";
@@ -167,11 +167,18 @@ export default function SearchBySelection() {
   };
 
   const renderValue = (items: any) => (
-    <div className="overflow-hidden flex flex-wrap gap-1">
+    <div className="flex items-center gap-1.5 min-w-0 max-w-full overflow-hidden">
       {items.map((item: any) => (
-        <Chip startContent={<CheckIcon size={16} />} color="success" variant="flat" key={item.key} size="sm" className="font-semibold text-emerald-700 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-500/50">
-          {item.textValue}
-        </Chip>
+        <span
+          key={item.key}
+          title={item.textValue}
+          className="inline-flex items-center gap-1.5 min-w-0 max-w-full text-sm font-semibold text-ink"
+        >
+          <span className="shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true">
+            <CheckIcon size={16} />
+          </span>
+          <span className="truncate">{item.textValue}</span>
+        </span>
       ))}
     </div>
   );
@@ -187,17 +194,29 @@ export default function SearchBySelection() {
 
   const availableYears = Object.keys(state.data?.makeMap || {}).sort((a, b) => Number(b) - Number(a));
   const steps = [
-    { label: t("select.year"), chipEmpty: t("select.year"), placeholder: t("select.pickYear"), value: state.year, options: availableYears, disabled: false, onChange: handleYearChange },
-    { label: t("select.make"), chipEmpty: t("select.make"), placeholder: t("select.pickMake"), value: state.make, options: state.makeOptions, disabled: !state.year || !state.makeOptions.length, onChange: handleMakeChange },
-    { label: t("select.model"), chipEmpty: t("select.model"), placeholder: t("select.pickModel"), value: state.model, options: state.modelOptions, disabled: !state.make || !state.modelOptions.length, onChange: handleModelChange },
-    { label: t("select.trim"), chipEmpty: t("select.trimOpt"), placeholder: t("select.pickTrim"), value: state.trim, options: state.trimOptions, disabled: !state.model || !state.trimOptions.length, onChange: handleTrimChange },
+    { label: t("select.year"), placeholder: t("select.pickYear"), value: state.year, options: availableYears, disabled: false, required: true, onChange: handleYearChange },
+    { label: t("select.make"), placeholder: t("select.pickMake"), value: state.make, options: state.makeOptions, disabled: !state.year || !state.makeOptions.length, required: true, onChange: handleMakeChange },
+    { label: t("select.model"), placeholder: t("select.pickModel"), value: state.model, options: state.modelOptions, disabled: !state.make || !state.modelOptions.length, required: true, onChange: handleModelChange },
+    { label: t("select.trimOpt"), placeholder: t("select.pickTrim"), value: state.trim, options: state.trimOptions, disabled: !state.model || !state.trimOptions.length, required: false, onChange: handleTrimChange },
   ];
 
   return (
     <VehicleContext.Provider value={{ state, dispatch }}>
       <div className="w-full max-w-4xl mx-auto px-4 mb-8">
         <div className="flex justify-center mb-6">
-          <Tabs selectedKey={activeTab} onSelectionChange={(key) => setActiveTab(String(key))} variant="solid" color="primary" size="lg" radius="full" className="shadow-xl">
+          <Tabs
+            selectedKey={activeTab}
+            onSelectionChange={(key) => setActiveTab(String(key))}
+            variant="solid"
+            color="primary"
+            size="lg"
+            radius="full"
+            className="shadow-xl"
+            classNames={{
+              tabList: "bg-surface border border-edge p-1",
+              tabContent: "text-ink-muted group-data-[selected=true]:text-primary-foreground font-semibold",
+            }}
+          >
             {LOOKUP_TABS.map((tab) => (
               <Tab key={tab.key} title={<div className="flex items-center gap-2"><span>{tab.icon}</span><span>{t(tab.labelKey)}</span></div>} />
             ))}
@@ -205,51 +224,60 @@ export default function SearchBySelection() {
         </div>
 
         {activeTab === "dropdown" && (
-          <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6 mb-8">
+          <Card className="bg-surface border border-edge shadow-2xl p-4 sm:p-6 mb-8 rounded-2xl">
             <CardBody className="gap-6">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🚗</span> {t("select.title")}</h2>
                 <p className="text-sm text-ink-muted mt-1">{t("select.subtitle")}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-edge text-xs">
-                <span className="text-ink-muted font-semibold mr-1">{t("select.steps")}</span>
-                {steps.map((s, idx) => (
-                  <React.Fragment key={s.label}>
-                    {idx > 0 && <span className="text-ink-subtle font-bold">→</span>}
-                    <Chip size="sm" variant={s.value ? "solid" : "bordered"} color={s.value ? "success" : "default"} className="font-medium">
-                      {s.value ? `${s.label.split(" /")[0]}: ${s.value}` : s.chipEmpty}
-                    </Chip>
-                  </React.Fragment>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {steps.map((s) => (
-                  <Select
-                    key={s.label}
-                    isRequired
-                    label={s.label}
-                    placeholder={s.placeholder}
-                    variant="bordered"
-                    color="primary"
-                    selectedKeys={s.value ? [s.value] : []}
-                    onChange={(e) => s.onChange(e.target.value)}
-                    isDisabled={s.disabled}
-                    renderValue={renderValue}
-                    classNames={DARK_SELECT_CLASSES}
-                  >
-                    {s.options.map((opt) => (
-                      <SelectItem key={opt} textValue={opt} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
-                        {opt}
-                      </SelectItem>
-                    ))}
-                  </Select>
+                  <div key={s.label} className="min-w-0">
+                    <Select
+                      isRequired={s.required}
+                      label={s.label}
+                      labelPlacement="outside"
+                      placeholder={s.placeholder}
+                      variant="bordered"
+                      color="primary"
+                      selectedKeys={s.value ? [s.value] : []}
+                      onChange={(e) => s.onChange(e.target.value)}
+                      isDisabled={s.disabled}
+                      renderValue={renderValue}
+                      classNames={DARK_SELECT_CLASSES}
+                      popoverProps={{
+                        classNames: {
+                          content: "bg-surface border border-edge-strong text-ink shadow-2xl rounded-xl",
+                        },
+                      }}
+                    >
+                      {s.options.map((opt) => (
+                        <SelectItem
+                          key={opt}
+                          textValue={opt}
+                          className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium"
+                          classNames={{ title: "whitespace-normal break-words leading-snug" }}
+                        >
+                          {opt}
+                        </SelectItem>
+                      ))}
+                    </Select>
+                  </div>
                 ))}
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <Button color="primary" isDisabled={!state.year || !state.make || !state.model || isSearching} isLoading={isSearching} className="flex-1 font-bold text-base py-6 tracking-wide shadow-lg" size="lg" variant="shadow" onPress={handleSearch}>
+                <Button
+                  color="primary"
+                  radius="full"
+                  isDisabled={!state.year || !state.make || !state.model || isSearching}
+                  isLoading={isSearching}
+                  className="flex-1 font-bold text-base py-6 tracking-wide shadow-lg text-white dark:text-slate-950"
+                  size="lg"
+                  variant="shadow"
+                  onPress={handleSearch}
+                >
                   {t("select.submit")}
                 </Button>
                 {(state.year || state.make || state.model || state.trim || state.selectedVehicle) && (
@@ -257,7 +285,8 @@ export default function SearchBySelection() {
                     color="default"
                     variant="flat"
                     size="lg"
-                    className="font-medium text-ink-muted hover:text-ink py-6 bg-surface-raised border border-edge-strong hover:bg-surface-raised"
+                    radius="full"
+                    className="font-semibold text-ink py-6 px-7 bg-surface-raised border border-edge-strong hover:border-primary"
                     onPress={() => {
                       handleYearChange("");
                       if (typeof window !== "undefined") window.history.replaceState({}, "", window.location.pathname);
@@ -268,7 +297,11 @@ export default function SearchBySelection() {
                 )}
               </div>
 
-              {searchError && <div className="p-4 bg-danger-900/30 border border-danger-700/50 rounded-xl text-danger-300 text-sm text-center">{searchError}</div>}
+              {searchError && (
+                <div role="alert" className="p-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-400 dark:border-rose-700 rounded-xl text-rose-800 dark:text-rose-200 text-sm font-medium text-center">
+                  {searchError}
+                </div>
+              )}
             </CardBody>
           </Card>
         )}

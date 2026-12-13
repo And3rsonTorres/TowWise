@@ -9,7 +9,7 @@ import { useLocale } from "@/app/lib/i18n";
 export default function Footer() {
   const { t } = useLocale();
   return (
-    <footer className="w-full flex flex-col justify-center items-center bg-canvas/90 backdrop-blur-md text-ink font-medium py-5 px-4 border-t border-edge">
+    <footer className="w-full flex flex-col justify-center items-center bg-canvas text-ink font-medium py-5 px-4 border-t border-edge">
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
         <Link href="/" className="text-ink-muted hover:text-accent transition-colors font-semibold">
           {t("footer.lookup")}

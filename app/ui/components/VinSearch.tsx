@@ -95,8 +95,8 @@ export default function VinSearch() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4">
-      <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6 mb-8">
-        <CardBody className="gap-4">
+      <Card className="bg-surface border border-edge shadow-2xl p-4 sm:p-6 mb-8 rounded-2xl">
+        <CardBody className="gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🔍</span> {t("vin.title")}</h2>
@@ -107,11 +107,12 @@ export default function VinSearch() {
             <Chip color="success" variant="flat" size="sm" className="self-start sm:self-auto font-semibold">{t("vin.offlineBadge")}</Chip>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div className="flex-1 min-w-0">
               <Input
                 type="text"
                 label={t("vin.label")}
+                labelPlacement="outside"
                 placeholder="e.g. 1FTFW1ED4MFB12345"
                 value={vin}
                 onChange={(e) => {
@@ -133,40 +134,40 @@ export default function VinSearch() {
                 errorMessage={error || undefined}
                 className="w-full font-mono tracking-wider text-base"
                 maxLength={17}
+                endContent={
+                  vin.length > 0 ? (
+                    <Chip size="sm" variant="flat" color={vin.length === 17 ? "success" : "default"} className="font-mono text-xs font-semibold shrink-0">
+                      {vin.length}/17
+                    </Chip>
+                  ) : null
+                }
                 classNames={{
-                  label: "text-ink-muted font-medium group-data-[filled=true]:text-ink",
-                  input: "text-ink font-mono tracking-wider text-base font-semibold",
-                  inputWrapper: "bg-surface-deep/50 border-edge-strong data-[hover=true]:border-primary",
+                  label: "text-ink-muted font-semibold text-xs pb-1",
+                  input: "text-ink font-mono tracking-wider text-base font-semibold placeholder:text-ink-subtle",
+                  inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary rounded-xl min-h-[48px]",
                   errorMessage: "aria-live-polite",
                 }}
               />
-              {vin.length > 0 && (
-                <div className="absolute right-3 top-3 z-10">
-                  <Chip size="sm" variant="flat" color={vin.length === 17 ? "success" : "default"} className="font-mono text-xs font-semibold">
-                    {vin.length}/17
-                  </Chip>
-                </div>
-              )}
             </div>
 
-            <Button color="default" variant="flat" size="lg" onPress={handlePasteClipboard} className="px-4 font-medium h-[56px] text-ink-muted hover:text-ink bg-surface-raised border border-edge-strong" title={t("vin.pasteTitle")}>
+            <Button color="default" variant="flat" size="lg" radius="lg" onPress={handlePasteClipboard} className="px-4 font-semibold h-[48px] text-ink bg-surface-raised border border-edge-strong hover:border-primary" title={t("vin.pasteTitle")}>
               📋 {t("vin.paste")}
             </Button>
-            <Button color="primary" size="lg" variant="shadow" onPress={() => handleDecode()} isDisabled={vin.length < 11 || loading} className="px-8 font-semibold h-[56px]">
+            <Button color="primary" size="lg" radius="full" variant="shadow" onPress={() => handleDecode()} isDisabled={vin.length < 11 || loading} className="px-8 font-bold h-[48px]">
               {loading ? <Spinner size="sm" color="current" /> : t("vin.decode")}
             </Button>
           </div>
 
           {vin.length >= 3 && (
-            <div className="p-3 bg-surface-deep/60 rounded-xl border border-edge text-xs">
-              <div className="text-ink-muted font-semibold mb-1 flex items-center justify-between">
+            <div className="p-3 bg-surface-deep rounded-xl border border-edge text-xs">
+              <div className="text-ink-muted font-semibold mb-1.5 flex items-center justify-between">
                 <span>{t("vin.breakdown")}</span>
                 {country && <span className="text-ink-muted">{country.flag} {t("vin.origin")} <strong>{t(country.key)}</strong></span>}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 {VIN_SEGMENTS.map((seg) => (
-                  <div key={seg.key} className={`p-1.5 border rounded ${seg.box}`}>
-                    <span className={`block text-[10px] uppercase ${seg.lbl}`}>{t(seg.key)}</span>
+                  <div key={seg.key} className={`p-1.5 border rounded-lg ${seg.box}`}>
+                    <span className={`block text-[11px] uppercase font-semibold ${seg.lbl}`}>{t(seg.key)}</span>
                     <span className={`font-bold ${seg.val}`}>{vin.slice(seg.slice[0], seg.slice[1]) || "..."}</span>
                   </div>
                 ))}
@@ -177,14 +178,14 @@ export default function VinSearch() {
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
             <span className="font-semibold">{t("vin.samples")}</span>
             {SAMPLE_VINS.map((s) => (
-              <Button key={s.vin} size="sm" variant="flat" className="bg-surface-raised/90 hover:bg-surface-raised text-ink-muted border border-edge-strong text-xs h-7" onPress={() => { setVin(s.vin); handleDecode(s.vin); }}>
+              <Button key={s.vin} size="sm" radius="lg" variant="flat" className="bg-surface-raised hover:border-primary text-ink border border-edge-strong text-xs h-8 font-medium" onPress={() => { setVin(s.vin); handleDecode(s.vin); }}>
                 {s.label}
               </Button>
             ))}
           </div>
 
           {decodedData && (
-            <div className="mt-4 p-5 rounded-xl bg-surface-raised/70 border border-edge-strong">
+            <div className="mt-4 p-5 rounded-2xl bg-surface-raised border border-edge-strong">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-strong pb-3 mb-4">
                 <div>
                   <span className="text-xs text-ink-muted uppercase font-bold tracking-wider">{t("vin.decodedHeading")}</span>

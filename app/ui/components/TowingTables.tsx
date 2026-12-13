@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { Chip, Button } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { Vehicles, Trim } from "../../lib/Types";
 
 const TrailerAdvisor = dynamic(() => import("./TrailerAdvisor"));
@@ -26,7 +26,7 @@ const SPEC_KEY_MAP: Record<string, MessageKey> = {
 };
 
 const capacityBadgeColor = (lbs: number) =>
-  lbs <= 2000 ? "bg-blue-600" : lbs <= 3500 ? "bg-emerald-600" : lbs <= 7500 ? "bg-teal-600" : lbs <= 10000 ? "bg-orange-600" : "bg-red-600";
+  lbs <= 2000 ? "bg-blue-700" : lbs <= 3500 ? "bg-emerald-700" : lbs <= 7500 ? "bg-teal-700" : lbs <= 10000 ? "bg-orange-700" : "bg-rose-700";
 
 const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
   const { t } = useLocale();
@@ -84,17 +84,17 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-surface/80 p-2 rounded-xl border border-edge">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 bg-surface p-2.5 rounded-2xl border border-edge shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           {toolbarActions.map((a) => (
-            <Button key={a.id} size="sm" variant="flat" color={a.color} onPress={a.onPress} className="text-xs font-semibold" startContent={<span>{a.icon}</span>}>
+            <Button key={a.id} size="sm" radius="lg" variant="flat" color={a.color} onPress={a.onPress} className="text-xs font-semibold" startContent={<span>{a.icon}</span>}>
               {a.label}
             </Button>
           ))}
         </div>
-        <div className="flex items-center gap-1 bg-surface-deep/60 p-1 rounded-lg border border-edge text-xs">
+        <div className="flex items-center gap-1 bg-surface-deep p-1 rounded-xl border border-edge text-xs">
           {(["lbs", "kg"] as const).map((u) => (
-            <Button key={u} size="sm" variant={unit === u ? "solid" : "light"} color={unit === u ? "primary" : "default"} onPress={() => setUnit(u)} className="h-7 text-xs font-semibold uppercase">
+            <Button key={u} size="sm" radius="lg" variant={unit === u ? "solid" : "light"} color={unit === u ? "primary" : "default"} onPress={() => setUnit(u)} className={`h-7 text-xs font-semibold uppercase ${unit === u ? "text-white dark:text-slate-950" : "text-ink-muted"}`}>
               {u}
             </Button>
           ))}
@@ -114,14 +114,13 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
             <div
               key={uniqueKey}
               style={{ animationDelay: `${trimIdx * 100}ms` }}
-              className="tw-card-enter shadow-2xl bg-surface/90 border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto backdrop-blur-md"
+              className="tw-card-enter shadow-2xl bg-surface border border-edge flex flex-col justify-center items-center rounded-2xl p-6 sm:p-8 my-6 mx-auto"
             >
               <div className="text-center w-full mb-6">
-                <span className="text-xs uppercase tracking-widest text-primary font-bold">{t("table.specsEyebrow")}</span>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink mt-1">{vehicleName}</h1>
-                <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-                  <h2 className="text-lg sm:text-xl font-semibold text-teal-700 dark:text-teal-300 px-4 py-1 bg-teal-500/15 rounded-full border border-teal-500/35">{TrimName}</h2>
-                  <Button size="sm" color="secondary" variant="flat" onPress={() => setIsSingleScannerOpen(true)} className="text-xs font-semibold">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink">{vehicleName}</h1>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3">
+                  <h2 className="text-base sm:text-lg font-semibold text-accent px-4 py-1 bg-teal-50 dark:bg-teal-950/60 rounded-full border border-teal-400 dark:border-teal-700">{TrimName}</h2>
+                  <Button size="sm" radius="full" color="primary" variant="solid" onPress={() => setIsSingleScannerOpen(true)} className="text-xs font-bold px-4 text-white dark:text-slate-950">
                     📷 {t("table.scanStickerV3")}
                   </Button>
                 </div>
@@ -134,22 +133,22 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
                     {entries.map(([key, value], index) => {
                       const displayKey = SPEC_KEY_MAP[key] ? t(SPEC_KEY_MAP[key]) : key;
                       return (
-                        <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-surface-raised/40" : "bg-surface-raised/20"}>
-                          <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm md:text-base font-semibold text-ink-muted border-b border-edge/60">
-                            <Chip size="sm" variant="flat" color="default" className="text-xs font-semibold bg-surface-raised text-ink-muted border border-edge-strong/60">{displayKey}</Chip>
+                        <tr key={`${uniqueKey}-${key}`} className={index % 2 === 0 ? "bg-surface" : "bg-surface-deep/60"}>
+                          <th scope="row" className="w-1/3 px-4 py-3.5 text-xs sm:text-sm font-bold text-ink-muted bg-surface-deep border-b border-edge">
+                            {displayKey}
                           </th>
-                          <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-ink border-b border-edge/60">
+                          <td className="w-2/3 px-4 py-3.5 text-xs sm:text-sm md:text-base text-ink border-b border-edge">
                             {key === "Max Towing Capacity" ? (
-                              <div className="flex items-center gap-3">
-                                <span className={`px-3 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-md text-ink ${capacityBadgeColor(Number(value) || 0)}`}>
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <span className={`px-3.5 py-1 rounded-full font-extrabold text-sm sm:text-base tracking-wide shadow-sm text-white ${capacityBadgeColor(Number(value) || 0)}`}>
                                   {formatWeight(Number(value) || 0, unit)}
                                 </span>
-                                <span className="text-xs text-ink-muted hidden sm:inline font-medium">{t("table.gtwUnit")}</span>
+                                <span className="text-xs text-ink-subtle font-medium">{t("table.gtwUnit")}</span>
                               </div>
                             ) : key === "Notes" ? (
                               <p className="text-xs sm:text-sm text-ink-muted leading-relaxed max-w-prose">{String(value)}</p>
                             ) : (
-                              <span className="text-ink-muted">{String(value)}</span>
+                              <span className="text-ink font-medium">{String(value)}</span>
                             )}
                           </td>
                         </tr>
@@ -159,8 +158,8 @@ const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
                 </table>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-edge/80 w-full text-center">
-                <a href="#feedback-section" className="text-xs text-ink-muted hover:text-blue-700 dark:text-blue-400 font-medium transition-colors inline-flex items-center gap-1">
+              <div className="mt-4 pt-3 border-t border-edge w-full text-center">
+                <a href="#feedback-section" className="text-xs text-ink-muted hover:text-accent font-semibold transition-colors inline-flex items-center gap-1 underline-offset-2 hover:underline">
                   💬 {t("table.feedbackPrompt", { vehicle: vehicleName })}
                 </a>
               </div>

@@ -403,11 +403,11 @@ export function PayloadTrapGuide() {
               {t("mg.trap.cab", { lbs: cabCargoLbs })}
             </div>
             <div className="h-full bg-slate-400 transition-all duration-300" style={{ width: `${Math.min(20, (wdhHardwareLbs / maxPayloadLbs) * 100)}%` }} />
-            <div className={`h-full transition-all duration-300 flex items-center justify-center text-[9px] font-extrabold truncate px-1 ${payloadOver > 0 ? "bg-rose-500 text-white" : "bg-teal-400 text-slate-950"}`} style={{ width: `${Math.min(100, (tongueLbs / maxPayloadLbs) * 100)}%` }}>
+            <div className={`h-full transition-all duration-300 flex items-center justify-center text-[10px] font-extrabold truncate px-1 ${payloadOver > 0 ? "bg-rose-700 text-white" : "bg-teal-400 text-slate-950"}`} style={{ width: `${Math.min(100, (tongueLbs / maxPayloadLbs) * 100)}%` }}>
               {t("mg.trap.tongue", { lbs: tongueLbs })}
             </div>
           </div>
-          <div className="mt-2 p-2.5 rounded-lg text-xs font-medium border bg-surface/80 border-edge-strong/80">
+          <div className="mt-2 p-2.5 rounded-xl text-xs font-medium border bg-surface border-edge-strong">
             {payloadOver > 0 ? (
               <span className="text-rose-700 dark:text-rose-300">
                 <strong>{t("mg.trap.triggeredPre")}</strong>{" "}

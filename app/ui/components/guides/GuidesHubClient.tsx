@@ -101,7 +101,7 @@ export default function GuidesHubClient() {
         <div className="pt-1 flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-lg shadow-teal-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             {t("guides.backBtn")}
           </Link>
@@ -116,7 +116,7 @@ export default function GuidesHubClient() {
             </h2>
             <p className="text-xs sm:text-sm text-ink-muted mt-0.5">{t("guides.microSub")}</p>
           </div>
-          <span className="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-[#0B2529] border border-teal-500/50 px-3 py-1 rounded-full">
+          <span className="text-xs font-mono font-bold text-accent bg-teal-50 dark:bg-teal-950/70 border border-teal-400 dark:border-teal-600 px-3 py-1 rounded-full">
             {t("guides.microBadge")}
           </span>
         </SurfacePanel>
@@ -132,33 +132,33 @@ export default function GuidesHubClient() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveGuide(id)}
-                className={`text-left p-3.5 rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
+                className={`text-left p-3.5 rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   selected
-                    ? "bg-teal-50/95 dark:bg-[#0B262B]/95 border-teal-500 dark:border-teal-400 text-ink shadow-md dark:shadow-black/40"
-                    : "bg-surface/95 border-edge text-ink-muted hover:border-edge-strong hover:text-ink"
+                    ? "bg-teal-50 dark:bg-teal-950/70 border-accent text-ink shadow-md dark:shadow-black/40"
+                    : "bg-surface border-edge text-ink-muted hover:border-edge-strong hover:text-ink"
                 }`}
               >
-                <div className="flex items-center justify-between text-[10px] font-mono mb-1">
+                <div className="flex items-center justify-between text-xs font-mono mb-1">
                   <span className="text-accent font-bold">{t("guides.guideNum", { n: idx + 1 })}</span>
                   <span className="text-ink-subtle">{t("guides.offline")}</span>
                 </div>
                 <span className="block text-sm font-bold leading-snug">{meta.shortLabel}</span>
-                <span className="block text-[11px] text-ink-subtle mt-1 line-clamp-1">{meta.toolContext}</span>
+                <span className="block text-xs text-ink-subtle mt-1 line-clamp-1">{meta.toolContext}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="bg-surface/95 border border-edge rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        <div className="bg-surface border border-edge rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
           <div className="border-b border-edge pb-3.5">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent">
               {currentMeta.durationLabel} · {currentMeta.toolContext}
             </span>
             <h3 className="text-lg sm:text-xl font-extrabold text-ink">{currentMeta.title}</h3>
             <p className="text-xs sm:text-sm text-ink-muted mt-1">{currentMeta.summary}</p>
           </div>
           <MicroGuideRenderer guideId={activeGuide} />
-          <div className="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/35 border border-teal-300 dark:border-teal-800/50 text-xs text-ink-muted">
+          <div className="p-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-400 dark:border-teal-700 text-xs text-ink-muted">
             <strong className="text-accent">{t("guides.ruleOfThumb")}</strong> {currentMeta.keyTakeaway}
           </div>
         </div>
@@ -172,15 +172,17 @@ export default function GuidesHubClient() {
             </h2>
             <p className="text-xs sm:text-sm text-ink-muted mt-0.5">{t("guides.videoSub")}</p>
           </div>
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-edge" role="group" aria-label={t("guides.narrationAria")}>
+          <div className="inline-flex items-center p-1 rounded-full bg-surface-deep border border-edge-strong" role="group" aria-label={t("guides.narrationAria")}>
             {(["en", "es"] as const).map((lang) => (
               <button
                 key={lang}
                 type="button"
                 aria-pressed={locale === lang}
                 onClick={() => setLocale(lang)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${
-                  locale === lang ? "bg-teal-500 text-slate-950 shadow" : "text-ink-muted hover:text-ink"
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  locale === lang
+                    ? "bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 shadow"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {lang === "en" ? "🇺🇸 English" : "🇲🇽 Español"}

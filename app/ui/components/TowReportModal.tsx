@@ -98,14 +98,14 @@ export default function TowReportModal({
             </ul>
           </div>
 
-          <p className="text-[11px] text-slate-500 italic pt-2">
+          <p className="text-xs text-ink-subtle italic pt-2">
             {t("rep.disclaimer")}
           </p>
         </ModalBody>
 
         <ModalFooter className="flex justify-between items-center">
-          <Button variant="light" color="default" onPress={onClose} size="sm">{t("rep.close")}</Button>
-          <Button color="primary" onPress={() => window.print()} size="sm" startContent={<span>🖨️</span>}>{t("rep.printBtn")}</Button>
+          <Button variant="flat" color="default" radius="lg" onPress={onClose} size="sm" className="font-semibold text-ink bg-surface-raised border border-edge-strong">{t("rep.close")}</Button>
+          <Button color="primary" radius="full" onPress={() => window.print()} size="sm" className="font-bold px-4" startContent={<span>🖨️</span>}>{t("rep.printBtn")}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>

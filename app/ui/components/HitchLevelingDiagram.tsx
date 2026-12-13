@@ -374,7 +374,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                         />
                         <span className="text-ink-subtle text-xs">{t("hitch.advUnit")}</span>
                       </div>
-                      <span className="text-[10px] text-slate-500 block mt-0.5">{g.tip}</span>
+                      <span className="text-xs text-ink-subtle block mt-0.5">{g.tip}</span>
                     </div>
                   ))}
                   <div className="sm:col-span-2 flex justify-end">

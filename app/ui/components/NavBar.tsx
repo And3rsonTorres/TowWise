@@ -20,8 +20,8 @@ export default function NavBar() {
   const { t } = useLocale();
 
   return (
-    <header className="sticky top-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-edge shadow-md shadow-black/10 dark:shadow-black/30">
-      <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-canvas border-b border-edge shadow-md shadow-black/10 dark:shadow-black/30">
+      <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
         <HomeIcon />
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -38,17 +38,17 @@ export default function NavBar() {
                     <Link
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
-                      className={`relative inline-flex items-center px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
+                      className={`relative inline-flex items-center px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
                         isActive
-                          ? "bg-teal-500/15 text-accent border border-teal-500/40"
-                          : "text-ink-muted hover:text-ink hover:bg-surface-raised/80 border border-transparent"
+                          ? "bg-teal-50 dark:bg-teal-950/70 text-accent border border-accent"
+                          : "text-ink-muted hover:text-ink hover:bg-surface-raised border border-transparent"
                       }`}
                     >
                       <span>{t(item.key)}</span>
                       {isActive && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-teal-500 dark:bg-teal-400"
+                          className="absolute inset-x-3 -bottom-[11px] h-[2px] rounded-full bg-teal-700 dark:bg-teal-400"
                         />
                       )}
                     </Link>

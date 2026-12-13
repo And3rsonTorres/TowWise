@@ -56,8 +56,8 @@ export default function AutoCompleteSearch() {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 mb-8">
-      <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-6">
-        <CardBody className="gap-4">
+      <Card className="bg-surface border border-edge shadow-2xl p-4 sm:p-6 rounded-2xl">
+        <CardBody className="gap-5">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>⚡</span> {t("auto.title")}</h2>
             <p className="text-sm text-ink-muted mt-1">
@@ -65,15 +65,16 @@ export default function AutoCompleteSearch() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pb-1 border-b border-edge/80">
+          <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-edge">
             <span className="text-xs text-ink-muted font-semibold mr-1">{t("auto.category")}</span>
             {CATEGORIES.map((cat) => (
               <Button
                 key={cat.id}
                 size="sm"
+                radius="full"
                 variant={selectedCategory === cat.id ? "solid" : "flat"}
                 color={selectedCategory === cat.id ? "primary" : "default"}
-                className={`text-xs h-7 rounded-full font-medium ${selectedCategory === cat.id ? "font-bold shadow" : "bg-surface-raised text-ink-muted hover:text-ink border border-edge-strong"}`}
+                className={`text-xs h-8 font-semibold ${selectedCategory === cat.id ? "shadow" : "bg-surface-raised text-ink border border-edge-strong hover:border-primary"}`}
                 onPress={() => { warm(); setSelectedCategory(cat.id); setSelectedVehicle(null); }}
               >
                 {cat.icon} {t(cat.key)}
@@ -85,6 +86,7 @@ export default function AutoCompleteSearch() {
             <Input
               type="text"
               label={t("auto.label")}
+              labelPlacement="outside"
               placeholder={t("auto.placeholder")}
               value={query}
               onFocus={warm}
@@ -111,13 +113,13 @@ export default function AutoCompleteSearch() {
                     <button
                       key={`${v.Year}-${v.Make}-${v.Model}-${idx}`}
                       onClick={() => { setSelectedVehicle(v); setQuery(`${v.Year} ${v.Make} ${v.Model}`); }}
-                      className="w-full text-left p-3.5 hover:bg-surface-raised/80 transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                      className="w-full text-left p-3.5 hover:bg-surface-raised transition-colors flex items-center justify-between gap-4 cursor-pointer"
                     >
-                      <div>
-                        <p className="text-ink font-semibold text-base">{v.Year} {v.Make} {v.Model}</p>
+                      <div className="min-w-0">
+                        <p className="text-ink font-semibold text-base truncate">{v.Year} {v.Make} {v.Model}</p>
                         <p className="text-xs text-ink-muted">{t("auto.trims", { n: v.Trim.length })}</p>
                       </div>
-                      <Chip color="primary" variant="flat" size="sm" className="font-bold">
+                      <Chip color="primary" variant="flat" size="sm" className="font-bold shrink-0">
                         {t("auto.upTo", { lbs: Math.max(0, ...v.Trim.map((tr) => tr["Max Towing Capacity"] || 0)).toLocaleString() })}
                       </Chip>
                     </button>
@@ -133,8 +135,9 @@ export default function AutoCompleteSearch() {
               <Button
                 key={term}
                 size="sm"
+                radius="lg"
                 variant="flat"
-                className="bg-surface-raised/90 hover:bg-surface-raised text-ink-muted border border-edge-strong text-xs h-7"
+                className="bg-surface-raised hover:border-primary text-ink border border-edge-strong text-xs h-8 font-medium"
                 onPress={async () => {
                   setQuery(term);
                   const list = await loadCatalog().catch(() => [] as Vehicles[]);

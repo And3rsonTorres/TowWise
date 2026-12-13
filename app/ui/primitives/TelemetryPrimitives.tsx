@@ -31,29 +31,30 @@ export const DARK_MODAL_CLASSES = {
 } as const;
 
 export const DARK_INPUT_CLASSES = {
-  label: "text-ink-muted font-medium",
-  input: "text-ink font-bold text-base",
-  inputWrapper: "bg-surface-deep/75 border-edge-strong data-[hover=true]:border-primary",
-  description: "text-[10px] text-ink-subtle",
+  label: "text-ink-muted font-semibold text-xs",
+  input: "text-ink font-semibold text-base placeholder:text-ink-subtle",
+  inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary rounded-xl",
+  description: "text-xs text-ink-subtle",
 } as const;
 
 export const DARK_SELECT_CLASSES = {
-  label: "text-ink-muted font-medium group-data-[filled=true]:text-ink",
-  value: "text-ink font-semibold",
+  label: "text-ink-muted font-semibold text-xs pb-1",
+  value: "text-ink font-semibold truncate",
+  innerWrapper: "min-w-0",
   trigger:
-    "bg-surface-deep/75 border-edge-strong data-[hover=true]:border-primary data-[focus=true]:border-primary text-ink",
-  popoverContent: "bg-surface border border-edge-strong text-ink shadow-2xl",
+    "bg-surface-deep border-edge-strong data-[hover=true]:border-primary data-[focus=true]:border-primary text-ink rounded-xl min-h-[46px]",
+  popoverContent: "bg-surface border border-edge-strong text-ink shadow-2xl rounded-xl",
 } as const;
 
 import { SurfacePanel } from "./CorePrimitives";
 export { SurfacePanel };
 
 const TILE_TONES = {
-  default: "bg-surface-raised/65 border-edge-strong/80",
-  dark: "bg-surface/90 border-edge",
-  deep: "bg-surface-deep/85 border-edge",
-  emerald: "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800/60",
-  teal: "bg-teal-50/90 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700/60",
+  default: "bg-surface-raised border-edge-strong",
+  dark: "bg-surface border-edge",
+  deep: "bg-surface-deep border-edge",
+  emerald: "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-400 dark:border-emerald-700",
+  teal: "bg-teal-50 dark:bg-teal-950/60 border-teal-400 dark:border-teal-700",
 } as const;
 
 export function MetricTile({
@@ -81,11 +82,11 @@ export function MetricTile({
 }) {
   return (
     <div
-      className={`${TILE_TONES[tone]} ${size === "sm" ? "p-2.5 rounded-lg" : "p-3 rounded-xl"} border ${
+      className={`${TILE_TONES[tone]} ${size === "sm" ? "p-2.5 rounded-xl" : "p-3.5 rounded-xl"} border ${
         align === "center" ? "text-center" : ""
       }`}
     >
-      <span className={`text-[11px] uppercase tracking-wider font-bold block ${labelClass}`}>
+      <span className={`text-xs uppercase tracking-wider font-bold block ${labelClass}`}>
         {label}
       </span>
       <p className={`${size === "sm" ? "text-base sm:text-lg font-black" : "text-xl font-extrabold"} mt-0.5 ${valueClass}`}>
@@ -93,11 +94,11 @@ export function MetricTile({
         {unit && <span className="text-xs font-normal text-ink-muted ml-1">{unit}</span>}
       </p>
       {badge && (
-        <Chip color={badge.color} variant="flat" size="sm" className="mt-1 text-[10px] h-5">
+        <Chip color={badge.color} variant="flat" size="sm" className="mt-1 text-xs h-5 font-semibold">
           {badge.text}
         </Chip>
       )}
-      {sub && <span className="text-[11px] text-ink-muted block mt-1 font-medium">{sub}</span>}
+      {sub && <span className="text-xs text-ink-muted block mt-1 font-medium">{sub}</span>}
     </div>
   );
 }
@@ -118,7 +119,7 @@ export function NumberFieldCard({
   helper: string;
 }) {
   return (
-    <div className="bg-surface-deep/75 p-3 rounded-lg border border-edge">
+    <div className="bg-surface-deep p-3 rounded-xl border border-edge">
       <label className="text-xs font-semibold text-ink-muted block mb-1">{label}</label>
       <Input
         type="number"
@@ -127,9 +128,9 @@ export function NumberFieldCard({
         size="sm"
         value={value.toString()}
         onChange={(e) => onChange(Math.max(min, parseInt(e.target.value, 10) || min))}
-        classNames={{ input: "text-ink font-bold", inputWrapper: "bg-surface border-edge-strong" }}
+        classNames={{ input: "text-ink font-bold", inputWrapper: "bg-surface border-edge-strong rounded-xl" }}
       />
-      <span className="text-[10px] text-ink-subtle mt-1 block">{helper}</span>
+      <span className="text-xs text-ink-subtle mt-1 block">{helper}</span>
     </div>
   );
 }
@@ -241,10 +242,11 @@ export function GaugeProgressCard({
           </div>
           <p className="text-xs text-ink-muted mt-1 leading-relaxed">{advice}</p>
         </div>
-        <div className="w-full sm:w-44 shrink-0">
+        <div className="w-full sm:w-48 shrink-0 space-y-1">
+          <label className="block text-xs font-semibold text-ink-muted">{inputLabel}</label>
           <Input
             type="number"
-            label={inputLabel}
+            aria-label={inputLabel}
             description={inputDescription}
             value={inputValue.toString()}
             onChange={(e) => onInputChange(Math.max(inputMin, parseInt(e.target.value, 10) || inputMin))}

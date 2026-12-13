@@ -198,9 +198,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
             color="primary"
             className="w-full"
             classNames={{
-              tabList: "bg-surface-deep/70 border border-edge p-1 rounded-xl w-full flex",
-              cursor: "bg-primary shadow-lg",
-              tab: "text-ink-muted data-[selected=true]:text-ink font-semibold text-xs sm:text-sm py-2",
+              tabList: "bg-surface-deep border border-edge p-1.5 rounded-2xl w-full flex flex-wrap gap-1",
+              cursor: "bg-primary shadow-md rounded-xl",
+              tab: "font-semibold text-xs sm:text-sm py-2 px-3 flex-1 min-w-[140px]",
+              tabContent: "text-ink-muted group-data-[selected=true]:text-white dark:group-data-[selected=true]:text-slate-950",
             }}
           >
             <Tab key="compatibility" title={t("advisor.tab1")}>

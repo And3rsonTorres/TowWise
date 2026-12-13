@@ -25,9 +25,9 @@ const FEEDBACK_TYPES: { key: string; labelKey: MessageKey }[] = [
 ];
 
 const FIELD_CLASSES = {
-  label: "text-ink-muted font-medium group-data-[filled=true]:text-ink",
-  input: "text-ink font-medium text-base",
-  inputWrapper: "bg-surface-deep/50 border-edge-strong data-[hover=true]:border-primary",
+  label: "text-ink-muted font-semibold text-xs pb-1",
+  input: "text-ink font-medium text-base placeholder:text-ink-subtle",
+  inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary rounded-xl",
 };
 
 const TOAST_OPTS = { duration: 4000, position: "bottom-center" as const };
@@ -73,30 +73,39 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
 
   return (
     <div id="feedback-section" className="w-full max-w-2xl mx-auto px-4 my-12">
-      <Card className="bg-surface/80 border border-edge shadow-2xl backdrop-blur-md p-4 sm:p-8">
+      <Card className="bg-surface border border-edge shadow-2xl p-4 sm:p-8 rounded-2xl">
         <CardBody>
           <div className="text-center mb-6">
-            <span className="text-xs uppercase tracking-widest text-primary font-bold">{t("contact.eyebrow")}</span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink mt-1">{t("contact.title")}</h2>
-            <p className="text-sm text-ink-muted mt-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink">{t("contact.title")}</h2>
+            <p className="text-sm text-ink-muted mt-1.5">
               {t("contact.subtitle")}
             </p>
           </div>
 
           {vehicleContext && (vehicleContext.Make || vehicleContext.Model) && (
-            <div className="mb-4 p-3 bg-teal-500/10 border border-teal-500/30 rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-700 dark:text-teal-200">
+            <div className="mb-4 p-3 bg-teal-50 dark:bg-teal-950/60 border border-teal-400 dark:border-teal-700 rounded-xl flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-teal-900 dark:text-teal-200">
                 <span>📌</span>
                 <span>{t("contact.referencing")} <strong>{vehicleContext.Year} {vehicleContext.Make} {vehicleContext.Model} {vehicleContext.Trim || ""}</strong></span>
               </div>
-              <Button size="sm" variant="light" color="primary" className="h-6 text-xs" onPress={() => { setClearedContext(initialVehicleContext ?? null); onClearVehicleContext?.(); }}>
+              <Button size="sm" radius="lg" variant="light" color="primary" className="h-7 text-xs font-semibold" onPress={() => { setClearedContext(initialVehicleContext ?? null); onClearVehicleContext?.(); }}>
                 {t("contact.clearContext")}
               </Button>
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <Select label={t("contact.category")} placeholder={t("contact.categoryPh")} variant="bordered" color="primary" selectedKeys={[feedbackType]} onChange={(e) => setFeedbackType(e.target.value)} className="text-base" classNames={DARK_SELECT_CLASSES}>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <Select
+              label={t("contact.category")}
+              labelPlacement="outside"
+              placeholder={t("contact.categoryPh")}
+              variant="bordered"
+              color="primary"
+              selectedKeys={[feedbackType]}
+              onChange={(e) => setFeedbackType(e.target.value)}
+              className="text-base"
+              classNames={DARK_SELECT_CLASSES}
+            >
               {FEEDBACK_TYPES.map((ft) => (
                 <SelectItem key={ft.key} textValue={t(ft.labelKey)} className="text-ink data-[hover=true]:bg-surface-raised data-[hover=true]:text-ink font-medium">
                   {t(ft.labelKey)}
@@ -109,26 +118,30 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
                 { name: "Name", type: "text", label: t("contact.name"), placeholder: t("contact.namePh"), autoComplete: "name" },
                 { name: "Email", type: "email", label: t("contact.email"), placeholder: "name@example.com", autoComplete: "email" },
               ] as const).map((f) => (
-                <Input
-                  key={f.name}
-                  type={f.type}
-                  label={f.label}
-                  placeholder={f.placeholder}
-                  id={f.name}
-                  autoComplete={f.autoComplete}
-                  variant="bordered"
-                  isInvalid={!!errors[f.name]}
-                  errorMessage={errors[f.name]?.message}
-                  color={errors[f.name] ? "danger" : "primary"}
-                  {...register(f.name)}
-                  className="w-full text-base"
-                  classNames={FIELD_CLASSES}
-                />
+                <div key={f.name} className="space-y-1.5">
+                  <label htmlFor={f.name} className="block text-xs font-semibold text-ink-muted">
+                    {f.label}
+                  </label>
+                  <Input
+                    type={f.type}
+                    aria-label={f.label}
+                    placeholder={f.placeholder}
+                    id={f.name}
+                    autoComplete={f.autoComplete}
+                    variant="bordered"
+                    isInvalid={!!errors[f.name]}
+                    errorMessage={errors[f.name]?.message}
+                    color={errors[f.name] ? "danger" : "primary"}
+                    {...register(f.name)}
+                    className="w-full text-base"
+                    classNames={FIELD_CLASSES}
+                  />
+                </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/40 border border-edge">
-              <span id="rating-label" className="text-xs sm:text-sm text-ink-muted font-medium">{t("contact.ratingLabel")}</span>
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-deep border border-edge">
+              <span id="rating-label" className="text-xs sm:text-sm text-ink-muted font-semibold">{t("contact.ratingLabel")}</span>
               <div role="radiogroup" aria-labelledby="rating-label" className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -137,7 +150,7 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
                     role="radio"
                     aria-checked={rating === star}
                     onClick={() => setRating(rating === star ? undefined : star)}
-                    className="text-xl transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                    className="w-8 h-8 text-xl transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg flex items-center justify-center"
                     aria-label={star === 1 ? t("contact.starSingle", { n: star }) : t("contact.starPlural", { n: star })}
                   >
                     {rating && rating >= star ? "⭐" : "☆"}
@@ -146,21 +159,26 @@ const ContactForm: React.FC<ContactFormProps> = ({ initialVehicleContext, onClea
               </div>
             </div>
 
-            <Textarea
-              label={t("contact.message")}
-              id="Message"
-              variant="bordered"
-              placeholder={feedbackType === "missing_vehicle" ? t("contact.missingPh") : t("contact.messagePh")}
-              isInvalid={!!errors.Message}
-              errorMessage={errors.Message?.message}
-              color={errors.Message ? "danger" : "primary"}
-              {...register("Message")}
-              minRows={4}
-              className="w-full text-base"
-              classNames={FIELD_CLASSES}
-            />
+            <div className="space-y-1.5">
+              <label htmlFor="Message" className="block text-xs font-semibold text-ink-muted">
+                {t("contact.message")}
+              </label>
+              <Textarea
+                aria-label={t("contact.message")}
+                id="Message"
+                variant="bordered"
+                placeholder={feedbackType === "missing_vehicle" ? t("contact.missingPh") : t("contact.messagePh")}
+                isInvalid={!!errors.Message}
+                errorMessage={errors.Message?.message}
+                color={errors.Message ? "danger" : "primary"}
+                {...register("Message")}
+                minRows={4}
+                className="w-full text-base"
+                classNames={FIELD_CLASSES}
+              />
+            </div>
 
-            <Button type="submit" color="primary" className="w-full font-bold text-base py-6 shadow-lg" size="lg" variant="shadow" isLoading={isSubmitting}>
+            <Button type="submit" color="primary" radius="full" className="w-full font-bold text-base py-6 shadow-lg text-white dark:text-slate-950" size="lg" variant="shadow" isLoading={isSubmitting}>
               {isSubmitting ? "..." : t("contact.submit")}
             </Button>
           </form>
