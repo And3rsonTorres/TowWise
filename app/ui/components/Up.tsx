@@ -1,53 +1,50 @@
 /**
- * A React component that renders a "Scroll to Top" button that appears when the user scrolls down the page.
- * The button is fixed to the bottom right corner of the screen and has a smooth scrolling animation when clicked.
- * The button is only visible when the user has scrolled down at least 75 pixels.
+ * Renders a floating "Scroll to Top" button once the user scrolls past the header/lookup fold.
+ * Uses semantic theme tokens, bespoke TowIcons, passive scroll observation, and respects
+ * prefers-reduced-motion for both scroll behavior and entry/hover motion.
  */
 "use client";
-import React, { useState, useEffect } from "react";
+
+import React, { useSyncExternalStore } from "react";
 import { Button, Tooltip } from "@heroui/react";
+import { TowIcon } from "../primitives/TowIcons";
+import { usePrefersReducedMotion } from "../primitives/hooks";
 import { useLocale } from "@/app/lib/i18n";
+
+const SCROLL_THRESHOLD_PX = 240;
+
+function subscribeScroll(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("scroll", onStoreChange, { passive: true });
+  return () => window.removeEventListener("scroll", onStoreChange);
+}
+
+function getScrolledPastThreshold(): boolean {
+  return typeof window !== "undefined" ? window.scrollY >= SCROLL_THRESHOLD_PX : false;
+}
 
 export default function Up() {
   const { t } = useLocale();
-  const [visible, setVisible] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
+  const visible = useSyncExternalStore(subscribeScroll, getScrolledPastThreshold, () => false);
+
+  if (!visible) return null;
 
   const scrollUp = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
   };
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setVisible(window.scrollY >= 75);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
-    <div
-      className={`fixed bottom-5 right-5 ${visible ? "visible" : "hidden"} hover:-translate-y-1 hover:scale-110`}
-    >
-      <Tooltip content={t("nav.scrollTop")}>
+    <div className="tw-scroll-top no-print fixed bottom-5 right-5 z-30">
+      <Tooltip content={t("nav.scrollTop")} color="foreground" placement="left">
         <Button
           isIconOnly
           aria-label={t("nav.scrollTop")}
-          onClick={scrollUp}
+          onPress={scrollUp}
           radius="full"
+          className="h-11 w-11 min-w-11 rounded-full bg-surface/95 backdrop-blur-md text-accent border border-edge-strong hover:border-accent hover:bg-surface-raised shadow-md transition-colors motion-safe:hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="w-12 h-12 animate-pin rounded-full"
-          >
-            <path
-              fillRule="evenodd"
-              d="M11.47 7.72a.75.75 0 011.06 0l7.5 7.5a.75.75 0 11-1.06 1.06L12 9.31l-6.97 6.97a.75.75 0 01-1.06-1.06l7.5-7.5z"
-              clipRule="evenodd"
-            />
-          </svg>{" "}
+          <TowIcon name="arrowUp" size={20} />
         </Button>
       </Tooltip>
     </div>

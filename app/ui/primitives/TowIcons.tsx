@@ -45,7 +45,8 @@ export type TowIconName =
   | "video"
   | "download"
   | "clock"
-  | "book";
+  | "book"
+  | "arrowUp";
 
 interface IconGeometry {
   fillLayer?: React.ReactNode;
@@ -392,6 +393,15 @@ const ICON_GEOMETRY: Record<TowIconName, IconGeometry> = {
       <>
         <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21V5.5z" />
         <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21V5.5z" />
+      </>
+    ),
+  },
+  arrowUp: {
+    fillLayer: <path d="M12 6.5 6.5 12h11L12 6.5z" />,
+    strokes: (
+      <>
+        <path d="M12 18.5V6.5" />
+        <path d="m6.5 12 5.5-5.5 5.5 5.5" />
       </>
     ),
   },
