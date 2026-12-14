@@ -79,12 +79,12 @@ const QUESTION_META: Record<
   },
   towPackage: {
     label: "5. Factory Tow Package",
-    helperText: "Check your window sticker / glovebox RPO codes or scan with V3 Camera.",
+    helperText: "Check your window sticker / glovebox RPO codes or scan with the Camera Scanner.",
     isTechnical: true,
   },
   axleRatio: {
     label: "6. Rear Axle Ratio",
-    helperText: "Listed on your driver door-jamb sticker (AXLE code) or scan with V3 Camera.",
+    helperText: "Listed on your driver door-jamb sticker (AXLE code) or scan with the Camera Scanner.",
     isTechnical: true,
   },
 };

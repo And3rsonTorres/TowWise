@@ -31,18 +31,20 @@ import {
   statusToChipColor,
 } from "../primitives/TelemetryPrimitives";
 
+import { TowIcon, type TowIconName } from "../primitives/TowIcons";
+
 interface TrailerAdvisorProps {
   maxTowingCapacity: number;
   vehicleName: string;
   scannedPayloadLbs?: number;
 }
 
-const TRAILER_CATEGORIES: { titleKey: MessageKey; rangeKey: MessageKey; exKey: MessageKey; minWeight: number; maxWeight: number; icon: string }[] = [
-  { titleKey: "advisor.cat1.title", rangeKey: "advisor.cat1.range", exKey: "advisor.cat1.ex", minWeight: 500, maxWeight: 2000, icon: "🚤" },
-  { titleKey: "advisor.cat2.title", rangeKey: "advisor.cat2.range", exKey: "advisor.cat2.ex", minWeight: 2001, maxWeight: 3500, icon: "🏕️" },
-  { titleKey: "advisor.cat3.title", rangeKey: "advisor.cat3.range", exKey: "advisor.cat3.ex", minWeight: 3501, maxWeight: 5000, icon: "🚙" },
-  { titleKey: "advisor.cat4.title", rangeKey: "advisor.cat4.range", exKey: "advisor.cat4.ex", minWeight: 5001, maxWeight: 10000, icon: "🚐" },
-  { titleKey: "advisor.cat5.title", rangeKey: "advisor.cat5.range", exKey: "advisor.cat5.ex", minWeight: 10001, maxWeight: 30000, icon: "🚛" },
+const TRAILER_CATEGORIES: { titleKey: MessageKey; rangeKey: MessageKey; exKey: MessageKey; minWeight: number; maxWeight: number; icon: TowIconName }[] = [
+  { titleKey: "advisor.cat1.title", rangeKey: "advisor.cat1.range", exKey: "advisor.cat1.ex", minWeight: 500, maxWeight: 2000, icon: "boat" },
+  { titleKey: "advisor.cat2.title", rangeKey: "advisor.cat2.range", exKey: "advisor.cat2.ex", minWeight: 2001, maxWeight: 3500, icon: "camper" },
+  { titleKey: "advisor.cat3.title", rangeKey: "advisor.cat3.range", exKey: "advisor.cat3.ex", minWeight: 3501, maxWeight: 5000, icon: "suv" },
+  { titleKey: "advisor.cat4.title", rangeKey: "advisor.cat4.range", exKey: "advisor.cat4.ex", minWeight: 5001, maxWeight: 10000, icon: "trailer" },
+  { titleKey: "advisor.cat5.title", rangeKey: "advisor.cat5.range", exKey: "advisor.cat5.ex", minWeight: 10001, maxWeight: 30000, icon: "heavyTruck" },
 ];
 
 const HITCH_KEY_MAP = {
@@ -147,12 +149,12 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
   ];
 
   return (
-    <div className="w-full max-w-4xl mx-auto my-8 px-4">
-      <Card className="bg-surface/85 border border-edge shadow-2xl backdrop-blur-md">
+    <div className="w-full">
+      <Card className="bg-surface border border-edge shadow-md rounded-2xl">
         <CardHeader className="flex flex-col items-start gap-1 pb-2">
           <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">⚖️</span>
+            <div className="flex items-center gap-2.5">
+              <TowIcon name="scale" size={22} className="text-accent" />
               <h3 className="text-xl md:text-2xl font-bold text-ink">{t("advisor.title")}</h3>
             </div>
             <Chip color="primary" variant="flat" size="sm" className="hidden sm:flex font-semibold">
@@ -241,7 +243,7 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-semibold text-ink flex items-center gap-2 text-sm">
-                              <span>{cat.icon}</span>
+                              <TowIcon name={cat.icon} size={17} className="text-accent" />
                               <span>{t(cat.titleKey)}</span>
                             </span>
                             <Chip size="sm" color={full ? "success" : partial ? "warning" : "danger"} variant="flat">
@@ -262,7 +264,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
               <div className="space-y-5 pt-3">
                 <SurfacePanel>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <h4 className="text-base font-bold text-ink">🎯 {t("advisor.tongueRange")}</h4>
+                    <h4 className="text-base font-bold text-ink flex items-center gap-2">
+                      <TowIcon name="target" size={18} className="text-accent" />
+                      <span>{t("advisor.tongueRange")}</span>
+                    </h4>
                     <div className="flex items-center gap-2">
                       <QuickGuideButton guideId="tongue-sway" label={t("advisor.swayGuide")} compact />
                       <Chip color={statusToChipColor(tongue.status)} variant="flat" size="sm" className="font-semibold">
@@ -280,7 +285,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
 
                 <SurfacePanel>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-base font-bold text-ink">🔩 {t("advisor.hitchReq")}: {hitchLabelLoc}</h4>
+                    <h4 className="text-base font-bold text-ink flex items-center gap-2">
+                      <TowIcon name="hitch" size={18} className="text-accent" />
+                      <span>{t("advisor.hitchReq")}: {hitchLabelLoc}</span>
+                    </h4>
                     <Chip color="primary" variant="flat" size="sm" className="font-semibold">{hitchRecvLoc}</Chip>
                   </div>
                   <p className="text-xs text-ink-muted leading-relaxed mb-4">{hitchDescLoc}</p>
@@ -295,7 +303,12 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
             <Tab key="payload" title={t("advisor.tab3")}>
               <div className="space-y-5 pt-3">
                 <GaugeProgressCard
-                  title={`📦 ${t("advisor.payloadTitle")}`}
+                  title={
+                    <span className="inline-flex items-center gap-2">
+                      <TowIcon name="cargo" size={18} className="text-accent" />
+                      <span>{t("advisor.payloadTitle")}</span>
+                    </span>
+                  }
                   statusText={payloadBadgeLoc}
                   statusColor={statusToChipColor(payload.status)}
                   advice={payloadAdviceLoc}
@@ -331,9 +344,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                       <NumberFieldCard key={f.label} {...f} />
                     ))}
                   </div>
-                  <div className="mt-3 p-2.5 bg-blue-50 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800/40 rounded-lg text-xs text-blue-700 dark:text-blue-200 flex items-center justify-between">
-                    <span>
-                      🔗 {t("advisor.tongueSynced")} <strong className="text-ink">{tongue.recommendedTongueWeight.toLocaleString()} lbs</strong>
+                  <div className="mt-3 p-2.5 bg-blue-50 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800/40 rounded-lg text-xs text-blue-700 dark:text-blue-200 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <TowIcon name="link" size={14} />
+                      <span>{t("advisor.tongueSynced")} <strong className="text-ink">{tongue.recommendedTongueWeight.toLocaleString()} lbs</strong></span>
                     </span>
                     <span className="text-[10px] text-blue-700 dark:text-blue-300">{t("advisor.syncedFromTabs")}</span>
                   </div>
@@ -347,7 +361,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
                     <div>
                       <h4 className="text-base font-bold text-ink flex flex-wrap items-center gap-2">
-                        <span>📐 {t("advisor.ballMountReq")}</span>
+                        <span className="inline-flex items-center gap-2">
+                          <TowIcon name="ruler" size={18} className="text-accent" />
+                          <span>{t("advisor.ballMountReq")}</span>
+                        </span>
                         <Chip color={statusToChipColor(hitchDrop.mountType)} variant="flat" size="sm" className="font-bold text-sm">
                           {mountNameLoc}
                         </Chip>
@@ -420,7 +437,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
                       <div>
                         <h5 className="text-sm font-bold text-ink flex items-center gap-2">
-                          <span>⚪ {t("advisor.hitchBallSize")}</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <TowIcon name="hitchBall" size={16} className="text-accent" />
+                            <span>{t("advisor.hitchBallSize")}</span>
+                          </span>
                           <Chip size="sm" variant="flat" color="primary" className="font-bold text-xs">{t("advisor.ballActive", { size: activeBallSize })}</Chip>
                         </h5>
                         <p className="text-xs text-ink-muted mt-0.5">
@@ -452,7 +472,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                           >
                             <div>
                               <div className="flex justify-between items-start gap-1 mb-1.5">
-                                <span className="text-xs font-bold text-ink group-hover:text-teal-700 dark:text-teal-200 transition-colors">⚪ {t(`advisor.ball.${bk}.label` as MessageKey)}</span>
+                                <span className="text-xs font-bold text-ink group-hover:text-teal-700 dark:text-teal-200 transition-colors inline-flex items-center gap-1.5">
+                                  <TowIcon name="hitchBall" size={14} className="text-accent" />
+                                  <span>{t(`advisor.ball.${bk}.label` as MessageKey)}</span>
+                                </span>
                                 {(isRec || isSelected) && (
                                   <Chip size="sm" color="primary" variant={isRec ? "solid" : "flat"} className="text-[10px] font-bold h-5 px-1">
                                     {isRec ? t("advisor.recommended") : t("advisor.selected")}
@@ -474,8 +497,9 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                               </div>
                             </div>
                             {underrated && isSelected && (
-                              <div className="mt-2.5 p-1.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-700 dark:text-rose-200 font-medium">
-                                ⚠️ {t("advisor.underrated", { max: opt.maxGrossWeightLbs.toLocaleString(), gtw: trailerWeight.toLocaleString() })}
+                              <div className="mt-2.5 p-1.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-700 dark:text-rose-200 font-medium flex items-start gap-1.5">
+                                <TowIcon name="alert" size={13} className="mt-0.5" />
+                                <span>{t("advisor.underrated", { max: opt.maxGrossWeightLbs.toLocaleString(), gtw: trailerWeight.toLocaleString() })}</span>
                               </div>
                             )}
                           </div>
@@ -484,8 +508,9 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                     </div>
                   </div>
 
-                  <div className="mt-4 p-3 bg-surface/80 rounded-xl border border-edge-strong text-xs text-ink-muted leading-relaxed">
-                    💡 <strong>{t("advisor.howToMeasureLabel")}</strong> {t("advisor.howToMeasureText")}
+                  <div className="mt-4 p-3 bg-surface/80 rounded-xl border border-edge-strong text-xs text-ink-muted leading-relaxed flex items-start gap-2">
+                    <TowIcon name="bulb" size={15} className="text-accent mt-0.5" />
+                    <span><strong>{t("advisor.howToMeasureLabel")}</strong> {t("advisor.howToMeasureText")}</span>
                   </div>
                 </SurfacePanel>
               </div>

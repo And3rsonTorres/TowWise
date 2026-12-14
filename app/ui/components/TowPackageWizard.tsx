@@ -8,6 +8,7 @@ import { StickerScanResult } from "@/app/lib/utils/OemTowCodes";
 import dynamic from "next/dynamic";
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { formatWeight } from "../primitives/hooks";
+import { TowIcon } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 const CameraTowScanner = dynamic(() => import("./CameraTowScanner"));
@@ -15,6 +16,7 @@ const CameraTowScanner = dynamic(() => import("./CameraTowScanner"));
 interface TowPackageWizardProps {
   vehicle: Vehicles;
   unit: "lbs" | "kg";
+  externalScan?: StickerScanResult | null;
   onResolvedChange?: (resolved: { activeCapacity: number; selectedTrim: Trim; scannedPayloadLbs?: number }) => void;
 }
 
@@ -44,41 +46,67 @@ const TABLE_COL_KEYS: MessageKey[] = [
   "wiz.col.maxTow",
 ];
 
-function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWizardProps) {
+function TowPackageWizardInner({ vehicle, unit, externalScan, onResolvedChange }: TowPackageWizardProps) {
   const { t } = useLocale();
   const [answers, setAnswers] = useState<WizardAnswers>({});
   const [showAllTable, setShowAllTable] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const [lastScan, setLastScan] = useState<StickerScanResult | null>(null);
+  const [localScan, setLocalScan] = useState<StickerScanResult | null>(null);
+  const [dismissedExternalScan, setDismissedExternalScan] = useState<StickerScanResult | null>(null);
 
-  const summary = useMemo(() => simplifyVehicleTrims(vehicle.Trim || [], answers), [vehicle.Trim, answers]);
+  const activeScan = localScan ?? (externalScan && externalScan !== dismissedExternalScan ? externalScan : null);
+
+  const scanDerivedAnswers = useMemo<WizardAnswers>(() => {
+    if (!activeScan) return {};
+    const baseQuestions = simplifyVehicleTrims(vehicle.Trim || [], {}).questions;
+    const findOpt = (dim: QuestionDimension, pred: (v: string) => boolean) =>
+      baseQuestions.find((q) => q.dimension === dim)?.options.find((o) => pred(o.value))?.value;
+    const derived: WizardAnswers = {};
+    if (activeScan.axleRatio) {
+      const m = findOpt("axleRatio", (v) => v.toLowerCase().includes(activeScan.axleRatio!.toLowerCase()));
+      if (m) derived.axleRatio = m;
+    }
+    if (activeScan.towPackageName) {
+      const hint = activeScan.towPackageName.toLowerCase();
+      const m = findOpt(
+        "towPackage",
+        (v) =>
+          v.toLowerCase().includes(hint) ||
+          (activeScan.rpoCodes || []).some((c) => v.toUpperCase().includes(c.toUpperCase()))
+      );
+      if (m) derived.towPackage = m;
+    }
+    return derived;
+  }, [activeScan, vehicle.Trim]);
+
+  const effectiveAnswers = useMemo<WizardAnswers>(
+    () => ({ ...scanDerivedAnswers, ...answers }),
+    [scanDerivedAnswers, answers]
+  );
+
+  const summary = useMemo(
+    () => simplifyVehicleTrims(vehicle.Trim || [], effectiveAnswers),
+    [vehicle.Trim, effectiveAnswers]
+  );
 
   useEffect(() => {
     if (!onResolvedChange || !summary.matchingTrims.length) return;
     const conservativeTrim = summary.matchingTrims.toSorted((a, b) => a.capacity - b.capacity)[0]?.raw || vehicle.Trim[0];
-    onResolvedChange({ activeCapacity: summary.conservativeMinCapacity, selectedTrim: conservativeTrim, scannedPayloadLbs: lastScan?.payloadLbs });
-  }, [summary.conservativeMinCapacity, summary.matchingTrims, lastScan?.payloadLbs, onResolvedChange, vehicle.Trim]);
+    onResolvedChange({ activeCapacity: summary.conservativeMinCapacity, selectedTrim: conservativeTrim, scannedPayloadLbs: activeScan?.payloadLbs });
+  }, [summary.conservativeMinCapacity, summary.matchingTrims, activeScan?.payloadLbs, onResolvedChange, vehicle.Trim]);
 
   const fmt = (lbs: number) => formatWeight(lbs, unit);
   const selectOption = (dim: QuestionDimension, value: string) => setAnswers((p) => ({ ...p, [dim]: value }));
-  const clearAnswer = (dim: QuestionDimension) => setAnswers(({ [dim]: _, ...rest }) => rest);
+  const clearAnswer = (dim: QuestionDimension) => {
+    setAnswers(({ [dim]: _, ...rest }) => rest);
+    if (scanDerivedAnswers[dim]) {
+      setLocalScan(null);
+      if (externalScan) setDismissedExternalScan(externalScan);
+    }
+  };
 
   const handleScanApplied = (result: StickerScanResult) => {
-    setLastScan(result);
-    const next: WizardAnswers = { ...answers };
-    const findOpt = (dim: QuestionDimension, pred: (v: string) => boolean) =>
-      summary.questions.find((q) => q.dimension === dim)?.options.find((o) => pred(o.value))?.value;
-
-    if (result.axleRatio) {
-      const m = findOpt("axleRatio", (v) => v.toLowerCase().includes(result.axleRatio!.toLowerCase()));
-      if (m) next.axleRatio = m;
-    }
-    if (result.towPackageName) {
-      const hint = result.towPackageName.toLowerCase();
-      const m = findOpt("towPackage", (v) => v.toLowerCase().includes(hint) || (result.rpoCodes || []).some((c) => v.toUpperCase().includes(c.toUpperCase())));
-      if (m) next.towPackage = m;
-    }
-    setAnswers(next);
+    setLocalScan(result);
   };
 
   const localizedUpgradeSummary = useMemo(() => {
@@ -99,12 +127,12 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
       : t("wiz.upgradeDepends", { lbs: maxStr });
   }, [summary, t]);
 
-  const answeredEntries = Object.entries(answers) as [QuestionDimension, string][];
+  const answeredEntries = Object.entries(effectiveAnswers) as [QuestionDimension, string][];
   const vehicleTitle = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
 
   return (
-    <div className="space-y-4 my-5">
-      <Card className="bg-surface border border-edge shadow-2xl rounded-2xl">
+    <div className="space-y-4">
+      <Card className="bg-surface border border-edge shadow-md rounded-2xl">
         <CardBody className="gap-4 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -114,27 +142,38 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
                   {t("wiz.matchCount", { matched: summary.matchingTrims.length, total: summary.totalTrims })}
                 </Chip>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-ink mt-1.5">{vehicleTitle}</h2>
+              <h3 className="text-lg sm:text-xl font-bold text-ink mt-1.5">{t("result.refineTitle")}</h3>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" radius="full" color="primary" variant="solid" onPress={() => setIsScannerOpen(true)} className="font-bold text-xs px-4">
-                📷 {t("wiz.scanBtn")}
-              </Button>
               {answeredEntries.length > 0 && (
-                <Button size="sm" radius="lg" variant="flat" color="default" onPress={() => { setAnswers({}); setLastScan(null); }} className="text-xs font-semibold text-ink bg-surface-raised border border-edge-strong">
+                <Button
+                  size="sm"
+                  radius="full"
+                  variant="flat"
+                  color="default"
+                  onPress={() => {
+                    setAnswers({});
+                    setLocalScan(null);
+                    if (externalScan) setDismissedExternalScan(externalScan);
+                  }}
+                  className="rounded-full text-xs font-semibold text-ink bg-surface-raised border border-edge-strong"
+                >
                   {t("wiz.resetFilters")}
                 </Button>
               )}
             </div>
           </div>
 
-          {lastScan && (
+          {activeScan && (
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500 dark:border-emerald-700 text-xs text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
-              <span>📷 <strong>{t("wiz.scanApplied")}</strong> {lastScan.summary}</span>
-              {lastScan.payloadLbs && (
+              <span className="inline-flex items-center gap-2">
+                <TowIcon name="camera" size={15} />
+                <span><strong>{t("wiz.scanApplied")}</strong> {activeScan.summary}</span>
+              </span>
+              {activeScan.payloadLbs && (
                 <Chip size="sm" color="success" variant="flat" className="font-bold">
-                  {t("wiz.payloadSynced", { lbs: lastScan.payloadLbs.toLocaleString() })}
+                  {t("wiz.payloadSynced", { lbs: activeScan.payloadLbs.toLocaleString() })}
                 </Chip>
               )}
             </div>
@@ -159,11 +198,11 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {summary.nextQuestion.isTechnical && (
-                    <Button size="sm" radius="lg" color="primary" variant="bordered" onPress={() => setIsScannerOpen(true)} className="text-xs font-semibold h-8">
-                      📷 {t("wiz.scanShort")}
+                    <Button size="sm" radius="full" color="primary" variant="bordered" startContent={<TowIcon name="camera" size={14} />} onPress={() => setIsScannerOpen(true)} className="rounded-full text-xs font-semibold h-8">
+                      {t("wiz.scanShort")}
                     </Button>
                   )}
-                  <Button size="sm" radius="lg" color="warning" variant="flat" onPress={() => selectOption(summary.nextQuestion!.dimension, "unsure")} className="text-xs font-semibold h-8">
+                  <Button size="sm" radius="full" color="warning" variant="flat" onPress={() => selectOption(summary.nextQuestion!.dimension, "unsure")} className="rounded-full text-xs font-semibold h-8">
                     {t("wiz.notSureBtn")}
                   </Button>
                 </div>
@@ -191,8 +230,9 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
           <div className="p-4 sm:p-5 rounded-2xl bg-surface-deep border border-edge-strong space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
-                <span className="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
-                  {summary.isExactMatch ? `✓ ${t("wiz.exactLimit")}` : `🛡️ ${t("wiz.safeDefault")}`}
+                <span className="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1.5">
+                  <TowIcon name={summary.isExactMatch ? "checkCircle" : "shield"} size={14} />
+                  <span>{summary.isExactMatch ? t("wiz.exactLimit") : t("wiz.safeDefault")}</span>
                 </span>
                 <p className="text-3xl sm:text-4xl font-extrabold text-ink mt-1">{fmt(summary.conservativeMinCapacity)}</p>
               </div>
@@ -205,7 +245,10 @@ function TowPackageWizardInner({ vehicle, unit, onResolvedChange }: TowPackageWi
             </div>
 
             {localizedUpgradeSummary && (
-              <p className="text-xs sm:text-sm text-ink-muted bg-surface px-3.5 py-2.5 rounded-xl border border-edge">💡 {localizedUpgradeSummary}</p>
+              <p className="text-xs sm:text-sm text-ink-muted bg-surface px-3.5 py-2.5 rounded-xl border border-edge flex items-start gap-2">
+                <TowIcon name="bulb" size={16} className="text-accent mt-0.5" />
+                <span>{localizedUpgradeSummary}</span>
+              </p>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">

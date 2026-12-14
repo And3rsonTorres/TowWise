@@ -4,7 +4,8 @@ const { heroui } = require("@heroui/react");
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx,mjs}",
+    "./node_modules/@heroui/react/node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx,mjs}",
   ],
   theme: {
     extend: {
@@ -43,10 +44,6 @@ const config: Config = {
           850: "#0F172A",
           800: "#162033",
         },
-      },
-      backgroundImage: {
-        LightModeBG: "url('/assets/aiden-frazier-EKNVOn3zWUw-unsplash.jpg')",
-        DarkModeBG: "url('/assets/eugene-chystiakov-Iib52-P3NO4-unsplash.jpg')",
       },
     },
   },

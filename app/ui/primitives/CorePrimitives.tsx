@@ -72,7 +72,7 @@ export function PillTabStrip<T extends string | number>({
         <button
           type="button"
           onClick={playToggle.onToggle}
-          className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface-raised text-ink border border-edge-strong hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-surface-raised text-ink border border-edge-strong hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {playToggle.isPlaying ? playToggle.pauseLabel : playToggle.playLabel}
         </button>
@@ -129,7 +129,7 @@ import { useLocale } from "@/app/lib/i18n";
 export function ErrorFallback({ title, detail, onReset }: { title?: string; detail?: string; onReset: () => void }) {
   const { t } = useLocale();
   return (
-    <div role="alert" className="mx-auto my-16 max-w-lg rounded-2xl border border-edge bg-surface p-8 text-center text-ink shadow-2xl">
+    <div role="alert" className="mx-auto my-16 max-w-lg rounded-2xl border border-edge bg-surface p-8 text-center text-ink shadow-md">
       <p className="text-xs font-semibold uppercase tracking-widest text-accent">{t("err.kicker")}</p>
       <h1 className="mt-2 text-2xl font-bold text-ink">{title || t("err.title")}</h1>
       <p className="mt-2 text-sm text-ink-muted">{detail || t("err.detail")}</p>

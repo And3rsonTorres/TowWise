@@ -32,8 +32,9 @@ export const DARK_MODAL_CLASSES = {
 
 export const DARK_INPUT_CLASSES = {
   label: "text-ink-muted font-semibold text-xs",
-  input: "text-ink font-semibold text-base placeholder:text-ink-subtle",
-  inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary rounded-xl",
+  input: "bg-transparent text-ink font-semibold text-base placeholder:text-ink-subtle",
+  inputWrapper:
+    "bg-surface-deep border-edge-strong data-[hover=true]:border-primary group-data-[focus=true]:border-primary rounded-2xl min-h-[48px] px-3.5",
   description: "text-xs text-ink-subtle",
 } as const;
 
@@ -42,8 +43,8 @@ export const DARK_SELECT_CLASSES = {
   value: "text-ink font-semibold truncate",
   innerWrapper: "min-w-0",
   trigger:
-    "bg-surface-deep border-edge-strong data-[hover=true]:border-primary data-[focus=true]:border-primary text-ink rounded-xl min-h-[46px]",
-  popoverContent: "bg-surface border border-edge-strong text-ink shadow-2xl rounded-xl",
+    "bg-surface-deep border-edge-strong data-[hover=true]:border-primary data-[focus=true]:border-primary text-ink rounded-2xl min-h-[48px] px-3.5",
+  popoverContent: "bg-surface border border-edge-strong text-ink shadow-lg rounded-2xl",
 } as const;
 
 import { SurfacePanel } from "./CorePrimitives";
@@ -128,7 +129,7 @@ export function NumberFieldCard({
         size="sm"
         value={value.toString()}
         onChange={(e) => onChange(Math.max(min, parseInt(e.target.value, 10) || min))}
-        classNames={{ input: "text-ink font-bold", inputWrapper: "bg-surface border-edge-strong rounded-xl" }}
+        classNames={{ input: "bg-transparent text-ink font-bold", inputWrapper: "bg-surface border-edge-strong rounded-2xl" }}
       />
       <span className="text-xs text-ink-subtle mt-1 block">{helper}</span>
     </div>
@@ -212,7 +213,7 @@ export function GaugeProgressCard({
   footerLeft,
   footerRight,
 }: {
-  title: string;
+  title: React.ReactNode;
   statusText: string;
   statusColor: ChipTone;
   advice: string;

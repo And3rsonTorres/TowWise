@@ -48,7 +48,7 @@ export default function QuickGuideButton({
       </button>
 
       <dialog ref={dialogRef} aria-labelledby={titleId} className="tow-guide-dialog w-full" {...({ closedby: "any" } as Record<string, string>)}>
-        <div className="bg-surface border border-edge-strong rounded-2xl shadow-2xl shadow-black/30 dark:shadow-black/70 overflow-hidden flex flex-col max-h-[88dvh]">
+        <div className="bg-surface border border-edge-strong rounded-2xl shadow-lg overflow-hidden flex flex-col max-h-[88dvh]">
           <div className="px-5 py-4 bg-surface-deep border-b border-edge flex items-start justify-between gap-4">
             <div>
               <span className="text-xs uppercase tracking-[0.14em] font-bold text-accent block">

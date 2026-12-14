@@ -4,6 +4,7 @@ const en = {
   // Navigation & Chrome
   "nav.lookup": "Lookup",
   "nav.guides": "Guides",
+  "nav.feedback": "Feedback",
   "nav.tagline": "Towing Telemetry",
   "nav.primaryLabel": "Primary",
   "nav.switchLang": "Switch language to Spanish",
@@ -16,8 +17,10 @@ const en = {
   "hero.line2": "TowWise",
   "hero.line3": "Where Towing",
   "hero.line4": "Gets SIMPLE",
+  "hero.headlinePre": "Verify Towing Limits",
+  "hero.headlineAccent": "with Confidence",
   "hero.subtitle":
-    "Verify factory towing limits, scan door-jamb payload and RPO stickers, simulate WDH hitch leveling, and decode 17-digit VINs — 100% offline.",
+    "Look up factory ratings, check door-jamb payload, and model hitch balance — 100% offline.",
   "hero.pill1.lead": "80%",
   "hero.pill1.text": "Continuous Safety Margin",
   "hero.pill2.lead": "3-Tier",
@@ -27,14 +30,21 @@ const en = {
   "hero.pill4.lead": "Offline",
   "hero.pill4.text": "VIN Decoder & PWA",
 
+  // Recent Lookups
+  "recent.label": "Recent:",
+  "recent.clear": "Clear",
+
   // Lookup Tabs & Selector
   "tab.dropdown": "Vehicle Selector",
   "tab.autocomplete": "Quick Search",
   "tab.vin": "US VIN Decoder",
   "select.title": "Select Vehicle by Specifications",
-  "select.subtitle": "Choose your vehicle's model year, manufacturer make, model, and trim package.",
+  "select.subtitle": "Choose your year, make, and model — towing specs load automatically.",
   "select.steps": "Selection Steps:",
   "select.loadingCatalog": "Loading vehicle towing catalog...",
+  "select.autoLoading": "Loading specs for {vehicle}...",
+  "select.readyHint": "Specs update automatically as soon as Year, Make, and Model are selected.",
+  "select.reset": "Reset",
   "select.year": "1. Year",
   "select.make": "2. Make",
   "select.model": "3. Model",
@@ -70,7 +80,7 @@ const en = {
   // VIN Decoder
   "vin.title": "US & Canadian VIN Decoder",
   "vin.subtitle": "Enter a 17-character VIN to decode specifications offline using our built-in US DOT NHTSA vPIC database.",
-  "vin.offlineBadge": "⚡ 100% Offline Engine",
+  "vin.offlineBadge": "100% Offline Engine",
   "vin.label": "17-Character VIN",
   "vin.paste": "Paste",
   "vin.pasteTitle": "Paste from clipboard",
@@ -104,14 +114,14 @@ const en = {
   // Results & Towing Tables
   "table.noTrims": "No trim specifications found for this vehicle. Please try another selection or request via the contact form.",
   "table.scanSticker": "Scan Door Sticker",
-  "table.scanStickerV3": "Scan Sticker (V3)",
+  "table.scanStickerV3": "Scan Sticker",
   "table.share": "Share Link",
-  "table.exportCert": "Export Tow Certificate",
+  "table.exportCert": "Export Certificate",
   "table.compare": "Add to Compare",
   "table.compareCount": "Compare ({n})",
   "table.specsEyebrow": "Vehicle Specifications",
   "table.gtwUnit": "(Gross Trailer Weight)",
-  "table.feedbackPrompt": "Have a question or missing trim for this {vehicle}? Submit feedback below!",
+  "table.feedbackPrompt": "Have a question or missing trim for this {vehicle}? Report a spec or send feedback",
   "table.shareToast": "Shareable link copied to clipboard!",
   "table.compareLimitToast": "You can compare up to 3 vehicles at once.",
   "table.compareAddedToast": "Added {vehicle} to comparison!",
@@ -122,12 +132,23 @@ const en = {
   "table.spec.MaxTowing": "Max Towing Capacity",
   "table.spec.Notes": "Notes",
 
+  // Result Summary Header
+  "result.safeLimitLabel": "Safe 80% Tow Limit",
+  "result.safeLimitSub": "20% cooling & braking buffer",
+  "result.maxRatedLabel": "Max Rated Capacity",
+  "result.maxRatedSubExact": "Matched factory specification",
+  "result.maxRatedSubRange": "Safe minimum · up to {max}",
+  "result.hitchClassLabel": "Recommended Hitch",
+  "result.refineTitle": "Refine Your Trim & Tow Package",
+  "result.reportSpec": "Report spec or missing trim",
+  "result.unitToggleAria": "Weight display unit",
+
   // Tow Package Wizard
   "wiz.badge": "Smart Package Finder",
   "wiz.matchCount": "{matched} of {total} configs match",
-  "wiz.scanBtn": "Scan Sticker / Hitch (V3)",
+  "wiz.scanBtn": "Scan Sticker / Hitch",
   "wiz.resetFilters": "Reset Filters",
-  "wiz.scanApplied": "V3 Scanner Applied:",
+  "wiz.scanApplied": "Scanner Applied:",
   "wiz.payloadSynced": "Door-Jamb Payload Synced: {lbs} lbs",
   "wiz.notSureChip": "Not sure (Safe range)",
   "wiz.scanShort": "Scan Sticker",
@@ -167,12 +188,12 @@ const en = {
   "wiz.q.towType.label": "4. Hitch / Trailer Connection Type",
   "wiz.q.towType.help": "Standard bumper-pull hitch vs. in-bed Gooseneck or 5th-Wheel.",
   "wiz.q.towPackage.label": "5. Factory Tow Package",
-  "wiz.q.towPackage.help": "Check your window sticker / glovebox RPO codes or scan with V3 Camera.",
+  "wiz.q.towPackage.help": "Check your window sticker / glovebox RPO codes or scan with the Camera Scanner.",
   "wiz.q.axleRatio.label": "6. Rear Axle Ratio",
-  "wiz.q.axleRatio.help": "Listed on your driver door-jamb sticker (AXLE code) or scan with V3 Camera.",
+  "wiz.q.axleRatio.help": "Listed on your driver door-jamb sticker (AXLE code) or scan with the Camera Scanner.",
 
   // Camera Tow Scanner
-  "scan.title": "V3 Tow Package Camera & Code Scanner",
+  "scan.title": "Tow Package Camera & Code Scanner",
   "scan.subtitle": "Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload.",
   "scan.subtitleFor": "Automatically pinpoint your exact tow package, axle ratio, and door-jamb payload for {vehicle}.",
   "scan.badgeBarcode": "Offline Barcode",
@@ -194,7 +215,7 @@ const en = {
   "scan.takePhoto": "Take Photo / Upload Image",
   "scan.analyzing": "Analyzing...",
   "scan.tiersNote": "3-Tier Engine: Offline Barcode → On-Device AI → Cloud Vision",
-  "scan.manualHeading": "⚡ Instant 100% Offline Code Lookup",
+  "scan.manualHeading": "Instant 100% Offline Code Lookup",
   "scan.manualMakes": "Ford • GM • Ram • Toyota",
   "scan.manualPlaceholder": "e.g. L6 53T, NHT GT4, DMH, or Payload 1650 lbs",
   "scan.manualAria": "Enter OEM axle or RPO tow package code",
@@ -280,9 +301,9 @@ const en = {
   "rep.safe80": "80% Safety Ceiling",
   "rep.loadedWt": "Loaded Trailer Weight",
   "rep.targetTw": "Target Tongue Weight",
-  "rep.bannerSafe": "✅ Safe Towing Clearance Verified",
-  "rep.bannerCaution": "⚠️ Caution: Operating Near Tow Limit",
-  "rep.bannerOverloaded": "❌ Dangerous Configuration: Overloaded",
+  "rep.bannerSafe": "Safe Towing Clearance Verified",
+  "rep.bannerCaution": "Caution: Operating Near Tow Limit",
+  "rep.bannerOverloaded": "Dangerous Configuration: Overloaded",
   "rep.utilIntro": "Trailer utilization is currently at",
   "rep.utilSuffix": "of the manufacturer maximum rating.",
   "rep.utilSafeExtra": "This configuration maintains an optimal safety buffer for mountainous terrain, passenger comfort, and sudden braking.",
@@ -301,7 +322,7 @@ const en = {
 
   // Trailer Advisor Studio
   "advisor.title": "Towing Safety & Weight Calculator Studio",
-  "advisor.badgeV3": "v3 Telemetry Suite",
+  "advisor.badgeV3": "Live Telemetry",
   "advisor.subtitleFor": "Real-time multi-metric calculations for",
   "advisor.ratedSuffix": "({lbs} lbs rated).",
   "advisor.safe80": "80% Safe Tow Limit",
@@ -512,10 +533,10 @@ const en = {
   "contact.clearContext": "Clear",
   "contact.category": "Feedback Category",
   "contact.categoryPh": "Choose category",
-  "contact.cat.general": "💬 General Feedback / Question",
-  "contact.cat.missing": "🚗 Request Missing Vehicle Model",
-  "contact.cat.spec": "⚠️ Report Inaccurate Towing Limit",
-  "contact.cat.feature": "💡 Feature or Improvement Idea",
+  "contact.cat.general": "General Feedback / Question",
+  "contact.cat.missing": "Request Missing Vehicle Model",
+  "contact.cat.spec": "Report Inaccurate Towing Limit",
+  "contact.cat.feature": "Feature or Improvement Idea",
   "contact.name": "Your Name",
   "contact.namePh": "Enter your name",
   "contact.email": "Email Address",
@@ -530,9 +551,46 @@ const en = {
   "contact.savedLogToast": "Your feedback has been received! Thank you!",
   "contact.errFailed": "Failed to send feedback. Please try again.",
   "contact.errNetwork": "Network error while submitting feedback. Please check your connection.",
+  "contact.close": "Close feedback form",
+  "contact.modalBadge": "Feedback & Spec Reports",
+
+  // Calculation Sources & Verification FAQ
+  "faq.eyebrow": "Methodology & Verification",
+  "faq.title": "Calculation Sources & How to Verify",
+  "faq.subtitle":
+    "Every towing limit and safety check in TowWise uses transparent automotive standards and OEM factory specifications. Always confirm final limits on your physical vehicle labels.",
+  "faq.expandAll": "Expand all",
+  "faq.collapseAll": "Collapse all",
+  "faq.verifyBannerTitle": "3-Step On-Vehicle Verification Checklist",
+  "faq.verifyStep1":
+    "Driver B-pillar Tire & Loading sticker (yellow/white) — authoritative build-specific Payload, GVWR, and Rear GAWR.",
+  "faq.verifyStep2":
+    "Hitch receiver underside stamp — confirms Weight-Carrying (WC) vs. Weight-Distributing (WD) tongue and gross limits.",
+  "faq.verifyStep3":
+    "Owner's Manual towing chart — confirms required tow packages, rear axle ratio, and frontal-area limits.",
+  "faq.q1": "Where do vehicle towing ratings and VIN decodes come from?",
+  "faq.a1":
+    "Vehicle towing ratings come from curated North American manufacturer towing guides based on SAE J2807 testing across cab, engine, drivetrain, rear axle ratio, and factory tow package configurations. 17-character VIN decoding runs 100% offline using our embedded US DOT NHTSA vPIC database, paired with OEM door-jamb and RPO code lookups (Ford, GM, Ram, Toyota). Because factory options change ratings on the same model year, always verify your build against your window sticker, RPO codes, and owner's manual.",
+  "faq.q2": "Why does TowWise highlight an 80% Safe Towing Limit?",
+  "faq.a2":
+    "Formula: Safe Ceiling = Max Rated Tow × 0.80. Following standard RV and trailering safety guidance, keeping loaded trailer weight within 80% of maximum capacity preserves a 20% buffer for mountain grades, crosswinds, high ambient temperatures, elevation loss, and emergency braking. Loads above 80% trigger a Caution alert, and loads above 100% are flagged Overloaded.",
+  "faq.q3": "How are Tongue Weight (10%–15%) and Hitch Receiver Classes calculated?",
+  "faq.a3":
+    "Conventional bumper-pull trailers target 10%–15% of loaded Gross Trailer Weight (GTW) on the hitch ball, with 12% used as the balanced baseline. Below 10% increases high-speed trailer sway risk; above 15% overloads the rear axle and unloads front steering. Hitch class tiers follow SAE J684 ratings: Class I (≤ 2,000 lbs GTW / 200 lbs TW, 1-1/4\"), Class II (≤ 3,500 / 350, 1-1/4\"), Class III (≤ 8,000 / 800, 2\"), Class IV (≤ 12,000 / 1,200, 2\"), and Class V (> 12,000 lbs, 2-1/2\"–3\").",
+  "faq.q4": "How is Remaining Vehicle Payload calculated?",
+  "faq.a4":
+    "Formula: Remaining Payload = Door-Jamb Payload − (Adults × 175 lbs + Children × 80 lbs + Cab & Bed Cargo + Trailer Tongue Weight + Hitch Hardware). Before you scan or enter your door-jamb sticker, TowWise seeds a conservative class estimate (1,050–3,400 lbs). Replace it with the exact \"Combined Weight of Occupants and Cargo\" value printed on your driver B-pillar yellow/white sticker. Warnings trigger above 85% utilization.",
+  "faq.q5": "How do Hitch Drop/Rise, Ball Size, and WDH FALR physics work?",
+  "faq.a5":
+    "Hitch height uses Effective Receiver Height = Measured Receiver Height − Rear Squat (default 1.25\" under load) compared to your leveled trailer coupler height. Within ±0.5\" is Level; larger offsets round to standard 2\", 4\", 6\", or 8\" drop/rise mounts. SAE ball diameters scale at 1-7/8\" (≤ 2,000 lbs), 2\" (≤ 7,000 lbs), and 2-5/16\" (> 7,000 lbs). Weight-Distribution Hitch (WDH) balance follows SAE J2807 Front Axle Load Restoration (FALR): unadjusted front lift = Tongue Weight × (Rear Overhang / Wheelbase), targeting 50%–75% FALR to restore steering traction without unloading rear drive tires.",
+  "faq.q6": "How is Electric Vehicle (EV) towing range estimated?",
+  "faq.a6":
+    "EV estimates start from model-specific EPA highway baselines (for example, F-150 Lightning 320 mi, Rivian R1T 328 mi, Tesla Model Y 310 mi) and apply an aerodynamic drag base reduction (42%), trailer weight penalty (+0.8% per 1,000 lbs), and highway speed adjustment (±1.2% per mph vs. 65 mph), clamped between 35% and 68% total range loss. Real-world EV range varies further with trailer height/frontal area, headwinds, grade, and cold weather — verify charging stops along your route.",
+  "faq.ctaNote": "Spot a missing trim or outdated factory rating?",
+  "faq.ctaBtn": "Report a spec or send feedback",
 
   // Guides Hub & Interactive Micro-Guides
-  "guides.eyebrow": "TowWise v3 · Field Education & Launch Studio",
+  "guides.eyebrow": "TowWise · Field Education & Guides",
   "guides.headingPre": "Interactive Towing",
   "guides.headingAccent": "Guides",
   "guides.intro":
@@ -642,6 +700,8 @@ const en = {
   // Footer, PWA & Errors
   "footer.lookup": "Vehicle Lookup",
   "footer.guides": "Interactive Towing Guides & Videos",
+  "footer.methodology": "Calculation Sources & FAQ",
+  "footer.feedback": "Send Feedback",
   "footer.photos": "Background photography on Unsplash by",
   "footer.disclaimer":
     "Disclaimer: TowWise is an independent informational resource and is not affiliated with, authorized, or endorsed by any vehicle manufacturer or brand. We do not own or claim any rights to any automotive trademarks or logos. Always verify all towing limits and safety specifications against your vehicle's official owner's manual and door-jamb certification label.",
@@ -662,6 +722,7 @@ const es: Record<MessageKey, string> = {
   // Navigation & Chrome
   "nav.lookup": "Búsqueda",
   "nav.guides": "Guías",
+  "nav.feedback": "Comentarios",
   "nav.tagline": "Telemetría de Remolque",
   "nav.primaryLabel": "Navegación principal",
   "nav.switchLang": "Cambiar idioma a inglés",
@@ -674,8 +735,10 @@ const es: Record<MessageKey, string> = {
   "hero.line2": "TowWise",
   "hero.line3": "Donde Remolcar",
   "hero.line4": "Es SIMPLE",
+  "hero.headlinePre": "Verifica Límites de Remolque",
+  "hero.headlineAccent": "con Confianza",
   "hero.subtitle":
-    "Verifica límites de remolque de fábrica, escanea etiquetas de carga útil y códigos RPO, simula nivelación WDH y decodifica VINs de 17 dígitos — 100% sin conexión.",
+    "Consulta límites de fábrica, verifica carga útil de puerta y calcula el balance de enganche — 100% sin conexión.",
   "hero.pill1.lead": "80%",
   "hero.pill1.text": "Margen Continuo de Seguridad",
   "hero.pill2.lead": "3 Niveles",
@@ -685,14 +748,21 @@ const es: Record<MessageKey, string> = {
   "hero.pill4.lead": "Sin Red",
   "hero.pill4.text": "Decodificador VIN y PWA",
 
+  // Recent Lookups
+  "recent.label": "Recientes:",
+  "recent.clear": "Borrar",
+
   // Lookup Tabs & Selector
   "tab.dropdown": "Selector de Vehículo",
   "tab.autocomplete": "Búsqueda Rápida",
   "tab.vin": "Decodificador VIN",
   "select.title": "Selecciona Vehículo por Especificaciones",
-  "select.subtitle": "Elige año, marca, modelo y versión para consultar límites de remolque de fábrica y márgenes de seguridad.",
+  "select.subtitle": "Elige año, marca y modelo — las especificaciones de remolque cargan automáticamente.",
   "select.steps": "Pasos de Selección:",
   "select.loadingCatalog": "Cargando catálogo de remolque...",
+  "select.autoLoading": "Cargando especificaciones de {vehicle}...",
+  "select.readyHint": "Las especificaciones se actualizan automáticamente al elegir Año, Marca y Modelo.",
+  "select.reset": "Reiniciar",
   "select.year": "1. Año",
   "select.make": "2. Marca",
   "select.model": "3. Modelo",
@@ -728,7 +798,7 @@ const es: Record<MessageKey, string> = {
   // VIN Decoder
   "vin.title": "Decodificador VIN (EE. UU. y Canadá)",
   "vin.subtitle": "Ingresa un VIN de 17 caracteres para decodificar especificaciones sin conexión usando la base local NHTSA vPIC.",
-  "vin.offlineBadge": "⚡ Motor 100% Sin Conexión",
+  "vin.offlineBadge": "Motor 100% Sin Conexión",
   "vin.label": "VIN de 17 Caracteres",
   "vin.paste": "Pegar",
   "vin.pasteTitle": "Pegar desde el portapapeles",
@@ -762,14 +832,14 @@ const es: Record<MessageKey, string> = {
   // Results & Towing Tables
   "table.noTrims": "No se encontraron especificaciones de versión para este vehículo. Prueba otra selección o envíanos el modelo en el formulario.",
   "table.scanSticker": "Escanear Etiqueta",
-  "table.scanStickerV3": "Escanear Etiqueta (V3)",
+  "table.scanStickerV3": "Escanear Etiqueta de Puerta",
   "table.share": "Compartir Enlace",
   "table.exportCert": "Exportar Certificado",
   "table.compare": "Agregar a Comparar",
   "table.compareCount": "Comparar ({n})",
   "table.specsEyebrow": "Especificaciones del Vehículo",
   "table.gtwUnit": "(Peso Bruto del Remolque)",
-  "table.feedbackPrompt": "¿Tienes una pregunta o falta una versión para este {vehicle}? ¡Envía tus comentarios abajo!",
+  "table.feedbackPrompt": "¿Tienes una pregunta o falta una versión para este {vehicle}? Reporta un dato o envía comentarios",
   "table.shareToast": "¡Enlace copiado al portapapeles!",
   "table.compareLimitToast": "Puedes comparar hasta 3 vehículos a la vez.",
   "table.compareAddedToast": "¡Se agregó {vehicle} a la comparación!",
@@ -780,12 +850,23 @@ const es: Record<MessageKey, string> = {
   "table.spec.MaxTowing": "Capacidad Máx. de Remolque",
   "table.spec.Notes": "Notas",
 
+  // Result Summary Header
+  "result.safeLimitLabel": "Límite Seguro 80%",
+  "result.safeLimitSub": "20% margen de frenado y motor",
+  "result.maxRatedLabel": "Capacidad Máxima",
+  "result.maxRatedSubExact": "Especificación exacta de fábrica",
+  "result.maxRatedSubRange": "Mínimo seguro · hasta {max}",
+  "result.hitchClassLabel": "Enganche Recomendado",
+  "result.refineTitle": "Afina tu Versión y Paquete de Remolque",
+  "result.reportSpec": "Reportar dato o versión faltante",
+  "result.unitToggleAria": "Unidad de peso",
+
   // Tow Package Wizard
   "wiz.badge": "Asistente Inteligente de Paquete",
   "wiz.matchCount": "{matched} de {total} configuraciones coinciden",
-  "wiz.scanBtn": "Escanear Etiqueta / Enganche (V3)",
+  "wiz.scanBtn": "Escanear Etiqueta / Enganche",
   "wiz.resetFilters": "Reiniciar Filtros",
-  "wiz.scanApplied": "Escáner V3 aplicado:",
+  "wiz.scanApplied": "Escáner Aplicado:",
   "wiz.payloadSynced": "Carga Útil de Puerta Sincronizada: {lbs} lbs",
   "wiz.notSureChip": "No estoy seguro (Rango seguro)",
   "wiz.scanShort": "Escanear Etiqueta",
@@ -825,12 +906,12 @@ const es: Record<MessageKey, string> = {
   "wiz.q.towType.label": "4. Tipo de Enganche / Conexión",
   "wiz.q.towType.help": "Receptor de defensa estándar vs. Cuello de Ganso o Quinta Rueda en caja.",
   "wiz.q.towPackage.label": "5. Paquete de Remolque de Fábrica",
-  "wiz.q.towPackage.help": "Consulta códigos RPO en guantera / ventana o escanea con la Cámara V3.",
+  "wiz.q.towPackage.help": "Consulta códigos RPO en guantera / ventana o escanea con el Escáner de Cámara.",
   "wiz.q.axleRatio.label": "6. Relación del Eje Trasero",
-  "wiz.q.axleRatio.help": "Aparece en la etiqueta de puerta (código AXLE) o escanea con Cámara V3.",
+  "wiz.q.axleRatio.help": "Aparece en la etiqueta de puerta (código AXLE) o escanea con el Escáner de Cámara.",
 
   // Camera Tow Scanner
-  "scan.title": "Escáner V3 de Cámara y Códigos",
+  "scan.title": "Escáner de Cámara y Códigos",
   "scan.subtitle": "Identifica automáticamente tu paquete de remolque, relación de eje y carga útil de puerta.",
   "scan.subtitleFor": "Identifica automáticamente paquete de remolque, relación de eje y carga útil de puerta para {vehicle}.",
   "scan.badgeBarcode": "Código de Barras Offline",
@@ -852,7 +933,7 @@ const es: Record<MessageKey, string> = {
   "scan.takePhoto": "Tomar Foto / Subir Imagen",
   "scan.analyzing": "Analizando...",
   "scan.tiersNote": "Motor 3 Niveles: Código Offline → IA Local → Cloud Vision",
-  "scan.manualHeading": "⚡ Búsqueda Instantánea de Códigos Sin Conexión",
+  "scan.manualHeading": "Búsqueda Instantánea de Códigos Sin Conexión",
   "scan.manualMakes": "Ford • GM • Ram • Toyota (OEM)",
   "scan.manualPlaceholder": "ej. L6 53T, NHT GT4, DMH, o Payload 1650 lbs",
   "scan.manualAria": "Ingresa código OEM de eje o paquete RPO",
@@ -938,9 +1019,9 @@ const es: Record<MessageKey, string> = {
   "rep.safe80": "Techo Seguro del 80%",
   "rep.loadedWt": "Peso del Remolque Cargado",
   "rep.targetTw": "Peso Objetivo en Lanza",
-  "rep.bannerSafe": "✅ Margen de Remolque Seguro Verificado",
-  "rep.bannerCaution": "⚠️ Precaución: Operando Cerca del Límite",
-  "rep.bannerOverloaded": "❌ Configuración Peligrosa: Sobrecargado",
+  "rep.bannerSafe": "Margen de Remolque Seguro Verificado",
+  "rep.bannerCaution": "Precaución: Operando Cerca del Límite",
+  "rep.bannerOverloaded": "Configuración Peligrosa: Sobrecargado",
   "rep.utilIntro": "La utilización actual del remolque es del",
   "rep.utilSuffix": "de la capacidad máxima del fabricante.",
   "rep.utilSafeExtra": "Esta configuración mantiene un margen óptimo para pendientes de montaña, confort de pasajeros y frenado de emergencia.",
@@ -959,7 +1040,7 @@ const es: Record<MessageKey, string> = {
 
   // Trailer Advisor Studio
   "advisor.title": "Estudio de Seguridad y Pesos de Remolque",
-  "advisor.badgeV3": "Suite Telemetría v3",
+  "advisor.badgeV3": "Telemetría en Vivo",
   "advisor.subtitleFor": "Cálculos multimétricos en tiempo real para",
   "advisor.ratedSuffix": "({lbs} lbs nominales).",
   "advisor.safe80": "Límite Seguro 80%",
@@ -1170,10 +1251,10 @@ const es: Record<MessageKey, string> = {
   "contact.clearContext": "Quitar",
   "contact.category": "Categoría de Comentario",
   "contact.categoryPh": "Elige categoría",
-  "contact.cat.general": "💬 Comentario o Pregunta General",
-  "contact.cat.missing": "🚗 Solicitar Vehículo Faltante",
-  "contact.cat.spec": "⚠️ Reportar Límite Inexacto",
-  "contact.cat.feature": "💡 Idea de Mejora o Función",
+  "contact.cat.general": "Comentario o Pregunta General",
+  "contact.cat.missing": "Solicitar Vehículo Faltante",
+  "contact.cat.spec": "Reportar Límite Inexacto",
+  "contact.cat.feature": "Idea de Mejora o Función",
   "contact.name": "Tu Nombre",
   "contact.namePh": "Ingresa tu nombre",
   "contact.email": "Correo Electrónico",
@@ -1188,9 +1269,46 @@ const es: Record<MessageKey, string> = {
   "contact.savedLogToast": "¡Recibimos tu comentario! ¡Gracias!",
   "contact.errFailed": "No se pudo enviar el comentario. Intenta de nuevo.",
   "contact.errNetwork": "Error de red al enviar el comentario. Verifica tu conexión.",
+  "contact.close": "Cerrar formulario de comentarios",
+  "contact.modalBadge": "Comentarios y Reportes",
+
+  // Calculation Sources & Verification FAQ
+  "faq.eyebrow": "Metodología y Verificación",
+  "faq.title": "Fuentes de Cálculo y Cómo Verificar",
+  "faq.subtitle":
+    "Cada límite de remolque y cálculo de seguridad en TowWise se basa en estándares automotrices transparentes y especificaciones de fabricante. Confirma siempre los límites finales en las etiquetas físicas de tu vehículo.",
+  "faq.expandAll": "Expandir todo",
+  "faq.collapseAll": "Contraer todo",
+  "faq.verifyBannerTitle": "Lista de Verificación en tu Vehículo (3 Pasos)",
+  "faq.verifyStep1":
+    "Etiqueta de Llantas y Carga del pilar B (amarilla/blanca) — Carga Útil exacta de tu VIN, GVWR y GAWR trasero.",
+  "faq.verifyStep2":
+    "Sello bajo el receptor de enganche — confirma límites sin distribución (WC) vs. con distribución de peso (WD).",
+  "faq.verifyStep3":
+    "Tabla de remolque del Manual del Propietario — confirma paquetes de fábrica, relación de eje y límites de área frontal.",
+  "faq.q1": "¿De dónde provienen las capacidades de remolque y la decodificación VIN?",
+  "faq.a1":
+    "Las capacidades provienen de guías oficiales de fabricantes en Norteamérica basadas en pruebas SAE J2807 por cabina, motor, tracción, relación de eje y paquete de remolque de fábrica. La decodificación VIN de 17 caracteres funciona 100% sin conexión mediante nuestra base local US DOT NHTSA vPIC, junto con códigos OEM de puerta y RPO (Ford, GM, Ram, Toyota). Como el equipamiento de fábrica varía dentro del mismo año modelo, confirma siempre tu configuración con la etiqueta de ventana, códigos RPO y el manual del propietario.",
+  "faq.q2": "¿Por qué TowWise destaca un Límite Seguro del 80%?",
+  "faq.a2":
+    "Fórmula: Techo Seguro = Capacidad Máxima × 0.80. Siguiendo las prácticas estándar de seguridad para casas rodantes y remolques, mantener el peso cargado dentro del 80% reserva un margen del 20% para pendientes de montaña, vientos cruzados, calor extremo, pérdida de potencia por altitud y frenado de emergencia. Cargas sobre el 80% muestran Precaución y sobre el 100% marcan Sobrecarga.",
+  "faq.q3": "¿Cómo se calculan el Peso en Lanza (10%–15%) y la Clase de Enganche?",
+  "faq.a3":
+    "Los remolques convencionales de defensa requieren entre 10% y 15% del Peso Bruto del Remolque (GTW) sobre la bola, usando 12% como punto ideal. Menos de 10% eleva el riesgo de balanceo a alta velocidad; más de 15% sobrecarga el eje trasero y aligera la dirección delantera. Las clases siguen los niveles SAE J684: Clase I (≤ 2,000 lbs GTW / 200 lbs lanza, 1-1/4\"), Clase II (≤ 3,500 / 350, 1-1/4\"), Clase III (≤ 8,000 / 800, 2\"), Clase IV (≤ 12,000 / 1,200, 2\") y Clase V (> 12,000 lbs, 2-1/2\"–3\").",
+  "faq.q4": "¿Cómo se calcula la Carga Útil Restante del vehículo?",
+  "faq.a4":
+    "Fórmula: Carga Útil Restante = Carga Útil de Puerta − (Adultos × 175 lbs + Niños × 80 lbs + Carga en Cabina/Caja + Peso en Lanza + Equipo de Enganche). Antes de escanear o ingresar tu etiqueta, TowWise usa una estimación conservadora por segmento (1,050–3,400 lbs). Reemplázala con el valor exacto de \"Combined Weight of Occupants and Cargo\" impreso en la etiqueta amarilla/blanca del pilar B del conductor. Las alertas se activan al superar el 85% de uso.",
+  "faq.q5": "¿Cómo funcionan la Caída/Elevación del enganche, el Tamaño de Bola y WDH FALR?",
+  "faq.a5":
+    "La altura del enganche usa Altura Efectiva del Receptor = Altura Medida − Hundimiento Trasero (1.25\" por defecto bajo carga), comparada con el acoplador nivelado del remolque. Dentro de ±0.5\" queda Nivelado; diferencias mayores se redondean a monturas estándar de 2\", 4\", 6\" u 8\". Los diámetros de bola SAE son 1-7/8\" (≤ 2,000 lbs), 2\" (≤ 7,000 lbs) y 2-5/16\" (> 7,000 lbs). El balance de Enganche de Distribución de Peso (WDH) sigue SAE J2807 FALR (Restauración de Carga al Eje Delantero): elevación frontal sin ajuste = Peso en Lanza × (Voladizo Trasero / Distancia entre Ejes), buscando 50%–75% FALR para recuperar dirección sin perder tracción trasera.",
+  "faq.q6": "¿Cómo se estima la autonomía de remolque en Vehículos Eléctricos (EV)?",
+  "faq.a6":
+    "Las estimaciones EV parten de autonomías base EPA en autopista por modelo (por ejemplo, F-150 Lightning 320 mi, Rivian R1T 328 mi, Tesla Model Y 310 mi) y aplican reducción base por arrastre aerodinámico (42%), penalización por peso (+0.8% por cada 1,000 lbs) y ajuste por velocidad (±1.2% por mph respecto a 65 mph), acotado entre 35% y 68% de pérdida total. La autonomía real varía además según altura frontal del remolque, viento en contra, pendientes y clima frío.",
+  "faq.ctaNote": "¿Detectaste una versión faltante o dato de fábrica desactualizado?",
+  "faq.ctaBtn": "Reportar dato o enviar comentario",
 
   // Guides Hub & Interactive Micro-Guides
-  "guides.eyebrow": "TowWise v3 · Educación de Campo y Estudio",
+  "guides.eyebrow": "TowWise · Educación de Campo y Guías",
   "guides.headingPre": "Guías Interactivas de",
   "guides.headingAccent": "Remolque",
   "guides.intro":
@@ -1300,6 +1418,8 @@ const es: Record<MessageKey, string> = {
   // Footer, PWA & Errors
   "footer.lookup": "Búsqueda de Vehículo",
   "footer.guides": "Guías Interactivas y Videos",
+  "footer.methodology": "Fuentes de Cálculo y FAQ",
+  "footer.feedback": "Enviar Comentarios",
   "footer.photos": "Fotografía de fondo en Unsplash por",
   "footer.disclaimer":
     "Aviso: TowWise es un recurso informativo independiente y no está afiliado, autorizado ni respaldado por ningún fabricante automotriz. Verifica siempre todos los límites de remolque y especificaciones en el manual del propietario y en la etiqueta de certificación de la puerta de tu vehículo.",

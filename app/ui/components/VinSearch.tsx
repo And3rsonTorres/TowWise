@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Input, Button, Card, CardBody, Chip, Spinner } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import { isImeEnter } from "../primitives/hooks";
+import { TowIcon } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 const TowingTable = dynamic(() => import("./TowingTables"));
@@ -29,17 +30,17 @@ const SAMPLE_VINS = [
   { label: "2023 Tesla Model 3 (EV)", vin: "5YJ3E1EB8PF123456" },
 ];
 
-const VIN_ORIGINS: Record<string, { key: MessageKey; flag: string }> = {
-  "1": { key: "vin.country.us", flag: "🇺🇸" },
-  "4": { key: "vin.country.us", flag: "🇺🇸" },
-  "5": { key: "vin.country.us", flag: "🇺🇸" },
-  "2": { key: "vin.country.ca", flag: "🇨🇦" },
-  "3": { key: "vin.country.mx", flag: "🇲🇽" },
-  J: { key: "vin.country.jp", flag: "🇯🇵" },
-  K: { key: "vin.country.kr", flag: "🇰🇷" },
-  S: { key: "vin.country.uk", flag: "🇬🇧" },
-  W: { key: "vin.country.de", flag: "🇪🇺" },
-  V: { key: "vin.country.de", flag: "🇪🇺" },
+const VIN_ORIGINS: Record<string, { key: MessageKey; code: string }> = {
+  "1": { key: "vin.country.us", code: "US" },
+  "4": { key: "vin.country.us", code: "US" },
+  "5": { key: "vin.country.us", code: "US" },
+  "2": { key: "vin.country.ca", code: "CA" },
+  "3": { key: "vin.country.mx", code: "MX" },
+  J: { key: "vin.country.jp", code: "JP" },
+  K: { key: "vin.country.kr", code: "KR" },
+  S: { key: "vin.country.uk", code: "UK" },
+  W: { key: "vin.country.de", code: "DE" },
+  V: { key: "vin.country.de", code: "EU" },
 };
 
 const VIN_SEGMENTS: { key: MessageKey; slice: [number, number]; box: string; lbl: string; val: string }[] = [
@@ -49,7 +50,11 @@ const VIN_SEGMENTS: { key: MessageKey; slice: [number, number]; box: string; lbl
   { key: "vin.vis", slice: [10, 17], box: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/40", lbl: "text-emerald-700 dark:text-emerald-300", val: "text-emerald-700 dark:text-emerald-200" },
 ] as const;
 
-export default function VinSearch() {
+interface VinSearchProps {
+  onVehicleSelected?: (vehicle: Vehicles) => void;
+}
+
+export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
   const { t } = useLocale();
   const [vin, setVin] = useState("");
   const [loading, setLoading] = useState(false);
@@ -72,7 +77,10 @@ export default function VinSearch() {
       const data = await response.json();
       if (!response.ok) return setError(data.error || t("vin.errFailed"));
       setDecodedData(data.decoded);
-      if (data.matchedVehicle) setMatchedVehicle(data.matchedVehicle);
+      if (data.matchedVehicle) {
+        setMatchedVehicle(data.matchedVehicle);
+        onVehicleSelected?.(data.matchedVehicle);
+      }
     } catch {
       setError(t("vin.errNetwork"));
     } finally {
@@ -94,79 +102,116 @@ export default function VinSearch() {
   const country = vin ? VIN_ORIGINS[vin[0]] ?? null : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4">
-      <Card className="bg-surface border border-edge shadow-2xl p-4 sm:p-6 mb-8 rounded-2xl">
+    <div className="w-full">
+      <Card className="bg-surface border border-edge shadow-md p-4 sm:p-6 mb-6 rounded-2xl">
         <CardBody className="gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-ink flex items-center gap-2"><span>🔍</span> {t("vin.title")}</h2>
+              <h2 className="text-lg sm:text-xl font-bold text-ink flex items-center gap-2.5">
+                <TowIcon name="vin" size={20} className="text-accent" />
+                <span>{t("vin.title")}</span>
+              </h2>
               <p className="text-sm text-ink-muted mt-1">
                 {t("vin.subtitle")}
               </p>
             </div>
-            <Chip color="success" variant="flat" size="sm" className="self-start sm:self-auto font-semibold">{t("vin.offlineBadge")}</Chip>
+            <Chip
+              color="success"
+              variant="flat"
+              size="sm"
+              startContent={<TowIcon name="bolt" size={13} className="ml-1" />}
+              className="self-start sm:self-auto font-semibold"
+            >
+              {t("vin.offlineBadge")}
+            </Chip>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
-            <div className="flex-1 min-w-0">
-              <Input
-                type="text"
-                label={t("vin.label")}
-                labelPlacement="outside"
-                placeholder="e.g. 1FTFW1ED4MFB12345"
-                value={vin}
-                onChange={(e) => {
-                  setVin(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 17));
-                  if (error) setError(null);
-                }}
-                onKeyDown={(e) => {
-                  if (isImeEnter(e)) {
-                    e.preventDefault();
-                    handleDecode();
+          <div className="space-y-1.5">
+            <label htmlFor="vin-search-input" className="block text-xs font-semibold text-ink-muted">
+              {t("vin.label")}
+            </label>
+            <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <Input
+                  id="vin-search-input"
+                  type="text"
+                  aria-label={t("vin.label")}
+                  placeholder="e.g. 1FTFW1ED4MFB12345"
+                  value={vin}
+                  onChange={(e) => {
+                    setVin(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 17));
+                    if (error) setError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (isImeEnter(e)) {
+                      e.preventDefault();
+                      handleDecode();
+                    }
+                  }}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck="false"
+                  variant="bordered"
+                  color={error ? "danger" : vin.length === 17 ? "success" : "primary"}
+                  isInvalid={!!error}
+                  errorMessage={error || undefined}
+                  className="w-full font-mono tracking-wider text-base"
+                  maxLength={17}
+                  endContent={
+                    vin.length > 0 ? (
+                      <Chip size="sm" variant="flat" color={vin.length === 17 ? "success" : "default"} className="font-mono text-xs font-semibold shrink-0 rounded-full">
+                        {vin.length}/17
+                      </Chip>
+                    ) : null
                   }
-                }}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck="false"
-                variant="bordered"
-                color={error ? "danger" : vin.length === 17 ? "success" : "primary"}
-                isInvalid={!!error}
-                errorMessage={error || undefined}
-                className="w-full font-mono tracking-wider text-base"
-                maxLength={17}
-                endContent={
-                  vin.length > 0 ? (
-                    <Chip size="sm" variant="flat" color={vin.length === 17 ? "success" : "default"} className="font-mono text-xs font-semibold shrink-0">
-                      {vin.length}/17
-                    </Chip>
-                  ) : null
-                }
-                classNames={{
-                  label: "text-ink-muted font-semibold text-xs pb-1",
-                  input: "text-ink font-mono tracking-wider text-base font-semibold placeholder:text-ink-subtle",
-                  inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary rounded-xl min-h-[48px]",
-                  errorMessage: "aria-live-polite",
-                }}
-              />
-            </div>
+                  classNames={{
+                    input: "bg-transparent text-ink font-mono tracking-wider text-base font-semibold placeholder:text-ink-subtle",
+                    inputWrapper: "bg-surface-deep border-edge-strong data-[hover=true]:border-primary group-data-[focus=true]:border-primary rounded-2xl min-h-[48px] px-3.5",
+                    errorMessage: "aria-live-polite",
+                  }}
+                />
+              </div>
 
-            <Button color="default" variant="flat" size="lg" radius="lg" onPress={handlePasteClipboard} className="px-4 font-semibold h-[48px] text-ink bg-surface-raised border border-edge-strong hover:border-primary" title={t("vin.pasteTitle")}>
-              📋 {t("vin.paste")}
-            </Button>
-            <Button color="primary" size="lg" radius="full" variant="shadow" onPress={() => handleDecode()} isDisabled={vin.length < 11 || loading} className="px-8 font-bold h-[48px]">
-              {loading ? <Spinner size="sm" color="current" /> : t("vin.decode")}
-            </Button>
+              <Button
+                color="default"
+                variant="flat"
+                size="lg"
+                radius="full"
+                startContent={<TowIcon name="clipboard" size={16} />}
+                onPress={handlePasteClipboard}
+                className="rounded-full px-5 font-semibold h-[48px] text-ink bg-surface-raised border border-edge-strong hover:border-primary shrink-0"
+                title={t("vin.pasteTitle")}
+              >
+                {t("vin.paste")}
+              </Button>
+              <Button
+                color="primary"
+                size="lg"
+                radius="full"
+                variant="shadow"
+                onPress={() => handleDecode()}
+                isDisabled={vin.length < 11 || loading}
+                className="rounded-full px-8 font-bold h-[48px] text-white dark:text-slate-950 shrink-0"
+              >
+                {loading ? <Spinner size="sm" color="current" /> : t("vin.decode")}
+              </Button>
+            </div>
           </div>
 
           {vin.length >= 3 && (
-            <div className="p-3 bg-surface-deep rounded-xl border border-edge text-xs">
+            <div className="p-3 bg-surface-deep rounded-2xl border border-edge text-xs">
               <div className="text-ink-muted font-semibold mb-1.5 flex items-center justify-between">
                 <span>{t("vin.breakdown")}</span>
-                {country && <span className="text-ink-muted">{country.flag} {t("vin.origin")} <strong>{t(country.key)}</strong></span>}
+                {country && (
+                  <span className="text-ink-muted inline-flex items-center gap-1.5">
+                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-surface-raised border border-edge-strong text-ink">{country.code}</span>
+                    {t("vin.origin")} <strong>{t(country.key)}</strong>
+                  </span>
+                )}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
                 {VIN_SEGMENTS.map((seg) => (
-                  <div key={seg.key} className={`p-1.5 border rounded-lg ${seg.box}`}>
+                  <div key={seg.key} className={`p-1.5 border rounded-xl ${seg.box}`}>
                     <span className={`block text-[11px] uppercase font-semibold ${seg.lbl}`}>{t(seg.key)}</span>
                     <span className={`font-bold ${seg.val}`}>{vin.slice(seg.slice[0], seg.slice[1]) || "..."}</span>
                   </div>
@@ -178,7 +223,14 @@ export default function VinSearch() {
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-ink-muted">
             <span className="font-semibold">{t("vin.samples")}</span>
             {SAMPLE_VINS.map((s) => (
-              <Button key={s.vin} size="sm" radius="lg" variant="flat" className="bg-surface-raised hover:border-primary text-ink border border-edge-strong text-xs h-8 font-medium" onPress={() => { setVin(s.vin); handleDecode(s.vin); }}>
+              <Button
+                key={s.vin}
+                size="sm"
+                radius="full"
+                variant="flat"
+                className="rounded-full bg-surface-raised hover:border-primary text-ink border border-edge-strong text-xs h-8 px-3.5 font-medium"
+                onPress={() => { setVin(s.vin); handleDecode(s.vin); }}
+              >
                 {s.label}
               </Button>
             ))}

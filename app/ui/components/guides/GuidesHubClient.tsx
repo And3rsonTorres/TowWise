@@ -6,6 +6,7 @@ import { getMicroGuideMeta, GUIDE_ORDER, MicroGuideId, NARRATED_VIDEOS, Narrated
 import { MicroGuideRenderer } from "./InteractiveMicroGuides";
 import { useOnlineStatus } from "../../primitives/hooks";
 import { SurfacePanel } from "../../primitives/CorePrimitives";
+import { TowIcon } from "../../primitives/TowIcons";
 import { useLocale } from "@/app/lib/i18n";
 
 function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoItem; lang: "en" | "es"; isOnline: boolean }) {
@@ -36,12 +37,12 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
   }, []);
 
   return (
-    <div ref={cardRef} className="bg-surface/90 border border-edge rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
+    <div ref={cardRef} className="bg-surface border border-edge rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent bg-teal-500/10 border border-teal-500/30 px-2.5 py-0.5 rounded-full">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent bg-teal-50 dark:bg-teal-950/70 border border-teal-400 dark:border-teal-600 px-2.5 py-0.5 rounded-full">
           {item.aspect} · {track.durationSec}s · {lang.toUpperCase()}
         </span>
-        <span className="text-[11px] font-mono text-ink-subtle">{item.enginesBadge}</span>
+        <span className="text-xs font-mono text-ink-subtle">{item.enginesBadge}</span>
       </div>
       <div>
         <h3 className="text-lg font-extrabold text-ink">{track.title}</h3>
@@ -53,8 +54,8 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
         }`}
       >
         {!isOnline || hasError ? (
-          <div className="p-6 text-center space-y-2">
-            <div className="text-2xl" aria-hidden="true">{!isOnline ? "📡" : "🎬"}</div>
+          <div className="p-6 text-center space-y-2 flex flex-col items-center">
+            <TowIcon name={!isOnline ? "signalOff" : "video"} size={28} className="text-accent" />
             <p className="text-xs text-ink-muted max-w-xs mx-auto leading-relaxed">
               {!isOnline ? t("guides.offlineVideo") : t("guides.videoErr", { src: track.src })}
             </p>
@@ -91,7 +92,7 @@ export default function GuidesHubClient() {
   return (
     <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-8 pb-16 space-y-12">
       <section className="text-center space-y-3 max-w-3xl mx-auto">
-        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface/90 border border-teal-500/40 text-xs font-semibold text-accent shadow-md">
+        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface border border-teal-500/50 text-xs font-semibold text-accent shadow-sm">
           {t("guides.eyebrow")}
         </span>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-ink">
@@ -149,7 +150,7 @@ export default function GuidesHubClient() {
           })}
         </div>
 
-        <div className="bg-surface border border-edge rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        <div className="bg-surface border border-edge rounded-2xl p-4 sm:p-6 shadow-md space-y-4">
           <div className="border-b border-edge pb-3.5">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent">
               {currentMeta.durationLabel} · {currentMeta.toolContext}
@@ -185,7 +186,7 @@ export default function GuidesHubClient() {
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
-                {lang === "en" ? "🇺🇸 English" : "🇲🇽 Español"}
+                {lang === "en" ? "EN · English" : "ES · Español"}
               </button>
             ))}
           </div>

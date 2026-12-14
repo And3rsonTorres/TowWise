@@ -6,6 +6,7 @@ import { parseStickerText, StickerScanResult } from "@/app/lib/utils/OemTowCodes
 import QuickGuideButton from "./guides/QuickGuideModal";
 import { isImeEnter } from "../primitives/hooks";
 import { DARK_MODAL_CLASSES, ChipTone } from "../primitives/TelemetryPrimitives";
+import { TowIcon } from "../primitives/TowIcons";
 import type { VisionScanMode } from "@/app/lib/utils/Validations";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
@@ -229,7 +230,10 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1">
           <div className="flex items-center justify-between pr-6">
-            <h3 className="text-lg font-bold">📷 {t("scan.title")}</h3>
+            <h3 className="text-lg font-bold flex items-center gap-2">
+              <TowIcon name="camera" size={20} className="text-accent" />
+              <span>{t("scan.title")}</span>
+            </h3>
             <div className="flex items-center gap-1.5">
               {barcodeApiAvailable && <Chip size="sm" color="success" variant="flat" className="text-[10px]">{t("scan.badgeBarcode")}</Chip>}
               {deviceAiAvailable && <Chip size="sm" color="secondary" variant="flat" className="text-[10px]">{t("scan.badgeDeviceAi")}</Chip>}
@@ -267,8 +271,8 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
             <input ref={fileInputRef} type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="hidden" aria-label={t("scan.inputAria")} />
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button color="primary" variant="shadow" size="sm" isDisabled={isAnalyzing} onPress={() => fileInputRef.current?.click()} className="font-semibold">
-                {isAnalyzing ? <><Spinner size="sm" color="current" /> {t("scan.analyzing")}</> : `📸 ${t("scan.takePhoto")}`}
+              <Button color="primary" radius="full" variant="shadow" size="sm" isDisabled={isAnalyzing} onPress={() => fileInputRef.current?.click()} startContent={!isAnalyzing ? <TowIcon name="camera" size={14} duotone={false} /> : undefined} className="rounded-full font-semibold text-white dark:text-slate-950">
+                {isAnalyzing ? <><Spinner size="sm" color="current" /> {t("scan.analyzing")}</> : t("scan.takePhoto")}
               </Button>
               <span className="text-[11px] text-ink-subtle">{t("scan.tiersNote")}</span>
             </div>
@@ -283,7 +287,10 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
 
           <div className="bg-surface-raised/40 border border-edge-strong/70 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t("scan.manualHeading")}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
+                <TowIcon name="bolt" size={14} className="text-accent" />
+                <span>{t("scan.manualHeading")}</span>
+              </span>
               <span className="text-[11px] text-ink-subtle">{t("scan.manualMakes")}</span>
             </div>
             <div className="flex gap-2">
