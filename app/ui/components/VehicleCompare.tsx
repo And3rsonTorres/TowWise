@@ -4,6 +4,7 @@ import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip 
 import { Vehicles } from "@/app/lib/Types";
 import { getHitchClass, estimateVehiclePayload } from "@/app/lib/utils/TowCalculations";
 import { DARK_MODAL_CLASSES } from "../primitives/TelemetryPrimitives";
+import { TowIcon } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 const HITCH_CODE = { "Class I": "c1", "Class II": "c2", "Class III": "c3", "Class IV": "c4", "Class V": "c5" } as const;
@@ -56,7 +57,10 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
       <ModalContent>
         <ModalHeader className="flex justify-between items-center pr-8">
           <div>
-            <h3 className="text-xl font-bold">⚖️ {t("cmp.title")}</h3>
+            <h3 className="text-xl font-bold flex items-center gap-2.5">
+              <TowIcon name="scale" size={20} className="text-accent" />
+              <span>{t("cmp.title")}</span>
+            </h3>
             <p className="text-xs text-ink-subtle font-normal mt-0.5">{vehicles.length === 1 ? t("cmp.countOne") : t("cmp.countMany", { n: vehicles.length })}</p>
           </div>
           <Button size="sm" color="danger" variant="light" onPress={onClearAll}>{t("cmp.clearAll")}</Button>

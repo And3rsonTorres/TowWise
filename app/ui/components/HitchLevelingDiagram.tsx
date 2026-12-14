@@ -10,6 +10,7 @@ import {
   calculateWdhTransfer,
 } from "@/app/lib/utils/HitchDropCalculator";
 import QuickGuideButton from "./guides/QuickGuideModal";
+import { TowIcon } from "../primitives/TowIcons";
 import { MetricTile, statusToChipColor } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
@@ -341,8 +342,9 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
               </div>
             </div>
 
-            <div className={`p-2.5 rounded-lg border text-xs leading-relaxed ${FALR_NOTICE_CLASSES[wdh.falrStatus] ?? FALR_NOTICE_CLASSES.over_tensioned}`}>
-              💡 <strong>{falrLabelLoc}:</strong> {falrAdviceLoc}
+            <div className={`p-2.5 rounded-lg border text-xs leading-relaxed flex items-start gap-2 ${FALR_NOTICE_CLASSES[wdh.falrStatus] ?? FALR_NOTICE_CLASSES.over_tensioned}`}>
+              <TowIcon name="bulb" size={15} className="mt-0.5" />
+              <span><strong>{falrLabelLoc}:</strong> {falrAdviceLoc}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -374,7 +376,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
                         />
                         <span className="text-ink-subtle text-xs">{t("hitch.advUnit")}</span>
                       </div>
-                      <span className="text-[10px] text-slate-500 block mt-0.5">{g.tip}</span>
+                      <span className="text-xs text-ink-subtle block mt-0.5">{g.tip}</span>
                     </div>
                   ))}
                   <div className="sm:col-span-2 flex justify-end">

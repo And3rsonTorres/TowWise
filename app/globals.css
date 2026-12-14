@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light dark;
-  --tow-teal: #14b8a6;
+  --tow-teal: #0f766e;
   --tow-teal-bright: #2dd4bf;
 
   /* Light mode semantic tokens (RGB channels for Tailwind opacity modifiers) */
@@ -13,13 +13,14 @@
   --tw-surface-deep: 241 245 249;
   --tw-surface-raised: 226 232 240;
   --tw-edge: 203 213 225;
-  --tw-edge-strong: 148 163 184;
+  --tw-edge-strong: 100 116 139;
   --tw-ink: 15 23 42;
   --tw-ink-muted: 51 65 85;
-  --tw-ink-subtle: 100 116 139;
-  --tw-accent: 13 148 136;
-  --tow-backdrop: rgb(15 23 42 / 0.52);
-  accent-color: #0d9488;
+  --tw-ink-subtle: 71 85 105;
+  --tw-accent: 15 118 110;
+  --tow-backdrop: rgb(15 23 42 / 0.56);
+  accent-color: #0f766e;
+  scrollbar-color: #64748b #f1f5f9;
 }
 
 .light {
@@ -32,14 +33,15 @@
     --tw-surface: 15 23 42;
     --tw-surface-deep: 2 6 23;
     --tw-surface-raised: 30 41 59;
-    --tw-edge: 30 41 59;
-    --tw-edge-strong: 51 65 85;
+    --tw-edge: 51 65 85;
+    --tw-edge-strong: 122 142 168;
     --tw-ink: 248 250 252;
     --tw-ink-muted: 203 213 225;
     --tw-ink-subtle: 148 163 184;
     --tw-accent: 45 212 191;
-    --tow-backdrop: rgb(7 12 23 / 0.78);
+    --tow-backdrop: rgb(7 12 23 / 0.8);
     accent-color: #14b8a6;
+    scrollbar-color: #94a3b8 #0f172a;
   }
 }
 
@@ -49,20 +51,56 @@
   --tw-surface: 15 23 42;
   --tw-surface-deep: 2 6 23;
   --tw-surface-raised: 30 41 59;
-  --tw-edge: 30 41 59;
-  --tw-edge-strong: 51 65 85;
+  --tw-edge: 51 65 85;
+  --tw-edge-strong: 122 142 168;
   --tw-ink: 248 250 252;
   --tw-ink-muted: 203 213 225;
   --tw-ink-subtle: 148 163 184;
   --tw-accent: 45 212 191;
-  --tow-backdrop: rgb(7 12 23 / 0.78);
+  --tow-backdrop: rgb(7 12 23 / 0.8);
   accent-color: #14b8a6;
+  scrollbar-color: #94a3b8 #0f172a;
 }
 
 @supports (color: light-dark(white, black)) {
   :root {
-    --tow-backdrop: light-dark(rgb(15 23 42 / 0.52), rgb(7 12 23 / 0.78));
-    accent-color: light-dark(#0d9488, #14b8a6);
+    --tow-backdrop: light-dark(rgb(15 23 42 / 0.56), rgb(7 12 23 / 0.8));
+    accent-color: light-dark(#0f766e, #14b8a6);
+    scrollbar-color: light-dark(#64748b, #94a3b8) light-dark(#f1f5f9, #0f172a);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --tw-edge: 100 116 139;
+    --tw-edge-strong: 15 23 42;
+    --tw-ink: 2 6 23;
+    --tw-ink-muted: 15 23 42;
+    --tw-ink-subtle: 30 41 59;
+    --tw-accent: 17 94 89;
+  }
+
+  .dark {
+    --tw-edge: 148 163 184;
+    --tw-edge-strong: 226 232 240;
+    --tw-ink: 255 255 255;
+    --tw-ink-muted: 241 245 249;
+    --tw-ink-subtle: 203 213 225;
+    --tw-accent: 94 234 212;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    border: 1px solid ButtonBorder;
   }
 }
 
@@ -125,6 +163,61 @@ dialog.tow-guide-dialog[open] {
       opacity: 0;
       translate: 0 12px;
     }
+  }
+}
+
+/* Native <details>/<summary> FAQ accordion (modern-web-guidance: accordion) */
+.tow-faq-item > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.tow-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tow-faq-item > summary::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: rgb(var(--tw-accent));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.tow-faq-item > summary:dir(rtl)::before {
+  rotate: 90deg;
+}
+
+.tow-faq-item[open] > summary::before {
+  rotate: 0deg;
+}
+
+.tow-faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.tow-faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tow-faq-item > summary::before {
+    transition: rotate 0.2s ease-out;
+  }
+
+  .tow-faq-item::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.26s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
   }
 }
 
@@ -234,6 +327,17 @@ dialog.tow-guide-dialog[open] {
 
   .tw-loading-pulse {
     animation: twLoadingPulse 0.5s ease-in-out infinite alternate;
+  }
+
+  .tw-scroll-top {
+    transition:
+      opacity 0.2s ease-out,
+      translate 0.2s ease-out;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 8px;
+    }
   }
 }
 

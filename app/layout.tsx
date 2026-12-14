@@ -43,6 +43,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "TowWise",
   },
+  other: {
+    "color-scheme": "light dark",
+  },
 };
 
 export default function RootLayout({
@@ -53,10 +56,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.className} min-h-screen bg-LightModeBG dark:bg-DarkModeBG bg-cover bg-no-repeat bg-center bg-fixed text-ink selection:bg-teal-400 selection:text-slate-950 flex flex-col justify-between relative`}
+        className={`${inter.className} min-h-screen bg-canvas text-ink selection:bg-teal-400 selection:text-slate-950 flex flex-col justify-between relative isolate transition-colors duration-300`}
       >
-        {/* Full-screen contrast scrim adapting cleanly between Light and Dark photography */}
-        <div className="fixed inset-0 bg-slate-50/82 dark:bg-[#070C17]/85 pointer-events-none -z-10 transition-colors duration-300" />
+        {/* Subtle ambient teal glow on a clean solid canvas — zero photographic clutter */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none -z-10 bg-[radial-gradient(ellipse_75%_45%_at_50%_-8%,rgba(15,118,110,0.07),transparent_65%)] dark:bg-[radial-gradient(ellipse_75%_45%_at_50%_-8%,rgba(45,212,191,0.10),transparent_65%)]"
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

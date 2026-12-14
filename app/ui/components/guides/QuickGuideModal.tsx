@@ -33,8 +33,8 @@ export default function QuickGuideButton({
       <button
         type="button"
         onClick={() => dialogRef.current && !dialogRef.current.open && dialogRef.current.showModal()}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-500/10 text-accent hover:bg-teal-500/20 hover:border-teal-500/70 transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
-          compact ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
+        className={`inline-flex items-center gap-1.5 rounded-full border border-teal-400 dark:border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-accent hover:bg-teal-100 dark:hover:bg-teal-900/60 transition-colors font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+          compact ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-xs"
         }`}
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 shrink-0 text-accent">
@@ -48,10 +48,10 @@ export default function QuickGuideButton({
       </button>
 
       <dialog ref={dialogRef} aria-labelledby={titleId} className="tow-guide-dialog w-full" {...({ closedby: "any" } as Record<string, string>)}>
-        <div className="bg-surface border border-edge-strong rounded-2xl shadow-2xl shadow-black/30 dark:shadow-black/70 overflow-hidden flex flex-col max-h-[88dvh]">
+        <div className="bg-surface border border-edge-strong rounded-2xl shadow-lg overflow-hidden flex flex-col max-h-[88dvh]">
           <div className="px-5 py-4 bg-surface-deep border-b border-edge flex items-start justify-between gap-4">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.14em] font-bold text-accent block">
+              <span className="text-xs uppercase tracking-[0.14em] font-bold text-accent block">
                 {guide.durationLabel} · {guide.toolContext}
               </span>
               <h1 id={titleId} className="text-lg sm:text-xl font-extrabold text-ink mt-0.5">
@@ -63,7 +63,7 @@ export default function QuickGuideButton({
                 type="submit"
                 autoFocus
                 aria-label={t("guides.close")}
-                className="w-8 h-8 rounded-lg bg-surface-raised hover:opacity-90 border border-edge-strong text-ink flex items-center justify-center font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                className="w-8 h-8 rounded-full bg-surface-raised hover:opacity-90 border border-edge-strong text-ink flex items-center justify-center font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 ✕
               </button>

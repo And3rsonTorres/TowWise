@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Card, CardHeader, CardBody, Chip, Slider } from "@heroui/react";
 import { calculateEvTowingRange, isElectricVehicle } from "@/app/lib/utils/EvRangeCalculator";
 import { MetricTile } from "../primitives/TelemetryPrimitives";
+import { TowIcon } from "../primitives/TowIcons";
 import { useLocale } from "@/app/lib/i18n";
 
 export default function EvRangeAdvisor({
@@ -24,12 +25,13 @@ export default function EvRangeAdvisor({
   const localizedAdvice = cruisingSpeed >= 70 ? t("ev.adviceHigh") : t("ev.adviceStd");
 
   return (
-    <div className="w-full max-w-4xl mx-auto my-6 px-4">
-      <Card className="bg-gradient-to-r from-blue-950/70 via-slate-900/90 to-teal-950/70 border border-teal-300 dark:border-teal-800/60 shadow-2xl backdrop-blur-md">
+    <div className="w-full">
+      <Card className="bg-surface border border-teal-500/60 dark:border-teal-700 shadow-md rounded-2xl">
         <CardHeader className="flex flex-col items-start gap-1 pb-1">
           <div className="flex items-center justify-between w-full">
-            <h3 className="text-lg md:text-xl font-bold text-ink flex items-center gap-2">
-              <span className="text-2xl">⚡</span> {t("ev.title")}
+            <h3 className="text-lg md:text-xl font-bold text-ink flex items-center gap-2.5">
+              <TowIcon name="bolt" size={22} className="text-accent" />
+              <span>{t("ev.title")}</span>
             </h3>
             <Chip color="secondary" variant="flat" size="sm" className="font-semibold">{t("ev.badge")}</Chip>
           </div>
@@ -46,7 +48,7 @@ export default function EvRangeAdvisor({
             <MetricTile tone="dark" label={t("ev.recStaging")} value={<span className="text-xs font-semibold leading-snug block mt-0.5">{localizedStops}</span>} valueClass="text-teal-700 dark:text-teal-300" />
           </div>
 
-          <div className="bg-surface/60 p-4 rounded-xl border border-edge">
+          <div className="bg-surface-deep p-4 rounded-2xl border border-edge">
             <div className="flex justify-between items-center mb-2">
               <label className="text-xs font-bold text-ink-muted">
                 {t("ev.cruisingSpeed")} <span className="text-teal-700 dark:text-teal-400 font-extrabold">{cruisingSpeed} MPH</span>
@@ -60,14 +62,15 @@ export default function EvRangeAdvisor({
                 [t("ev.atSpeed", { mph: 65 }), ev.speedImpact.at65mph, "text-teal-700 dark:text-teal-300"],
                 [t("ev.atSpeed", { mph: 75 }), ev.speedImpact.at75mph, "text-rose-700 dark:text-rose-400"],
               ].map(([lbl, mi, cls]) => (
-                <div key={String(lbl)} className="p-2 bg-surface-deep/60 rounded border border-edge">
+                <div key={String(lbl)} className="p-2 bg-surface rounded-xl border border-edge">
                   <span className="text-ink-subtle block">{lbl}</span>
                   <strong className={`${cls} font-bold`}>{mi} {t("ev.miUnit").split(" ")[0]}</strong>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-ink-muted mt-3 italic">
-              💡 {localizedAdvice} {t("ev.pullThroughTip")}
+            <p className="text-xs text-ink-muted mt-3 italic flex items-start gap-2">
+              <TowIcon name="bulb" size={15} className="text-accent mt-0.5" />
+              <span>{localizedAdvice} {t("ev.pullThroughTip")}</span>
             </p>
           </div>
         </CardBody>

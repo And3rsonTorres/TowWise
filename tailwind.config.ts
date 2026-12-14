@@ -4,7 +4,8 @@ const { heroui } = require("@heroui/react");
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx,mjs}",
+    "./node_modules/@heroui/react/node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx,mjs}",
   ],
   theme: {
     extend: {
@@ -44,15 +45,12 @@ const config: Config = {
           800: "#162033",
         },
       },
-      backgroundImage: {
-        LightModeBG: "url('/assets/aiden-frazier-EKNVOn3zWUw-unsplash.jpg')",
-        DarkModeBG: "url('/assets/eugene-chystiakov-Iib52-P3NO4-unsplash.jpg')",
-      },
     },
   },
   darkMode: "class",
   plugins: [
     heroui({
+      defaultTheme: "light",
       themes: {
         dark: {
           colors: {
@@ -70,14 +68,22 @@ const config: Config = {
         light: {
           colors: {
             primary: {
-              DEFAULT: "#0D9488",
+              DEFAULT: "#0F766E",
               foreground: "#FFFFFF",
             },
             warning: {
-              DEFAULT: "#EA580C",
+              DEFAULT: "#C2410C",
               foreground: "#FFFFFF",
             },
-            focus: "#14B8A6",
+            danger: {
+              DEFAULT: "#BE123C",
+              foreground: "#FFFFFF",
+            },
+            success: {
+              DEFAULT: "#047857",
+              foreground: "#FFFFFF",
+            },
+            focus: "#0F766E",
           },
         },
       },

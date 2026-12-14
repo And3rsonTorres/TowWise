@@ -140,7 +140,7 @@ export const NARRATED_VIDEOS: NarratedVideoItem[] = [
     height: 720,
     enginesBadge: "bang-motion + explainroo",
     en: {
-      title: "TowWise v3 Complete Walkthrough",
+      title: "TowWise Complete Walkthrough",
       subtitle:
         "Offline VIN decoding, Adaptive Tow Package Wizard, 3-Tier Camera Scanner, 80% Safety Rule, and WDH Axle Simulator.",
       durationSec: 105,
@@ -149,7 +149,7 @@ export const NARRATED_VIDEOS: NarratedVideoItem[] = [
       vtt: "/media/towwise-v3-walkthrough-en.vtt",
     },
     es: {
-      title: "Guía Completa de TowWise v3",
+      title: "Guía Completa de TowWise",
       subtitle:
         "Decodificación VIN sin conexión, asistente de paquetes de remolque, escáner de etiquetas, regla del 80% y simulador WDH.",
       durationSec: 88,
@@ -167,7 +167,7 @@ export const NARRATED_VIDEOS: NarratedVideoItem[] = [
     en: {
       title: "The 10,000 lb Payload Trap (Short)",
       subtitle:
-        "Why a 10,000 lb brochure tow rating gets overloaded by family + tongue weight first — and how TowWise v3 catches it in seconds.",
+        "Why a 10,000 lb brochure tow rating gets overloaded by family + tongue weight first — and how TowWise catches it in seconds.",
       durationSec: 50,
       src: "/media/towwise-payload-trap-short-en.mp4",
       poster: "/media/towwise-payload-trap-short-poster-en.jpg",
@@ -176,7 +176,7 @@ export const NARRATED_VIDEOS: NarratedVideoItem[] = [
     es: {
       title: "La Trampa de Carga Útil de 10,000 lb (Short)",
       subtitle:
-        "Por qué una camioneta con capacidad de 10,000 lb se sobrecarga primero por peso útil y lengua — y cómo TowWise v3 lo evita.",
+        "Por qué una camioneta con capacidad de 10,000 lb se sobrecarga primero por peso útil y lengua — y cómo TowWise lo evita.",
       durationSec: 46,
       src: "/media/towwise-payload-trap-short-es.mp4",
       poster: "/media/towwise-payload-trap-short-poster-es.jpg",
