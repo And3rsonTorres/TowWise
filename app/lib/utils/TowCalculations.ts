@@ -59,13 +59,13 @@ export function calculate80PercentRule(
   const cap = Math.max(0, maxCapacity);
   const wt = Math.max(0, testWeight);
   const safetyCeiling = Math.round(cap * 0.8);
-  const utilizationPercent = cap > 0 ? Math.round((wt / cap) * 100) : 0;
+  const utilizationPercent = cap > 0 ? Math.round((wt / cap) * 100) : wt > 0 ? 100 : 0;
 
   let status: EightyPercentResult["status"] = "safe";
   let badgeText = "Safe Towing Margin";
   let advice = "Weight is comfortably below the 80% safety threshold. Ideal for mountain climbs and high crosswinds.";
 
-  if (wt > cap) {
+  if (wt > cap || (cap === 0 && wt > 0)) {
     status = "overloaded";
     badgeText = "DANGER: Exceeds Manufacturer Tow Rating";
     advice = `Trailer exceeds vehicle rating by ${(wt - cap).toLocaleString()} lbs! Serious risk of transmission failure and loss of control.`;
@@ -204,13 +204,14 @@ export function calculatePayloadAllowance(params: {
 
   const totalLoad = passengerWeight + cargo + tongue + hitchEquipment;
   const remainingPayload = maxPayload - totalLoad;
-  const utilizationPercent = maxPayload > 0 ? Math.round((totalLoad / maxPayload) * 100) : 0;
+  const utilizationPercent =
+    maxPayload > 0 ? Math.round((totalLoad / maxPayload) * 100) : totalLoad > 0 ? 100 : 0;
 
   let status: PayloadResult["status"] = "safe";
   let statusText = "Payload Within Safe Limits";
   let advice = `You have ${remainingPayload.toLocaleString()} lbs of remaining payload capacity available.`;
 
-  if (totalLoad > maxPayload) {
+  if (totalLoad > maxPayload || (maxPayload === 0 && totalLoad > 0)) {
     status = "overloaded";
     statusText = "DANGER: Vehicle Payload Capacity Exceeded!";
     advice = `Vehicle is overloaded by ${Math.abs(remainingPayload).toLocaleString()} lbs! You must reduce cargo, passenger count, or trailer tongue weight.`;
@@ -238,32 +239,72 @@ export function calculatePayloadAllowance(params: {
 }
 
 /**
- * Estimates baseline vehicle factory payload rating based on vehicle class / name if not specified
+ * Estimates baseline vehicle factory payload rating based on vehicle class / name if not specified.
+ * Uses explicit heavy-duty chassis prefixes so crossovers like Lexus RX 350 or Mercedes GLE 350
+ * are never misclassified as 1-ton heavy-duty trucks.
  */
 export function estimateVehiclePayload(vehicleName: string, maxTowing: number): number {
   const v = vehicleName.toLowerCase();
 
-  // Heavy Duty Trucks (F-250, F-350, 2500, 3500)
-  if (v.includes("2500") || v.includes("3500") || v.includes("f-250") || v.includes("f-350") || v.includes("350")) {
+  // Heavy Duty Trucks & Commercial 1-Ton Vans (F-250/350/450, E-350, Transit 350, 2500, 3500, 4500)
+  if (
+    v.includes("2500") ||
+    v.includes("3500") ||
+    v.includes("4500") ||
+    v.includes("f-250") ||
+    v.includes("f250") ||
+    v.includes("f-350") ||
+    v.includes("f350") ||
+    v.includes("f-450") ||
+    v.includes("f450") ||
+    v.includes("e-350") ||
+    v.includes("e350") ||
+    v.includes("transit 350") ||
+    v.includes("transit-350")
+  ) {
     return 3400;
   }
 
-  // Full-Size Half-Ton Trucks (F-150, 1500, Tundra, Titan)
-  if (v.includes("1500") || v.includes("f-150") || v.includes("tundra") || v.includes("titan")) {
+  // Full-Size Half-Ton Trucks (F-150, 1500, Tundra, Titan, Cybertruck, R1T)
+  if (
+    v.includes("1500") ||
+    v.includes("f-150") ||
+    v.includes("tundra") ||
+    v.includes("titan") ||
+    v.includes("cybertruck") ||
+    v.includes("r1t")
+  ) {
     return 1750;
   }
 
-  // Midsize Trucks (Tacoma, Colorado, Canyon, Ranger, Frontier, Gladiator)
-  if (v.includes("tacoma") || v.includes("colorado") || v.includes("canyon") || v.includes("ranger") || v.includes("gladiator")) {
+  // Midsize Trucks (Tacoma, Colorado, Canyon, Ranger, Frontier, Gladiator, Ridgeline)
+  if (
+    v.includes("tacoma") ||
+    v.includes("colorado") ||
+    v.includes("canyon") ||
+    v.includes("ranger") ||
+    v.includes("frontier") ||
+    v.includes("gladiator") ||
+    v.includes("ridgeline")
+  ) {
     return 1450;
   }
 
-  // Full-Size SUVs (Tahoe, Suburban, Yukon, Expedition, Sequoia, Armada)
-  if (v.includes("tahoe") || v.includes("suburban") || v.includes("yukon") || v.includes("expedition") || v.includes("sequoia") || v.includes("armada")) {
+  // Full-Size SUVs (Tahoe, Suburban, Yukon, Expedition, Sequoia, Armada, Escalade, Navigator)
+  if (
+    v.includes("tahoe") ||
+    v.includes("suburban") ||
+    v.includes("yukon") ||
+    v.includes("expedition") ||
+    v.includes("sequoia") ||
+    v.includes("armada") ||
+    v.includes("escalade") ||
+    v.includes("navigator")
+  ) {
     return 1550;
   }
 
-  // Compact / Midsize SUVs and Crossovers (Outback, RAV4, CR-V, Explorer, Highlander)
+  // Compact / Midsize SUVs and Crossovers (Outback, RAV4, CR-V, Explorer, Highlander, RX 350, GLE 350)
   if (maxTowing >= 3500) {
     return 1300;
   }

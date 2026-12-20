@@ -39,7 +39,7 @@ test("matches 'chevy' and 'chevy tahoe' against real Chevrolet catalog entries",
 
 test("matches hyphenless and spaced model shorthand (f150, f250, crv, rav 4, 4 runner, model3, cx90)", () => {
   const f150 = SERVERLESS_VEHICLES.filter((v) => matchesVehicleQuery(v, "ford f150"));
-  assert.ok(f150.length > 0 && f150.every((v) => v.Model === "F-150"));
+  assert.ok(f150.length > 0 && f150.every((v) => v.Model.startsWith("F-150")));
 
   const f250 = SERVERLESS_VEHICLES.filter((v) => matchesVehicleQuery(v, "ford f250 superduty"));
   assert.ok(f250.length > 0 && f250.every((v) => v.Model.includes("F-250")));

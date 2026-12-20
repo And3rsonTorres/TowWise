@@ -12,12 +12,12 @@
     "format": "prettier --cache \"**/*.{css,js,json,jsx,ts,tsx}\"",
     "start": "next start",
     "lint": "eslint .",
-    "seed": "node scripts/seed.mjs",
+    "seed": "tsx scripts/seed.mjs",
     "update-vpic": "node scripts/update-vpic.mjs",
     "benchmark": "node scripts/benchmark.mjs",
-    "audit-trims": "node scripts/audit-db-trims.mjs",
-    "sanitize-trims": "node scripts/sanitize-all-db-trims.mjs",
-    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs && tsx tests/contrast.test.mjs && tsx tests/search-aliases.test.mjs && tsx tests/recent-vehicles.test.mjs",
+    "audit-trims": "tsx scripts/audit-db-trims.mjs",
+    "sanitize-trims": "tsx scripts/sanitize-all-db-trims.mjs",
+    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs && tsx tests/contrast.test.mjs && tsx tests/search-aliases.test.mjs && tsx tests/recent-vehicles.test.mjs && tsx tests/vinDecoder.test.mjs && tsx tests/catalogIntegrity.test.mjs",
     "test:e2e": "node tests/e2e-smoke.mjs"
   },
   "dependencies": {

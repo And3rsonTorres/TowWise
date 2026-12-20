@@ -142,15 +142,15 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
   const [customOverhang, setCustomOverhang] = useState(defaultGeo.rearOverhangInches);
   const [showAdvancedGeometry, setShowAdvancedGeometry] = useState(false);
 
-  const effectiveGTW = grossTrailerWeight || 4500;
-  const effectiveTW = tongueWeight && tongueWeight > 0 ? tongueWeight : Math.round(effectiveGTW * 0.12);
+  const effectiveGTW = grossTrailerWeight ?? 4500;
+  const effectiveTW = tongueWeight !== undefined && tongueWeight >= 0 ? tongueWeight : Math.round(effectiveGTW * 0.12);
   const isWdhRecommended = effectiveGTW >= 5000 || effectiveTW >= 500;
   const wdh = calculateWdhTransfer({
     tongueWeight: effectiveTW,
     wheelbaseInches: customWheelbase,
     rearOverhangInches: customOverhang,
     falrPercent: wdhEnabled ? falrPercent : 0,
-    initialSquatInches: hitchDropResult.squatInches || 1.25,
+    initialSquatInches: hitchDropResult.squatInches,
   });
 
   const activeHitchH = Number((hitchDropResult.effectiveHitchHeight + (wdhEnabled ? wdh.squatRecoveryInches : 0)).toFixed(2));
@@ -211,7 +211,7 @@ export const HitchLevelingDiagram: React.FC<HitchLevelingDiagramProps> = ({
             <VehicleBodySvg type={vehicleBodyType} />
             <rect x="118" y={simHitchY - 6} width="24" height="14" rx="2" fill="#1E293B" stroke="#0284C7" strokeWidth="2" />
             <rect x="139" y={simHitchY - 8} width="4" height="18" rx="1" fill="#38BDF8" />
-            <text x="75" y={simHitchY - 10} fill="#38BDF8" fontSize="9" fontWeight="extrabold">{t("hitch.svgHitch")} {hitchDropResult.effectiveHitchHeight}&quot;</text>
+            <text x="75" y={simHitchY - 10} fill="#38BDF8" fontSize="9" fontWeight="extrabold">{t("hitch.svgHitch")} {activeHitchH}&quot;</text>
             <line x1="120" y1={simHitchY} x2="120" y2={groundY} stroke="#0284C7" strokeWidth="1" strokeDasharray="2 2" />
           </g>
 

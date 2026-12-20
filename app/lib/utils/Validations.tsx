@@ -11,24 +11,25 @@ const str = (max: number) => z.string().trim().max(max);
 export const TowingSchema = z.object({
   Year: z.number().int().min(1970, "Must be a valid model year").max(2100),
   Make: str(60).min(2, "Must be at least 2 characters"),
-  Model: str(60),
-  TrimName: str(60).optional(),
+  Model: str(60).min(1, "Model is required"),
+  TrimName: str(200).optional(),
 });
 
 export const ContactSchema = z.object({
   Name: str(80).min(2, "Name must be at least 2 characters"),
   Email: str(254).email("Please provide a valid email address"),
   FeedbackType: z
-    .enum(["missing_vehicle", "incorrect_spec", "feature_request", "general"])
+    .enum(["missing_vehicle", "incorrect_spec", "spec_correction", "feature_request", "general"])
     .optional()
-    .default("general"),
+    .default("general")
+    .transform((v) => (v === "spec_correction" ? "incorrect_spec" : v)),
   Rating: z.number().int().min(1).max(5).optional(),
   VehicleContext: z
     .object({
       Year: z.number().int().min(1900).max(2100).optional(),
       Make: str(60).optional(),
       Model: str(60).optional(),
-      Trim: str(60).optional(),
+      Trim: str(200).optional(),
       VIN: str(17).optional(),
     })
     .optional(),

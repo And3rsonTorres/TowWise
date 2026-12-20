@@ -27,7 +27,7 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
       id: "maxTow",
       label: t("cmp.row.maxTow"),
       render: (_v, cap) => {
-        const winner = cap === maxTow && cap > 0;
+        const winner = vehicles.length > 1 && cap === maxTow && cap > 0;
         return (
           <div className="flex items-center gap-2">
             <span className={`text-lg font-black ${winner ? "text-emerald-700 dark:text-emerald-400" : "text-ink"}`}>{cap.toLocaleString()} lbs</span>

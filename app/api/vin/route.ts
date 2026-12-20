@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SERVERLESS_VEHICLES } from "@/app/lib/data/vehicleData";
-import { decodeVinLocally, LocalDecodedVin } from "@/app/lib/nhtsa/localVpicDatabase";
+import { decodeVinLocally, LocalDecodedVin, VALID_VIN_REGEX } from "@/app/lib/nhtsa/localVpicDatabase";
 import { Vehicles } from "@/app/lib/Types";
 import { ConnectTowingDB } from "@/app/lib/mongo/index";
 import VehicleModel from "@/app/models/Towing";
@@ -9,9 +9,10 @@ import { exactCi, guardRequest } from "@/app/lib/utils/guard";
 /**
  * Handles GET requests to /api/vin.
  * 100% OFFLINE NHTSA vPIC Architecture:
- * - Decodes instantly using the self-hosted local NHTSA vPIC engine.
- * - ZERO network calls to external APIs at runtime.
- * - Cross-references with MongoDB Towing/capacities and TowWise embedded dataset.
+ * - Strictly validates 17-char alphanumeric ISO 3779 VIN format (excluding I, O, Q).
+ * - Decodes using the self-hosted local NHTSA vPIC engine with zero external calls.
+ * - Cross-references MongoDB Towing/capacities and embedded catalog ONLY when
+ *   WMI + Model are verified and Year matches exactly (never silently maps across decades).
  */
 export async function GET(req: NextRequest) {
   const blocked = await guardRequest(req, "lookup");
@@ -23,8 +24,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "VIN query parameter is required" }, { status: 400 });
   }
 
-  // Basic VIN validation (17 characters, no I, O, Q)
-  if (vin.length !== 17 || /[IOQ]/i.test(vin)) {
+  // Strict ISO 3779 VIN validation: exactly 17 alphanumeric characters, excluding I, O, Q
+  if (!VALID_VIN_REGEX.test(vin)) {
     return NextResponse.json(
       { error: "Invalid VIN: Must be exactly 17 alphanumeric characters (excluding letters I, O, and Q)." },
       { status: 400 }
@@ -32,54 +33,51 @@ export async function GET(req: NextRequest) {
   }
 
   // 1. 100% offline local vPIC decode
-  const localDecoded: LocalDecodedVin | null = decodeVinLocally(vin);
-
-  const finalDecoded: LocalDecodedVin = localDecoded || {
-    vin,
-    year: 2024,
-    make: "Unknown",
-    model: "Vehicle",
-    bodyClass: "Passenger Vehicle",
-    driveType: "Standard",
-    engine: "Standard Powertrain",
-    gvwr: "Standard",
-    country: "North America",
-    source: "local_vpic_db",
-  };
-
-  // 2. Cross-reference against MongoDB Towing/capacities collection first
-  let matchedVehicle: Vehicles | null = null;
-
-  try {
-    const db = await ConnectTowingDB();
-    if (db && process.env.TOWING_URI) {
-      // Case-insensitive regex query on Make and Model
-      const dbMatch = await VehicleModel.findOne({
-        Year: finalDecoded.year,
-        Make: exactCi(finalDecoded.make),
-        Model: exactCi(finalDecoded.model),
-      }).lean();
-
-      if (dbMatch) {
-        matchedVehicle = dbMatch as unknown as Vehicles;
-      }
-    }
-  } catch (dbErr: any) {
-    console.warn("MongoDB capacity lookup failed, using embedded catalog:", dbErr?.message || dbErr);
+  const finalDecoded: LocalDecodedVin | null = decodeVinLocally(vin);
+  if (!finalDecoded) {
+    return NextResponse.json(
+      { error: "Invalid VIN: Could not parse VIN characters." },
+      { status: 400 }
+    );
   }
 
-  // 3. Fallback to embedded vehicle dataset if not matched in MongoDB
-  if (!matchedVehicle) {
-    const candidateMatches = SERVERLESS_VEHICLES.filter(
-      (v) =>
-        v.Make.toLowerCase() === finalDecoded.make.toLowerCase() &&
-        (v.Model.toLowerCase().includes(finalDecoded.model.toLowerCase()) ||
-          finalDecoded.model.toLowerCase().includes(v.Model.toLowerCase()))
-    );
+  // Only attempt vehicle towing lookup when both WMI and Model were genuinely identified
+  let matchedVehicle: Vehicles | null = null;
 
-    if (candidateMatches.length > 0) {
-      const exactYear = candidateMatches.find((v) => v.Year === finalDecoded.year);
-      matchedVehicle = exactYear || candidateMatches[0];
+  if (finalDecoded.wmiMatched && finalDecoded.modelMatched) {
+    // 2. Cross-reference against MongoDB Towing/capacities collection first (exact Year + Make + Model)
+    try {
+      const db = await ConnectTowingDB();
+      if (db && process.env.TOWING_URI) {
+        const dbMatch = await VehicleModel.findOne({
+          Year: finalDecoded.year,
+          Make: exactCi(finalDecoded.make),
+          Model: exactCi(finalDecoded.model),
+        }).lean();
+
+        if (dbMatch) {
+          matchedVehicle = dbMatch as unknown as Vehicles;
+        }
+      }
+    } catch (dbErr: any) {
+      console.warn("MongoDB capacity lookup failed, using embedded catalog:", dbErr?.message || dbErr);
+    }
+
+    // 3. Fallback to embedded vehicle dataset — exact Year + Make + Model match only (never cross-decade)
+    if (!matchedVehicle) {
+      const targetMake = finalDecoded.make.toLowerCase();
+      const targetModel = finalDecoded.model.toLowerCase();
+
+      const exactMatch = SERVERLESS_VEHICLES.find(
+        (v) =>
+          v.Year === finalDecoded.year &&
+          v.Make.toLowerCase() === targetMake &&
+          v.Model.toLowerCase() === targetModel
+      );
+
+      if (exactMatch) {
+        matchedVehicle = exactMatch;
+      }
     }
   }
 

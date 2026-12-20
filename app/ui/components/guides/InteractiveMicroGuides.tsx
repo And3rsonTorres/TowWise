@@ -91,7 +91,7 @@ export function StickerScanGuide() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
         <SurfacePanel variant="stage" className="md:col-span-7 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[11px] text-ink-subtle mb-2">
-            <span className="uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400">{t("mg.scan.blueprint")}</span>
+            <span className="uppercase tracking-wider font-bold text-teal-300">{t("mg.scan.blueprint")}</span>
             <span className="font-mono">{t("mg.scan.zoneBadge", { step: zone.step })}</span>
           </div>
 
@@ -124,7 +124,7 @@ export function StickerScanGuide() {
           </svg>
 
           <p className="text-xs text-ink-muted mt-2">
-            <strong className="text-teal-700 dark:text-teal-300">{zoneLabel}:</strong> {t(zone.locKey)}
+            <strong className="text-teal-300">{zoneLabel}:</strong> {t(zone.locKey)}
           </p>
         </SurfacePanel>
 
@@ -186,10 +186,10 @@ export function TongueSwayGuide() {
   const isSquat = tonguePct > 15;
   const accentHex = isSway ? "#F43F5E" : isSquat ? "#FB923C" : "#14B8A6";
   const badgeStyle = isSway
-    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40"
+    ? "bg-rose-500/20 text-rose-300 border-rose-500/50"
     : isSquat
-    ? "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/40"
-    : "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/40";
+    ? "bg-orange-500/20 text-orange-300 border-orange-500/50"
+    : "bg-teal-500/20 text-teal-300 border-teal-500/50";
   const trailerAngle = reducedMotion ? (isSway ? 11 : 0) : Math.sin(phase) * (isSway ? (10 - tonguePct) * 3.8 + 4 : 0.4);
   const cargoX = 128 + ((tonguePct - 6) / 12) * 96;
 
@@ -252,9 +252,9 @@ export function TongueSwayGuide() {
             onChange={setTonguePct}
             footer={
               <div className="flex justify-between text-[10px] text-ink-subtle font-medium mt-1">
-                <span className="text-rose-700 dark:text-rose-400">{t("mg.sway.tickLow")}</span>
-                <span className="text-teal-700 dark:text-teal-300 font-bold">{t("mg.sway.tickMid")}</span>
-                <span className="text-orange-700 dark:text-orange-300">{t("mg.sway.tickHigh")}</span>
+                <span className="text-rose-300">{t("mg.sway.tickLow")}</span>
+                <span className="text-teal-300 font-bold">{t("mg.sway.tickMid")}</span>
+                <span className="text-orange-300">{t("mg.sway.tickHigh")}</span>
               </div>
             }
           />
@@ -290,7 +290,7 @@ export function HitchWdhGuide() {
       <SurfacePanel variant="stage">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span className="text-xs font-bold text-ink">{stepTitle}</span>
-          <span className="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-300 bg-teal-500/15 border border-teal-500/35 px-2.5 py-0.5 rounded-md">
+          <span className="text-[11px] font-mono font-bold text-teal-300 bg-teal-500/20 border border-teal-500/40 px-2.5 py-0.5 rounded-md">
             {t(current.calloutKey)}
           </span>
         </div>
@@ -376,7 +376,7 @@ export function PayloadTrapGuide() {
         <div>
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-bold text-ink-muted">{t("mg.trap.bar1")}</span>
-            <span className={`font-mono font-bold tabular-nums ${trailerLbs <= 8000 ? "text-teal-700 dark:text-teal-300" : "text-orange-700 dark:text-orange-300"}`}>
+            <span className={`font-mono font-bold tabular-nums ${trailerLbs <= 8000 ? "text-teal-300" : "text-orange-300"}`}>
               {trailerLbs.toLocaleString()} lbs ({towPct}%)
             </span>
           </div>
@@ -386,7 +386,7 @@ export function PayloadTrapGuide() {
           </div>
           <div className="flex justify-between text-[10px] text-ink-subtle mt-1">
             <span>0 lbs</span>
-            <span className="text-teal-700 dark:text-teal-300 font-semibold">{t("mg.trap.bar1Limit")}</span>
+            <span className="text-teal-300 font-semibold">{t("mg.trap.bar1Limit")}</span>
             <span>10,000 lbs</span>
           </div>
         </div>
@@ -394,7 +394,7 @@ export function PayloadTrapGuide() {
         <div>
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-bold text-ink">{t("mg.trap.bar2")}</span>
-            <span className={`font-mono font-extrabold tabular-nums ${payloadOver > 0 ? "text-rose-700 dark:text-rose-400" : "text-teal-700 dark:text-teal-300"}`}>
+            <span className={`font-mono font-extrabold tabular-nums ${payloadOver > 0 ? "text-rose-300" : "text-teal-300"}`}>
               {totalPayloadUsed.toLocaleString()} / 1,650 lbs ({payloadPct}%)
             </span>
           </div>
@@ -409,12 +409,12 @@ export function PayloadTrapGuide() {
           </div>
           <div className="mt-2 p-2.5 rounded-xl text-xs font-medium border bg-surface border-edge-strong">
             {payloadOver > 0 ? (
-              <span className="text-rose-700 dark:text-rose-300">
+              <span className="text-rose-300">
                 <strong>{t("mg.trap.triggeredPre")}</strong>{" "}
-                <strong className="text-rose-700 dark:text-rose-200 underline">+{payloadOver.toLocaleString()} lbs</strong>.
+                <strong className="text-rose-200 underline">+{payloadOver.toLocaleString()} lbs</strong>.
               </span>
             ) : (
-              <span className="text-teal-700 dark:text-teal-300">
+              <span className="text-teal-300">
                 <strong>{t("mg.trap.clearedPre")}</strong>{" "}
                 <strong className="text-ink">{Math.abs(payloadOver).toLocaleString()} lbs</strong> {t("mg.trap.clearedPost")}
               </span>

@@ -209,20 +209,25 @@ function TowPackageWizardInner({ vehicle, unit, externalScan, onResolvedChange }
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {summary.nextQuestion.options.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => selectOption(summary.nextQuestion!.dimension, opt.value)}
-                    className="text-left p-3 rounded-xl bg-surface hover:bg-surface-raised border border-edge-strong hover:border-accent transition flex flex-col justify-between gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <span className="text-xs sm:text-sm font-bold text-ink leading-snug">{opt.value}</span>
-                    <div className="flex items-center justify-between text-xs text-ink-subtle">
-                      <span>{opt.minCap === opt.maxCap ? fmt(opt.maxCap) : `${fmt(opt.minCap)} – ${fmt(opt.maxCap)}`}</span>
-                      <span>{opt.count} {opt.count === 1 ? t("wiz.specSingle") : t("wiz.specPlural")}</span>
-                    </div>
-                  </button>
-                ))}
+                {summary.nextQuestion.options.map((opt) => {
+                  const rangeLabel = opt.minCap === opt.maxCap ? fmt(opt.maxCap) : `${fmt(opt.minCap)} – ${fmt(opt.maxCap)}`;
+                  const specLabel = `${opt.count} ${opt.count === 1 ? t("wiz.specSingle") : t("wiz.specPlural")}`;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-label={`${opt.value} — ${rangeLabel} (${specLabel})`}
+                      onClick={() => selectOption(summary.nextQuestion!.dimension, opt.value)}
+                      className="text-left p-3 rounded-xl bg-surface hover:bg-surface-raised border border-edge-strong hover:border-accent transition flex flex-col justify-between gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <span className="text-xs sm:text-sm font-bold text-ink leading-snug">{opt.value}</span>
+                      <div className="flex items-center justify-between text-xs text-ink-subtle">
+                        <span>{rangeLabel}</span>
+                        <span>{specLabel}</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -265,7 +270,7 @@ function TowPackageWizardInner({ vehicle, unit, externalScan, onResolvedChange }
           </div>
 
           {showAllTable && (
-            <div tabIndex={0} role="region" aria-label={`${vehicleTitle}`} className="w-full overflow-x-auto rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <div tabIndex={0} role="region" aria-label={`${vehicleTitle}`} className="tw-table-wrapper w-full rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <caption className="sr-only">{vehicleTitle}</caption>
                 <thead>

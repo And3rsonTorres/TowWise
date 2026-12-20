@@ -88,4 +88,34 @@ console.log("🧪 Running Weight Distribution Hitch (WDH) Physics Tests...\n");
   console.log("  ✓ Factory vehicle geometry presets verified");
 }
 
-console.log("\n🎉 All 5 WDH Calculation Engine Tests Passed Successfully!");
+// 6. Zero Tongue Weight & Zero Initial Squat Must Not Trigger Phantom Defaults
+{
+  const zeroTw = calculateWdhTransfer({
+    tongueWeight: 0,
+    wheelbaseInches: 145,
+    rearOverhangInches: 48,
+    falrPercent: 50,
+    initialSquatInches: 0,
+  });
+
+  assert.equal(zeroTw.unadjustedFrontLiftLbs, 0, "0 lb tongue weight must not default to 600 lbs");
+  assert.equal(zeroTw.unadjustedRearLoadLbs, 0);
+  assert.equal(zeroTw.frontRestoredLbs, 0);
+  assert.equal(zeroTw.rearRelievedLbs, 0);
+  assert.equal(zeroTw.netFrontChangeLbs, 0);
+  assert.equal(zeroTw.netRearChangeLbs, 0);
+  assert.equal(zeroTw.squatRecoveryInches, 0, "0 in squat must not default to 1.25 in");
+
+  const zeroSquatWithLoad = calculateWdhTransfer({
+    tongueWeight: 800,
+    wheelbaseInches: 145,
+    rearOverhangInches: 48,
+    falrPercent: 50,
+    initialSquatInches: 0,
+  });
+  assert.equal(zeroSquatWithLoad.squatRecoveryInches, 0);
+  console.log("  ✓ Zero tongue weight and zero initial squat preserve exact zero values");
+}
+
+console.log("\n🎉 All 6 WDH Calculation Engine Tests Passed Successfully!");
+

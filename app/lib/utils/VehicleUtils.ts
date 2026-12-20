@@ -78,25 +78,37 @@ export function processingVehicles(
 }
 
 /**
- * Fetches the trim options for all supported vehicles.
- * Returns a `VehicleLookup` object.
+ * Fetches the full catalog overview from /api/towing and builds both the
+ * raw vehicle list (for Quick Search) and the hierarchical VehicleLookup (for dropdowns).
  */
-export const fetchTrims = async (): Promise<VehicleLookup> => {
+export const fetchCatalogAndTrims = async (): Promise<{
+  lookup: VehicleLookup;
+  vehicles: Vehicles[];
+}> => {
   try {
     const response = await fetch("/api/towing");
     if (!response.ok) {
       console.warn("Failed to fetch trims from /api/towing, status:", response.status);
-      return processingVehicles([]);
+      return { lookup: processingVehicles([]), vehicles: [] };
     }
     const data = await response.json();
     if (!Array.isArray(data)) {
-      return processingVehicles([]);
+      return { lookup: processingVehicles([]), vehicles: [] };
     }
-    return processingVehicles(data);
+    return { lookup: processingVehicles(data), vehicles: data as Vehicles[] };
   } catch (error) {
-    console.error("fetchTrims error:", error);
-    return processingVehicles([]);
+    console.error("fetchCatalogAndTrims error:", error);
+    return { lookup: processingVehicles([]), vehicles: [] };
   }
+};
+
+/**
+ * Fetches the trim options for all supported vehicles.
+ * Returns a `VehicleLookup` object.
+ */
+export const fetchTrims = async (): Promise<VehicleLookup> => {
+  const { lookup } = await fetchCatalogAndTrims();
+  return lookup;
 };
 
 /**

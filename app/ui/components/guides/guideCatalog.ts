@@ -176,7 +176,7 @@ export const NARRATED_VIDEOS: NarratedVideoItem[] = [
     es: {
       title: "La Trampa de Carga Útil de 10,000 lb (Short)",
       subtitle:
-        "Por qué una camioneta con capacidad de 10,000 lb se sobrecarga primero por peso útil y lengua — y cómo TowWise lo evita.",
+        "Por qué una camioneta con capacidad de 10,000 lb se sobrecarga primero por peso útil y lanza — y cómo TowWise lo evita.",
       durationSec: 46,
       src: "/media/towwise-payload-trap-short-es.mp4",
       poster: "/media/towwise-payload-trap-short-poster-es.jpg",

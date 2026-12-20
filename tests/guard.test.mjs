@@ -91,7 +91,34 @@ const contact = { Name: "Ann", Email: "a@b.co", Message: "Hello there" };
 assert.equal(ContactSchema.safeParse(contact).success, true);
 assert.equal(ContactSchema.safeParse({ ...contact, Message: "x".repeat(2001) }).success, false);
 assert.equal(ContactSchema.safeParse({ ...contact, Name: "x".repeat(81) }).success, false);
+const specAlias = ContactSchema.parse({
+  ...contact,
+  FeedbackType: "spec_correction",
+  VehicleContext: {
+    Year: 2024,
+    Make: "Ford",
+    Model: "F-150",
+    Trim: "SuperCrew 4WD 3.5L EcoBoost V6 Max Trailer Tow Package (53C) with 3.55 Electronic Locking Axle Ratio",
+  },
+});
+assert.equal(specAlias.FeedbackType, "incorrect_spec", "spec_correction alias should normalize to incorrect_spec");
+assert.equal(
+  ContactSchema.safeParse({ ...contact, VehicleContext: { Trim: "x".repeat(201) } }).success,
+  false,
+  "VehicleContext.Trim > 200 chars must fail"
+);
+assert.equal(TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "" }).success, false, "Empty Model must fail");
 assert.equal(TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "x".repeat(61) }).success, false);
+assert.equal(
+  TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "F-150", TrimName: "x".repeat(150) }).success,
+  true,
+  "Real OEM trims up to 200 chars must pass"
+);
+assert.equal(
+  TowingSchema.safeParse({ Year: 2024, Make: "Ford", Model: "F-150", TrimName: "x".repeat(201) }).success,
+  false,
+  "TrimName > 200 chars must fail"
+);
 console.log("  ✓ Vision / Contact / Towing schemas enforce allowlists, caps and hint sanitizing");
 
 // 9. Optional distributed Upstash Redis REST limiter + seamless in-memory fallback

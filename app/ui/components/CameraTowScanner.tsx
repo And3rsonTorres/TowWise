@@ -308,7 +308,13 @@ export default function CameraTowScanner({ isOpen, onClose, vehicleLabel = "", o
                 aria-label={t("scan.manualAria")}
                 classNames={{ input: "text-ink font-mono text-xs", inputWrapper: "bg-surface-deep/70 border-edge-strong" }}
               />
-              <Button size="sm" color="secondary" variant="flat" onPress={handleManualDecode} className="font-semibold shrink-0">
+              <Button
+                size="sm"
+                color="primary"
+                variant="flat"
+                onPress={handleManualDecode}
+                className="font-semibold shrink-0 bg-teal-50 dark:bg-teal-950/70 text-accent border border-teal-400/80 dark:border-teal-600"
+              >
                 {t("scan.decodeOffline")}
               </Button>
             </div>

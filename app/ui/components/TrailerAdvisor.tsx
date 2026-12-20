@@ -37,6 +37,7 @@ interface TrailerAdvisorProps {
   maxTowingCapacity: number;
   vehicleName: string;
   scannedPayloadLbs?: number;
+  onTrailerWeightChange?: (lbs: number) => void;
 }
 
 const TRAILER_CATEGORIES: { titleKey: MessageKey; rangeKey: MessageKey; exKey: MessageKey; minWeight: number; maxWeight: number; icon: TowIconName }[] = [
@@ -61,7 +62,12 @@ const BALL_KEY_MAP: Record<BallDiameterSize, "small" | "std" | "heavy"> = {
   '2-5/16"': "heavy",
 };
 
-export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scannedPayloadLbs }: TrailerAdvisorProps) {
+export default function TrailerAdvisor({
+  maxTowingCapacity,
+  vehicleName,
+  scannedPayloadLbs,
+  onTrailerWeightChange,
+}: TrailerAdvisorProps) {
   const { t } = useLocale();
   const [activeTab, setActiveTab] = useState("compatibility");
   const defaultTrailerWeight = Math.round(maxTowingCapacity * 0.7);
@@ -71,7 +77,10 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
   const [maxPayloadOverride, setMaxPayloadOverride] = useState<{ base: number; value: number } | null>(null);
   const trailerWeight = trailerWeightOverride?.base === defaultTrailerWeight ? trailerWeightOverride.value : defaultTrailerWeight;
   const maxPayload = maxPayloadOverride?.base === defaultMaxPayload ? maxPayloadOverride.value : defaultMaxPayload;
-  const setTrailerWeight = (value: number) => setTrailerWeightOverride({ base: defaultTrailerWeight, value });
+  const setTrailerWeight = (value: number) => {
+    setTrailerWeightOverride({ base: defaultTrailerWeight, value });
+    onTrailerWeightChange?.(value);
+  };
   const setMaxPayload = (value: number) => setMaxPayloadOverride({ base: defaultMaxPayload, value });
 
   const [adultCount, setAdultCount] = useState(2);
@@ -200,10 +209,11 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
             color="primary"
             className="w-full"
             classNames={{
-              tabList: "bg-surface-deep border border-edge p-1.5 rounded-2xl w-full flex flex-wrap gap-1",
+              base: "w-full max-w-full",
+              tabList: "bg-surface-deep border border-edge p-1.5 rounded-2xl w-full grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-1 overflow-visible",
               cursor: "bg-primary shadow-md rounded-xl",
-              tab: "font-semibold text-xs sm:text-sm py-2 px-3 flex-1 min-w-[140px]",
-              tabContent: "text-ink-muted group-data-[selected=true]:text-white dark:group-data-[selected=true]:text-slate-950",
+              tab: "font-semibold text-xs sm:text-sm py-2 px-2.5 sm:px-3 h-auto min-h-[38px] lg:flex-1 whitespace-normal text-center",
+              tabContent: "text-ink-muted group-data-[selected=true]:text-white dark:group-data-[selected=true]:text-slate-950 whitespace-normal leading-snug",
             }}
           >
             <Tab key="compatibility" title={t("advisor.tab1")}>
@@ -461,16 +471,18 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                         const underrated = trailerWeight > opt.maxGrossWeightLbs;
                         const bk = BALL_KEY_MAP[opt.size];
                         return (
-                          <div
+                          <button
                             key={opt.size}
+                            type="button"
+                            aria-pressed={isSelected}
                             onClick={() => setSelectedBallSize(opt.size)}
-                            className={`cursor-pointer text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between group ${
+                            className={`cursor-pointer text-left p-3 rounded-xl border transition-all duration-200 flex flex-col justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                               isSelected
                                 ? "bg-surface border-teal-400 ring-2 ring-teal-400/40 shadow-lg shadow-teal-500/10"
                                 : "bg-surface/60 border-edge-strong/80 hover:bg-surface hover:border-slate-500"
                             }`}
                           >
-                            <div>
+                            <div className="w-full">
                               <div className="flex justify-between items-start gap-1 mb-1.5">
                                 <span className="text-xs font-bold text-ink group-hover:text-teal-700 dark:text-teal-200 transition-colors inline-flex items-center gap-1.5">
                                   <TowIcon name="hitchBall" size={14} className="text-accent" />
@@ -497,12 +509,12 @@ export default function TrailerAdvisor({ maxTowingCapacity, vehicleName, scanned
                               </div>
                             </div>
                             {underrated && isSelected && (
-                              <div className="mt-2.5 p-1.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-700 dark:text-rose-200 font-medium flex items-start gap-1.5">
+                              <div className="mt-2.5 w-full p-1.5 bg-rose-50 dark:bg-rose-950/70 border border-rose-600/60 rounded text-[10px] text-rose-700 dark:text-rose-200 font-medium flex items-start gap-1.5">
                                 <TowIcon name="alert" size={13} className="mt-0.5" />
                                 <span>{t("advisor.underrated", { max: opt.maxGrossWeightLbs.toLocaleString(), gtw: trailerWeight.toLocaleString() })}</span>
                               </div>
                             )}
-                          </div>
+                          </button>
                         );
                       })}
                     </div>

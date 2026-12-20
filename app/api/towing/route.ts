@@ -163,6 +163,25 @@ export async function GET(req: NextRequest) {
     TrimName: rawTrim,
   };
 
+  if (!hasNoParams) {
+    const parsed = TowingSchema.safeParse(params);
+    if (!parsed.success) {
+      return NextResponse.json({ error: z.flattenError(parsed.error) }, { status: 400 });
+    }
+  }
+
+  const filterVehicleTrims = (vehicle: Vehicles, trimName: string): Vehicles => {
+    if (!trimName) return vehicle;
+    const needle = trimName.toLowerCase();
+    const matchedTrims = (vehicle.Trim || []).filter(
+      (t) => t.TrimName?.toLowerCase() === needle
+    );
+    return {
+      ...vehicle,
+      Trim: matchedTrims.length > 0 ? matchedTrims : vehicle.Trim,
+    };
+  };
+
   // 1. Try MongoDB if configured
   try {
     const db = await ConnectDB();
@@ -175,6 +194,7 @@ export async function GET(req: NextRequest) {
             Make: 1,
             Model: 1,
             "Trim.TrimName": 1,
+            "Trim.Max Towing Capacity": 1,
             _id: 0,
           }
         ).lean();
@@ -184,13 +204,24 @@ export async function GET(req: NextRequest) {
           const seen = new Set(
             trims.map((t: any) => `${t.Year}__${t.Make?.toLowerCase()}__${t.Model?.toLowerCase()}`)
           );
-          const merged: Array<{ Year: number; Make: string; Model: string; Trim: { TrimName: string }[] }> =
-            trims.map((t: any) => ({
-              Year: t.Year,
-              Make: t.Make,
-              Model: t.Model,
-              Trim: Array.isArray(t.Trim) ? t.Trim.map((tr: any) => ({ TrimName: tr.TrimName })) : [],
-            }));
+          const merged: Array<{
+            Year: number;
+            Make: string;
+            Model: string;
+            Trim: { TrimName: string; "Max Towing Capacity"?: number }[];
+          }> = trims.map((t: any) => ({
+            Year: t.Year,
+            Make: t.Make,
+            Model: t.Model,
+            Trim: Array.isArray(t.Trim)
+              ? t.Trim.map((tr: any) => ({
+                  TrimName: tr.TrimName,
+                  ...(typeof tr["Max Towing Capacity"] === "number"
+                    ? { "Max Towing Capacity": tr["Max Towing Capacity"] }
+                    : {}),
+                }))
+              : [],
+          }));
 
           for (const v of SERVERLESS_VEHICLES) {
             const key = `${v.Year}__${v.Make?.toLowerCase()}__${v.Model?.toLowerCase()}`;
@@ -199,7 +230,10 @@ export async function GET(req: NextRequest) {
                 Year: v.Year,
                 Make: v.Make,
                 Model: v.Model,
-                Trim: v.Trim.map((t) => ({ TrimName: t.TrimName })),
+                Trim: v.Trim.map((t) => ({
+                  TrimName: t.TrimName,
+                  "Max Towing Capacity": t["Max Towing Capacity"],
+                })),
               });
               seen.add(key);
             }
@@ -207,21 +241,21 @@ export async function GET(req: NextRequest) {
           return NextResponse.json(merged);
         }
       } else {
-        const parsed = TowingSchema.safeParse(params);
-        if (parsed.success) {
-          const query: Record<string, any> = {
-            Year: params.Year,
-            Make: exactCi(params.Make),
-            Model: exactCi(params.Model),
-          };
-          if (params.TrimName) {
-            query["Trim.TrimName"] = params.TrimName;
-          }
+        const query: Record<string, any> = {
+          Year: params.Year,
+          Make: exactCi(params.Make),
+          Model: exactCi(params.Model),
+        };
+        if (params.TrimName) {
+          query["Trim.TrimName"] = exactCi(params.TrimName);
+        }
 
-          const vehicles = await VehicleModel.find(query).lean();
-          if (vehicles && vehicles.length > 0) {
-            return NextResponse.json(vehicles);
-          }
+        const vehicles = await VehicleModel.find(query).lean();
+        if (vehicles && vehicles.length > 0) {
+          const filtered = (vehicles as unknown as Vehicles[]).map((v) =>
+            filterVehicleTrims(v, params.TrimName)
+          );
+          return NextResponse.json(filtered);
         }
       }
     }
@@ -235,56 +269,57 @@ export async function GET(req: NextRequest) {
       Year: v.Year,
       Make: v.Make,
       Model: v.Model,
-      Trim: v.Trim.map((t) => ({ TrimName: t.TrimName })),
+      Trim: v.Trim.map((t) => ({
+        TrimName: t.TrimName,
+        "Max Towing Capacity": t["Max Towing Capacity"],
+      })),
     }));
     return NextResponse.json(trimOverview);
   }
 
-  const parsed = TowingSchema.safeParse(params);
-  if (!parsed.success) {
-    return NextResponse.json({ error: z.flattenError(parsed.error) }, { status: 400 });
-  }
-
-  // Match embedded dataset (case-insensitive)
-  const matches = SERVERLESS_VEHICLES.filter((v) => {
-    const yearMatch = v.Year === params.Year;
-    const makeMatch = v.Make.toLowerCase() === params.Make.toLowerCase();
-    const modelMatch =
-      v.Model.toLowerCase() === params.Model.toLowerCase() ||
-      v.Model.toLowerCase().includes(params.Model.toLowerCase()) ||
-      params.Model.toLowerCase().includes(v.Model.toLowerCase());
-    return yearMatch && makeMatch && modelMatch;
-  });
+  // Match embedded dataset: prefer exact Year + Make + Model match before substring fallback
+  const targetMake = params.Make.toLowerCase();
+  const targetModel = params.Model.toLowerCase();
+  const exactMatches = SERVERLESS_VEHICLES.filter(
+    (v) =>
+      v.Year === params.Year &&
+      v.Make.toLowerCase() === targetMake &&
+      v.Model.toLowerCase() === targetModel
+  );
+  const matches =
+    exactMatches.length > 0
+      ? exactMatches
+      : SERVERLESS_VEHICLES.filter((v) => {
+          const yearMatch = v.Year === params.Year;
+          const makeMatch = v.Make.toLowerCase() === targetMake;
+          const modelMatch =
+            v.Model.toLowerCase().includes(targetModel) ||
+            targetModel.includes(v.Model.toLowerCase());
+          return yearMatch && makeMatch && modelMatch;
+        });
 
   if (matches.length > 0) {
-    const result: Vehicles[] = matches.map((vehicle) => {
-      if (!params.TrimName) return vehicle;
-      const matchedTrims = vehicle.Trim.filter(
-        (t) => t.TrimName.toLowerCase() === params.TrimName.toLowerCase()
-      );
-      return {
-        ...vehicle,
-        Trim: matchedTrims.length > 0 ? matchedTrims : vehicle.Trim,
-      };
-    });
-
+    const result: Vehicles[] = matches.map((vehicle) =>
+      filterVehicleTrims(vehicle, params.TrimName)
+    );
     return NextResponse.json(result);
   }
 
-  // 3. Fallback: Local vehicle class safety estimation (100% offline, zero network calls)
+  // 3. Fallback: Local vehicle class safety estimation (clearly flagged as unverified estimate)
   const est = estimateCapacityByVehicleClass(params.Make, params.Model, "");
   const fallbackVehicle: Vehicles = {
     Year: params.Year,
     Make: params.Make,
     Model: params.Model,
+    isEstimated: true,
     Trim: [
       {
-        TrimName: params.TrimName || "Standard Configuration",
+        TrimName: params.TrimName || "Estimated Class Baseline (Unverified)",
         Engine: "Manufacturer Specification",
         Transmission: "Automatic",
         Drivetrain: est.drivetrain,
         "Max Towing Capacity": est.capacity,
-        Notes: est.notes,
+        Notes: `ESTIMATE ONLY (not an OEM catalog record): ${est.notes} Always verify your exact vehicle's owner's manual and door-jamb placard.`,
       },
     ],
   };

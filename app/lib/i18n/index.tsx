@@ -56,11 +56,15 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    document.title = formatMessage(locale, "nav.pageTitle");
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
     memoryLocale = next;
-    if (typeof document !== "undefined") document.documentElement.lang = next;
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = next;
+      document.title = formatMessage(next, "nav.pageTitle");
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

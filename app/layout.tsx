@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://towwise.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://tow-wise.vercel.app"
   ),
   title: "TowWise · Vehicle Towing Capacity & Safety Advisor",
   description:

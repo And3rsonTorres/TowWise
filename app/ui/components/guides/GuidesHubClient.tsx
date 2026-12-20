@@ -42,7 +42,6 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
         <span className="text-xs font-mono font-bold uppercase tracking-wider text-accent bg-teal-50 dark:bg-teal-950/70 border border-teal-400 dark:border-teal-600 px-2.5 py-0.5 rounded-full">
           {item.aspect} · {track.durationSec}s · {lang.toUpperCase()}
         </span>
-        <span className="text-xs font-mono text-ink-subtle">{item.enginesBadge}</span>
       </div>
       <div>
         <h3 className="text-lg font-extrabold text-ink">{track.title}</h3>

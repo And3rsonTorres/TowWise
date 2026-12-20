@@ -126,14 +126,42 @@ function extractCabBed(trimName: string, engine: string): string {
   return cleaned;
 }
 
+function extractAxleFallback(trimName: string, notes: string): string {
+  const combined = `${trimName} ${notes}`;
+  const m = combined.match(/\b([234]\.\d{2})\s*(?:rear\s+)?axle\b/i) || combined.match(/axle\s*(?:ratio)?\s*[:\s]\s*([234]\.\d{2})\b/i);
+  return m ? m[1] : "";
+}
+
+function extractTowPackageFallback(trimName: string, notes: string): string {
+  const combined = `${trimName} ${notes}`;
+  const patterns = [
+    /\b(Max Trailer Tow(?:ing)? Package)\b/i,
+    /\b(Max Trailering Package)\b/i,
+    /\b(Heavy[- ]Duty (?:Trailer )?Tow(?:ing)? Package)\b/i,
+    /\b(4K Tow Package)\b/i,
+    /\b(Tow\/Haul Package(?:\s*\([^)]+\))?)\b/i,
+    /\b(Factory Tow(?:ing)? Package)\b/i,
+    /\b(Trailer Tow (?:Package|Group))\b/i,
+    /\b(Trailering (?:Equipment )?Package)\b/i,
+    /\b(Max Tow(?:ing)? Package)\b/i,
+    /\b(Tow Package)\b/i,
+  ];
+  for (const re of patterns) {
+    const m = combined.match(re);
+    if (m) return m[1];
+  }
+  return "";
+}
+
 export function parseTrims(trims: Trim[]): ParsedTrim[] {
   return trims.map((raw, index) => {
     const notes = raw.Notes || "";
+    const trimName = raw.TrimName || "";
     const engine = (raw.Engine || "Standard").trim();
     const drivetrain = (raw.Drivetrain || "Standard").trim();
     const rawTowType = extractNoteField(notes, "Tow Type");
-    const rawAxle = extractNoteField(notes, "Axle Ratio");
-    const rawRequires = extractNoteField(notes, "Requires");
+    const rawAxle = extractNoteField(notes, "Axle Ratio") || extractAxleFallback(trimName, notes);
+    const rawRequires = extractNoteField(notes, "Requires") || extractTowPackageFallback(trimName, notes);
 
     return {
       raw,
@@ -141,7 +169,7 @@ export function parseTrims(trims: Trim[]): ParsedTrim[] {
       capacity: Number(raw["Max Towing Capacity"]) || 0,
       drivetrain,
       engine,
-      cabBed: extractCabBed(raw.TrimName || "", engine),
+      cabBed: extractCabBed(trimName, engine),
       towType: normalizeTowType(rawTowType),
       towPackage: rawRequires || "Standard Equipment",
       axleRatio: rawAxle || "Standard",

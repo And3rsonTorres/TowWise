@@ -149,9 +149,21 @@ try {
   assert.ok(homeRes.headers.get("content-security-policy")?.includes("frame-ancestors 'none'"));
   assert.equal(homeRes.headers.get("cross-origin-opener-policy"), "same-origin-allow-popups");
   assert.equal(homeRes.headers.get("cross-origin-resource-policy"), "same-origin");
+  const homeHtml = await homeRes.text();
+  assert.ok(
+    homeHtml.includes("https://tow-wise.vercel.app/opengraph-image.png"),
+    "Expected og:image metadata to resolve against https://tow-wise.vercel.app"
+  );
   const ogRes = await fetch(`${BASE}/opengraph-image.png`);
+  assert.equal(ogRes.status, 200);
   assert.equal(ogRes.headers.get("cross-origin-resource-policy"), "cross-origin");
-  console.log("   ✓ CSP, COOP, CORP headers verified (cross-origin override on /opengraph-image.png)");
+  const robotsRes = await fetch(`${BASE}/robots.txt`);
+  assert.equal(robotsRes.status, 200);
+  assert.ok((await robotsRes.text()).includes("Sitemap:"));
+  const sitemapRes = await fetch(`${BASE}/sitemap.xml`);
+  assert.equal(sitemapRes.status, 200);
+  assert.ok((await sitemapRes.text()).includes("https://tow-wise.vercel.app"));
+  console.log("   ✓ CSP, COOP, CORP headers, og:image URL, /robots.txt & /sitemap.xml verified");
 
   const getContact = await fetch(`${BASE}/api/contact`);
   assert.equal(getContact.status, 405, `Expected 405 on GET /api/contact, got ${getContact.status}`);
@@ -173,7 +185,9 @@ try {
 
   const badYear = await fetch(`${BASE}/api/towing?year=abc`);
   assert.equal(badYear.status, 400, `Expected 400 on ?year=abc, got ${badYear.status}`);
-  console.log("   ✓ GET /api/towing?year=abc -> 400");
+  const emptyModel = await fetch(`${BASE}/api/towing?year=2024&make=Ford&model=`);
+  assert.equal(emptyModel.status, 400, `Expected 400 on empty model, got ${emptyModel.status}`);
+  console.log("   ✓ GET /api/towing?year=abc & empty model -> 400");
 
   const cross = await fetch(`${BASE}/api/towing?year=2024&make=Ford&model=F-150`, {
     headers: { Origin: "https://evil.example" },
@@ -185,11 +199,24 @@ try {
   assert.equal(towing.status, 200);
   const towingJson = await towing.json();
   assert.ok(Array.isArray(towingJson) && towingJson.length > 0);
-  console.log(`   ✓ GET /api/towing -> 200 (${towingJson.length} match)`);
+  const longTrimName =
+    "SuperCrew 4WD 3.5L EcoBoost V6 Max Trailer Tow Package (53C) with 3.55 Electronic Locking Axle Ratio";
+  const longTrimRes = await fetch(
+    `${BASE}/api/towing?year=2024&make=Ford&model=F-150&trimName=${encodeURIComponent(longTrimName)}`
+  );
+  assert.equal(longTrimRes.status, 200, `Expected 200 on >60-char trimName, got ${longTrimRes.status}`);
+  console.log(`   ✓ GET /api/towing -> 200 (${towingJson.length} match, >60-char trimName accepted)`);
 
   const vin = await fetch(`${BASE}/api/vin?vin=1FTFW1E84MFA12345`);
   assert.equal(vin.status, 200);
-  console.log("   ✓ GET /api/vin -> 200");
+  const badVin = await fetch(`${BASE}/api/vin?vin=${encodeURIComponent("1FTFW1E84!@#12345")}`);
+  assert.equal(badVin.status, 400, `Expected 400 on punctuation VIN, got ${badVin.status}`);
+  const mustangVinRes = await fetch(`${BASE}/api/vin?vin=1FA6P8CF5H5123456`);
+  assert.equal(mustangVinRes.status, 200);
+  const mustangVin = await mustangVinRes.json();
+  assert.equal(mustangVin.decoded?.model, "Mustang");
+  assert.equal(mustangVin.matchedVehicle, null, "Mustang VIN must never match F-150 towing specs");
+  console.log("   ✓ GET /api/vin -> 200, invalid VIN -> 400, Mustang VIN never falls back to F-150");
 
   const badVision = await fetch(`${BASE}/api/vision/tow-package`, {
     method: "POST",
@@ -373,6 +400,92 @@ try {
     await cdp.eval(`document.querySelector('button[aria-label="Close"], [role="dialog"] button')?.click()`);
     await waitFor(() => cdp.eval(`!document.querySelector('[role="dialog"]')`), 5000, 100, "scanner modal close");
 
+    // Persistent Compare across vehicle switches
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('button')].find(b => /Compare \\(0\\)/i.test(b.textContent || ''))?.click();
+    })()`);
+    await waitFor(
+      () => cdp.eval(`Boolean(document.querySelector('[role="dialog"]')?.innerText.includes('F-150'))`),
+      6000,
+      150,
+      "Compare modal with F-150"
+    );
+    await cdp.eval(`document.querySelector('[role="dialog"] button[aria-label="Close"], [role="dialog"] button')?.click()`);
+    await waitFor(() => cdp.eval(`!document.querySelector('[role="dialog"]')`), 5000, 100, "compare modal close after first vehicle");
+
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Chevy Tahoe')?.click();
+    })()`);
+    await waitFor(
+      () => cdp.eval(`Boolean([...document.querySelectorAll('h2')].some(h => /Tahoe/i.test(h.textContent || '')))`),
+      8000,
+      150,
+      "Chevy Tahoe loaded"
+    );
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('button')].find(b => /Compare \\(1\\)/i.test(b.textContent || ''))?.click();
+    })()`);
+    const compareTwo = await waitFor(
+      () =>
+        cdp.eval(`(() => {
+          const dlg = document.querySelector('[role="dialog"]');
+          if (!dlg) return false;
+          const txt = dlg.innerText;
+          return txt.includes('F-150') && txt.includes('Tahoe') ? true : false;
+        })()`),
+      6000,
+      150,
+      "Compare modal persisting both F-150 and Tahoe"
+    );
+    assert.equal(compareTwo, true);
+    await cdp.eval(`document.querySelector('[role="dialog"] button[aria-label="Close"], [role="dialog"] button')?.click()`);
+    await waitFor(() => cdp.eval(`!document.querySelector('[role="dialog"]')`), 5000, 100, "compare modal close after second vehicle");
+    const cmpBtnCount = await cdp.eval(`Boolean([...document.querySelectorAll('button')].find(b => /Compare \\(2\\)/i.test(b.textContent || '')))`);
+    assert.equal(cmpBtnCount, true, "Expected Compare (2) button to persist after modal close");
+    console.log("   ✓ Persistent Compare drawer retains vehicles across searches (Compare (2))");
+
+    // Recent chip re-click in Vehicle Selector must not get stuck loading
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('[role="tab"]')].find(t => /vehicle selector/i.test(t.textContent || ''))?.click();
+    })()`);
+    await waitFor(
+      () => cdp.eval(`Boolean([...document.querySelectorAll('button')].find(b => /\\b20\\d{2}\\s+Ford\\s+F-150/i.test(b.textContent || '')))`),
+      6000,
+      150,
+      "Recent F-150 chip visible in Vehicle Selector"
+    );
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('button')].find(b => /\\b20\\d{2}\\s+Ford\\s+F-150/i.test(b.textContent || ''))?.click();
+    })()`);
+    await waitFor(
+      () => cdp.eval(`Boolean([...document.querySelectorAll('h2')].some(h => /F-150/i.test(h.textContent || '')))`),
+      8000,
+      150,
+      "F-150 loaded via Recent chip first click"
+    );
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('button')].find(b => /\\b20\\d{2}\\s+Ford\\s+F-150/i.test(b.textContent || ''))?.click();
+    })()`);
+    await new Promise((r) => setTimeout(r, 400));
+    const recentReclickOk = await cdp.eval(`(() => {
+      const hasF150 = [...document.querySelectorAll('h2')].some(h => /F-150/i.test(h.textContent || ''));
+      const stuckLoading = [...document.querySelectorAll('[role="status"]')].some(el => /loading/i.test(el.textContent || ''));
+      return { hasF150, stuckLoading };
+    })()`);
+    assert.equal(recentReclickOk.hasF150, true, "Expected F-150 results to remain visible after Recent chip re-click");
+    assert.equal(recentReclickOk.stuckLoading, false, "Recent chip re-click must not hang in loading state");
+    console.log("   ✓ Recent vehicle chip re-click stays loaded without hanging");
+
+    await cdp.eval(`(() => {
+      [...document.querySelectorAll('[role="tab"]')].find(t => /quick search/i.test(t.textContent || ''))?.click();
+    })()`);
+    await waitFor(
+      () => cdp.eval(`Boolean([...document.querySelectorAll('h2')].some(h => /Instant Vehicle Search/i.test(h.textContent || '')))`),
+      5000,
+      100,
+      "return to Quick Search tab"
+    );
+
     const themeCheck = await cdp.eval(`(async () => {
       const darkBg = getComputedStyle(document.querySelector('header')).backgroundColor;
       const toggle = document.querySelector('button[aria-label*="light theme" i], button[aria-label*="dark theme" i]');
@@ -406,6 +519,30 @@ try {
     assert.equal(esChecks.lang, "es");
     console.log("   ✓ EN -> ES switched <html lang='es'> and translated Hero, Search, TowingTable, Wizard & TrailerAdvisor");
 
+    // 390x844 mobile viewport overflow check on /
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true,
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    const homeMobileOverflow = await cdp.eval(`({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    })`);
+    assert.ok(
+      homeMobileOverflow.scrollWidth <= homeMobileOverflow.innerWidth,
+      `Expected 0px horizontal overflow on / at 390px, got scrollWidth=${homeMobileOverflow.scrollWidth} > innerWidth=${homeMobileOverflow.innerWidth}`
+    );
+    console.log(`   ✓ Mobile 390px viewport on / has 0px horizontal overflow (${homeMobileOverflow.scrollWidth}px <= ${homeMobileOverflow.innerWidth}px)`);
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
     await cdp.send("Page.navigate", { url: `${BASE}/guides` });
     const guidesCheck = await waitFor(
       () =>
@@ -423,6 +560,61 @@ try {
       "/guides synced -es.mp4 video"
     );
     assert.equal(guidesCheck.htmlLang, "es");
+
+    // Verify .telemetry-stage WCAG AA contrast in Light Mode on /guides
+    const stageContrast = await cdp.eval(`(() => {
+      const stage = document.querySelector('.telemetry-stage');
+      if (!stage) return { error: '.telemetry-stage not found' };
+      const parseRgb = (s) => (s.match(/\\d+/g) || []).slice(0, 3).map(Number);
+      const lum = ([r, g, b]) => {
+        const c = (v) => { const n = v / 255; return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+      };
+      const ratio = (a, b) => {
+        const l1 = lum(a), l2 = lum(b);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      };
+      const stageBg = parseRgb(getComputedStyle(stage).backgroundColor);
+      const sampleEl = stage.querySelector('.text-ink, p, span') || stage;
+      const sampleFg = parseRgb(getComputedStyle(sampleEl).color);
+      return {
+        htmlClass: document.documentElement.className,
+        stageBg,
+        sampleFg,
+        ratio: Number(ratio(sampleFg, stageBg).toFixed(2)),
+      };
+    })()`);
+    assert.ok(!stageContrast.error, stageContrast.error);
+    assert.ok(
+      stageContrast.ratio >= 4.5,
+      `Expected .telemetry-stage contrast >= 4.5:1 in Light Mode, got ${stageContrast.ratio}:1 (${JSON.stringify(stageContrast)})`
+    );
+    console.log(`   ✓ Light Mode .telemetry-stage contrast verified on /guides (${stageContrast.ratio}:1 >= 4.5:1)`);
+
+    // 390x844 mobile viewport overflow check on /guides
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true,
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    const guidesMobileOverflow = await cdp.eval(`({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    })`);
+    assert.ok(
+      guidesMobileOverflow.scrollWidth <= guidesMobileOverflow.innerWidth,
+      `Expected 0px horizontal overflow on /guides at 390px, got scrollWidth=${guidesMobileOverflow.scrollWidth} > innerWidth=${guidesMobileOverflow.innerWidth}`
+    );
+    console.log(`   ✓ Mobile 390px viewport on /guides has 0px horizontal overflow (${guidesMobileOverflow.scrollWidth}px <= ${guidesMobileOverflow.innerWidth}px)`);
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
     assert.equal(runtimeErrors().length, 0, `Runtime exceptions: ${runtimeErrors().join("; ")}`);
     assert.equal(cspViolations().length, 0, `CSP violations: ${cspViolations().join("; ")}`);
     console.log("   ✓ /guides loaded in ES with synced -es.mp4 video, 0 runtime exceptions & 0 CSP violations");

@@ -47,6 +47,9 @@ async function updateVpic() {
     "Rivian", "Tesla"
   ];
 
+  const NON_PASSENGER_RE =
+    /\b(trailer|trailers|inc\.?|corp\.?|llc|company|co\.|radiator|coach|motorhome|chassis|incomplete|steel industries|transcorp|framing system|tanks|enterprises|manufacturing|affordable)\b/i;
+
   const makeModelCatalog = {};
   let totalModelsFound = 0;
 
@@ -60,8 +63,13 @@ async function updateVpic() {
           const data = await res.json();
           const results = data.Results || [];
           for (const item of results) {
-            if (item.Model_Name && !makeModelCatalog[make].includes(item.Model_Name)) {
-              makeModelCatalog[make].push(item.Model_Name);
+            const name = item.Model_Name?.trim();
+            if (
+              name &&
+              !NON_PASSENGER_RE.test(name) &&
+              !makeModelCatalog[make].includes(name)
+            ) {
+              makeModelCatalog[make].push(name);
               totalModelsFound++;
             }
           }

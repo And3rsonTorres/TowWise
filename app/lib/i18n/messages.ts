@@ -9,6 +9,8 @@ const en = {
   "nav.primaryLabel": "Primary",
   "nav.switchLang": "Switch language to Spanish",
   "nav.scrollTop": "Scroll to Top",
+  "nav.menu": "Menu",
+  "nav.pageTitle": "TowWise · Vehicle Towing Capacity & Safety Advisor",
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
 
@@ -101,6 +103,8 @@ const en = {
   "vin.vis": "VIS (Serial ID)",
   "vin.decodedHeading": "Decoded Vehicle",
   "vin.nhtsaVerified": "NHTSA Verified",
+  "vin.partialMatch": "Partial / Unverified VIN",
+  "vin.partialWarn": "This VIN could not be matched to an exact factory model in the offline vPIC registry. Verify your year, make, and model manually in Vehicle Selector — never guess a tow rating.",
   "vin.engine": "Engine",
   "vin.drivetrain": "Drivetrain",
   "vin.bodyClass": "Body Class",
@@ -113,6 +117,7 @@ const en = {
 
   // Results & Towing Tables
   "table.noTrims": "No trim specifications found for this vehicle. Please try another selection or request via the contact form.",
+  "table.estimatedBanner": "Estimated class baseline only — not a verified OEM factory rating for this exact vehicle. Check your owner's manual and driver door-jamb sticker before towing.",
   "table.scanSticker": "Scan Door Sticker",
   "table.scanStickerV3": "Scan Sticker",
   "table.share": "Share Link",
@@ -727,6 +732,8 @@ const es: Record<MessageKey, string> = {
   "nav.primaryLabel": "Navegación principal",
   "nav.switchLang": "Cambiar idioma a inglés",
   "nav.scrollTop": "Volver arriba",
+  "nav.menu": "Menú",
+  "nav.pageTitle": "TowWise · Capacidad de Remolque y Asesor de Seguridad",
   "theme.toLight": "Cambiar a tema claro",
   "theme.toDark": "Cambiar a tema oscuro",
 
@@ -819,6 +826,8 @@ const es: Record<MessageKey, string> = {
   "vin.vis": "VIS (Serie)",
   "vin.decodedHeading": "Vehículo Decodificado",
   "vin.nhtsaVerified": "Verificado NHTSA",
+  "vin.partialMatch": "VIN Parcial / No Verificado",
+  "vin.partialWarn": "No se pudo confirmar un modelo exacto de fábrica para este VIN en el registro local vPIC. Verifica año, marca y modelo manualmente en el Selector de Vehículo — nunca adivines una capacidad de remolque.",
   "vin.engine": "Motor",
   "vin.drivetrain": "Tracción",
   "vin.bodyClass": "Carrocería",
@@ -831,6 +840,7 @@ const es: Record<MessageKey, string> = {
 
   // Results & Towing Tables
   "table.noTrims": "No se encontraron especificaciones de versión para este vehículo. Prueba otra selección o envíanos el modelo en el formulario.",
+  "table.estimatedBanner": "Solo estimación por clase de vehículo — no es una clasificación oficial del fabricante para este modelo exacto. Verifica el manual del propietario y la etiqueta de puerta antes de remolcar.",
   "table.scanSticker": "Escanear Etiqueta",
   "table.scanStickerV3": "Escanear Etiqueta de Puerta",
   "table.share": "Compartir Enlace",
@@ -1073,7 +1083,7 @@ const es: Record<MessageKey, string> = {
   "advisor.cat2.ex": "Remolques tienda plegables, lanchas de aluminio de 16–20 pies, remolques cerrados chicos",
   "advisor.cat3.title": "Clase III: Remolques Medianos de Viaje",
   "advisor.cat3.range": "3,501 – 5,000 lbs",
-  "advisor.cat3.ex": "Cásas rodantes de 20–24 pies, lanchas de fibra de vidrio, remolques de un caballo",
+  "advisor.cat3.ex": "Casas rodantes de 20–24 pies, lanchas de fibra de vidrio, remolques de un caballo",
   "advisor.cat4.title": "Clase IV: Remolques Pesados y Toy Haulers",
   "advisor.cat4.range": "5,001 – 10,000 lbs",
   "advisor.cat4.ex": "Casas rodantes de 25–34 pies, remolques de 2 caballos, porta-ATVs, volteo pesado",

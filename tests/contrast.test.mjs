@@ -37,14 +37,24 @@ function parseRgbTokens(block) {
   return tokens;
 }
 
-// Extract :root (light) and .dark blocks from app/globals.css
+// Extract :root (light), .dark, and .telemetry-stage blocks from app/globals.css
 const rootMatch = css.match(/:root\s*\{([^}]+)\}/);
 const darkMatch = css.match(/\.dark\s*\{([^}]+)\}/);
+const stageMatch = css.match(/\.telemetry-stage\s*\{([^}]+)\}/);
 assert(rootMatch, "Could not find :root block in app/globals.css");
 assert(darkMatch, "Could not find .dark block in app/globals.css");
+assert(stageMatch, "Could not find .telemetry-stage block in app/globals.css");
+assert(
+  /color-scheme:\s*only\s+dark\s*;/.test(stageMatch[1]),
+  ".telemetry-stage must declare `color-scheme: only dark;` for Light Mode contrast isolation"
+);
 
 const light = parseRgbTokens(rootMatch[1]);
 const dark = parseRgbTokens(darkMatch[1]);
+const stage = parseRgbTokens(stageMatch[1]);
+const stageCanvasHex = stageMatch[1].match(/background-color:\s*(#[0-9A-Fa-f]{6})\s*;/);
+assert(stageCanvasHex, ".telemetry-stage must declare an explicit dark background-color");
+const stageBg = hexToRgb(stageCanvasHex[1]);
 
 const checks = [
   // Light text (>= 4.5:1)
@@ -69,6 +79,13 @@ const checks = [
   ["Dark edge-strong on surface", dark["edge-strong"], dark.surface, 3.0],
   ["Dark edge-strong on surface-deep", dark["edge-strong"], dark["surface-deep"], 3.0],
   ["Dark edge-strong on surface-raised", dark["edge-strong"], dark["surface-raised"], 3.0],
+  // .telemetry-stage isolated dark canvas (must stay WCAG AA even in Light Mode)
+  ["Telemetry stage ink on stage bg", stage.ink, stageBg, 4.5],
+  ["Telemetry stage ink-muted on stage bg", stage["ink-muted"], stageBg, 4.5],
+  ["Telemetry stage ink-subtle on stage bg", stage["ink-subtle"], stageBg, 4.5],
+  ["Telemetry stage ink-subtle on stage surface-raised", stage["ink-subtle"], stage["surface-raised"], 4.5],
+  ["Telemetry stage accent on stage bg", stage.accent, stageBg, 4.5],
+  ["Telemetry stage edge-strong on stage bg", stage["edge-strong"], stageBg, 3.0],
 ];
 
 for (const [label, c1, c2, minRatio] of checks) {

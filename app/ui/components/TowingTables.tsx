@@ -11,12 +11,12 @@ import { formatWeight } from "../primitives/hooks";
 import { ChipTone } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import { useContactModal } from "./ContactModalProvider";
+import { useCompare } from "./CompareProvider";
 import toast from "react-hot-toast";
 
 const TrailerAdvisor = dynamic(() => import("./TrailerAdvisor"));
 const TowReportModal = dynamic(() => import("./TowReportModal"));
 const EvRangeAdvisor = dynamic(() => import("./EvRangeAdvisor"));
-const VehicleCompare = dynamic(() => import("./VehicleCompare"));
 const TowPackageWizard = dynamic(() => import("./TowPackageWizard"));
 const CameraTowScanner = dynamic(() => import("./CameraTowScanner"));
 
@@ -28,6 +28,14 @@ const SPEC_KEY_MAP: Record<string, MessageKey> = {
   Notes: "table.spec.Notes",
 };
 
+const HITCH_KEY_MAP = {
+  "Class I": "c1",
+  "Class II": "c2",
+  "Class III": "c3",
+  "Class IV": "c4",
+  "Class V": "c5",
+} as const;
+
 const capacityBadgeColor = (lbs: number) =>
   lbs <= 2000 ? "bg-blue-700" : lbs <= 3500 ? "bg-emerald-700" : lbs <= 7500 ? "bg-teal-700" : lbs <= 10000 ? "bg-orange-700" : "bg-rose-700";
 
@@ -35,25 +43,23 @@ interface TowingTableContentProps {
   vehicle: Vehicles;
   unit: "lbs" | "kg";
   onUnitChange: (u: "lbs" | "kg") => void;
-  compareList: Vehicles[];
-  onAddToCompare: () => void;
 }
 
 const TowingTableContent: React.FC<TowingTableContentProps> = ({
   vehicle,
   unit,
   onUnitChange,
-  compareList,
-  onAddToCompare,
 }) => {
   const { t } = useLocale();
   const { openContactModal } = useContactModal();
+  const { compareList, addToCompare } = useCompare();
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [resolvedCapacity, setResolvedCapacity] = useState<number | null>(null);
   const [resolvedTrim, setResolvedTrim] = useState<Trim | null>(null);
   const [scannedPayloadLbs, setScannedPayloadLbs] = useState<number | undefined>();
   const [latestScan, setLatestScan] = useState<StickerScanResult | null>(null);
+  const [simulatedTrailerOverride, setSimulatedTrailerOverride] = useState<{ base: number; value: number } | null>(null);
 
   const handleWizardResolved = useCallback((resolved: { activeCapacity: number; selectedTrim: Trim; scannedPayloadLbs?: number }) => {
     setResolvedCapacity(resolved.activeCapacity);
@@ -67,9 +73,33 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
     () => (hasTrims ? Math.max(0, ...vehicle.Trim.map((tr) => Number(tr["Max Towing Capacity"]) || 0)) : 0),
     [hasTrims, vehicle]
   );
-  const activeCapacity = hasMultiplePackages && resolvedCapacity !== null ? resolvedCapacity : maxCapacityInTrims;
+  const conservativeDefaultTrim = useMemo(() => {
+    if (!hasTrims) return null;
+    const positive = vehicle.Trim.filter((tr) => (Number(tr["Max Towing Capacity"]) || 0) > 0);
+    if (!positive.length) return vehicle.Trim[0];
+    return positive.toSorted((a, b) => (Number(a["Max Towing Capacity"]) || 0) - (Number(b["Max Towing Capacity"]) || 0))[0];
+  }, [hasTrims, vehicle]);
+
+  const activeTrim = hasMultiplePackages ? (resolvedTrim ?? conservativeDefaultTrim) : vehicle.Trim?.[0] ?? null;
+  const activeCapacity = hasMultiplePackages
+    ? (resolvedCapacity ?? Number(conservativeDefaultTrim?.["Max Towing Capacity"]) ?? maxCapacityInTrims)
+    : maxCapacityInTrims;
   const safe80Capacity = Math.round(activeCapacity * 0.8);
+  const defaultTrailerWeight = Math.round(activeCapacity * 0.7);
+  const simulatedTrailerWeight =
+    simulatedTrailerOverride?.base === defaultTrailerWeight
+      ? simulatedTrailerOverride.value
+      : defaultTrailerWeight;
+
+  const handleTrailerWeightChange = useCallback(
+    (lbs: number) => setSimulatedTrailerOverride({ base: defaultTrailerWeight, value: lbs }),
+    [defaultTrailerWeight]
+  );
+
   const hitchInfo = useMemo(() => getHitchClass(activeCapacity), [activeCapacity]);
+  const hitchCode = HITCH_KEY_MAP[hitchInfo.hitchClass];
+  const hitchLabelLoc = t(`advisor.hitch.${hitchCode}.label` as MessageKey);
+  const hitchRecvLoc = t(`advisor.hitch.${hitchCode}.recv` as MessageKey);
 
   if (!hasTrims) {
     return (
@@ -80,23 +110,30 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
   }
 
   const vehicleName = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
-  const activeTrimName = (hasMultiplePackages ? resolvedTrim?.TrimName : vehicle.Trim[0]?.TrimName) || "";
+  const activeTrimName = activeTrim?.TrimName || "";
 
   const handleShareLink = () => {
     if (typeof window === "undefined") return;
     const url = `${window.location.origin}/?year=${vehicle.Year}&make=${encodeURIComponent(vehicle.Make)}&model=${encodeURIComponent(vehicle.Model)}${activeTrimName ? `&trim=${encodeURIComponent(activeTrimName)}` : ""}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url);
     toast.success(t("table.shareToast"), { id: "share-link" });
   };
 
   const utilityActions: { id: string; label: string; icon: TowIconName; color: ChipTone; onPress: () => void }[] = [
     { id: "cert", label: t("table.exportCert"), icon: "document", color: "success", onPress: () => setIsReportOpen(true) },
-    { id: "cmp", label: t("table.compareCount", { n: compareList.length }), icon: "scale", color: "warning", onPress: onAddToCompare },
+    { id: "cmp", label: t("table.compareCount", { n: compareList.length }), icon: "scale", color: "warning", onPress: () => addToCompare(vehicle, activeTrim) },
     { id: "share", label: t("table.share"), icon: "link", color: "primary", onPress: handleShareLink },
   ];
 
   return (
     <div className="w-full space-y-5">
+      {vehicle.isEstimated && (
+        <div role="alert" className="p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/60 border border-orange-400 dark:border-orange-700 text-orange-900 dark:text-orange-200 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+          <TowIcon name="alert" size={18} className="shrink-0 mt-0.5 text-orange-700 dark:text-orange-300" />
+          <span>{t("table.estimatedBanner")}</span>
+        </div>
+      )}
+
       {/* Unified Vehicle Summary Header */}
       <section
         aria-label={vehicleName}
@@ -170,8 +207,8 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
               <TowIcon name="hitch" size={14} className="text-accent" />
               <span>{t("result.hitchClassLabel")}</span>
             </span>
-            <p className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">{hitchInfo.hitchClass}</p>
-            <p className="text-xs text-ink-subtle mt-0.5 truncate">{hitchInfo.receiverSize}</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">{hitchLabelLoc}</p>
+            <p className="text-xs text-ink-subtle mt-0.5 truncate">{hitchRecvLoc}</p>
           </div>
         </div>
 
@@ -242,12 +279,12 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
               key={uniqueKey}
               className="bg-surface border border-edge shadow-md rounded-2xl p-5 sm:p-6 space-y-4"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base sm:text-lg font-bold text-ink">{t("table.specsEyebrow")}</h3>
                 <span className="text-xs text-ink-subtle font-medium">{TrimName}</span>
               </div>
 
-              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} ${t("table.specsEyebrow")}`} className="w-full overflow-x-auto rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <div tabIndex={0} role="region" aria-label={`${vehicleName} ${TrimName} ${t("table.specsEyebrow")}`} className="tw-table-wrapper w-full rounded-xl border border-edge focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <table className="w-full text-left border-collapse">
                   <caption className="sr-only">{vehicleName} {TrimName} {t("table.specsEyebrow")}</caption>
                   <tbody>
@@ -283,9 +320,21 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
         })
       )}
 
-      <EvRangeAdvisor vehicleModel={`${vehicle.Make} ${vehicle.Model}`} engineDesc={vehicle.Trim[0]?.Engine} notes={vehicle.Trim[0]?.Notes} trailerWeight={Math.round(activeCapacity * 0.7)} />
+      <EvRangeAdvisor
+        vehicleModel={`${vehicle.Make} ${vehicle.Model}`}
+        engineDesc={activeTrim?.Engine || vehicle.Trim[0]?.Engine}
+        notes={activeTrim?.Notes || vehicle.Trim[0]?.Notes}
+        trailerWeight={simulatedTrailerWeight}
+      />
 
-      {activeCapacity > 0 && <TrailerAdvisor maxTowingCapacity={activeCapacity} vehicleName={vehicleName} scannedPayloadLbs={scannedPayloadLbs} />}
+      {activeCapacity > 0 && (
+        <TrailerAdvisor
+          maxTowingCapacity={activeCapacity}
+          vehicleName={vehicleName}
+          scannedPayloadLbs={scannedPayloadLbs}
+          onTrailerWeightChange={handleTrailerWeightChange}
+        />
+      )}
 
       {isScannerOpen && (
         <CameraTowScanner
@@ -305,52 +354,30 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
       )}
 
       {isReportOpen && (
-        <TowReportModal isOpen={isReportOpen} onClose={() => setIsReportOpen(false)} vehicle={vehicle} trailerWeight={Math.round(activeCapacity * 0.7)} />
+        <TowReportModal
+          isOpen={isReportOpen}
+          onClose={() => setIsReportOpen(false)}
+          vehicle={vehicle}
+          selectedTrim={activeTrim}
+          activeCapacity={activeCapacity}
+          trailerWeight={simulatedTrailerWeight}
+          unit={unit}
+        />
       )}
     </div>
   );
 };
 
 const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
-  const { t } = useLocale();
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs");
-  const [compareList, setCompareList] = useState<Vehicles[]>([]);
-  const [isCompareOpen, setIsCompareOpen] = useState(false);
-
-  const vehicleName = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
-
-  const handleAddToCompare = () => {
-    if (compareList.length >= 3) {
-      toast.error(t("table.compareLimitToast"), { id: "compare-limit" });
-      return setIsCompareOpen(true);
-    }
-    if (!compareList.some((v) => v.Year === vehicle.Year && v.Make === vehicle.Make && v.Model === vehicle.Model)) {
-      setCompareList((prev) => [...prev, vehicle]);
-      toast.success(t("table.compareAddedToast", { vehicle: vehicleName }), { id: "compare-add" });
-    }
-    setIsCompareOpen(true);
-  };
 
   return (
-    <>
-      <TowingTableContent
-        key={`${vehicle.Year}-${vehicle.Make}-${vehicle.Model}`}
-        vehicle={vehicle}
-        unit={unit}
-        onUnitChange={setUnit}
-        compareList={compareList}
-        onAddToCompare={handleAddToCompare}
-      />
-      {isCompareOpen && (
-        <VehicleCompare
-          isOpen={isCompareOpen}
-          onClose={() => setIsCompareOpen(false)}
-          vehicles={compareList}
-          onRemoveVehicle={(i) => setCompareList((p) => p.filter((_, idx) => idx !== i))}
-          onClearAll={() => setCompareList([])}
-        />
-      )}
-    </>
+    <TowingTableContent
+      key={`${vehicle.Year}-${vehicle.Make}-${vehicle.Model}`}
+      vehicle={vehicle}
+      unit={unit}
+      onUnitChange={setUnit}
+    />
   );
 };
 

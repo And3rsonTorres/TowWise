@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { Input, Button, Card, CardBody, Chip, Spinner } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
+import { decodeVinLocally, VALID_VIN_REGEX } from "@/app/lib/nhtsa/localVpicDatabase";
 import { isImeEnter } from "../primitives/hooks";
 import { TowIcon } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
@@ -13,20 +14,23 @@ interface DecodedVin {
   year: number;
   make: string;
   model: string;
-  trim: string;
+  trim?: string;
   engine: string;
   driveType: string;
   gvwr: string;
   bodyClass: string;
   country?: string;
   source?: string;
+  wmiMatched?: boolean;
+  modelMatched?: boolean;
+  checkDigitValid?: boolean;
 }
 
 const SAMPLE_VINS = [
   { label: "2021 Ford F-150 (Truck)", vin: "1FTFW1ED4MFB12345" },
   { label: "2022 Chevy Tahoe (SUV)", vin: "1GNSKCKC4NR198273" },
-  { label: "2023 Toyota Corolla (Small Car)", vin: "4T1B11HK5PU123456" },
-  { label: "2022 Honda Civic (Small Car)", vin: "1HGCV1F18NA098765" },
+  { label: "2023 Toyota Corolla (Small Car)", vin: "2T1BURHE5PC123456" },
+  { label: "2022 Honda Civic (Small Car)", vin: "19XFL1H78NE098765" },
   { label: "2023 Tesla Model 3 (EV)", vin: "5YJ3E1EB8PF123456" },
 ];
 
@@ -34,6 +38,7 @@ const VIN_ORIGINS: Record<string, { key: MessageKey; code: string }> = {
   "1": { key: "vin.country.us", code: "US" },
   "4": { key: "vin.country.us", code: "US" },
   "5": { key: "vin.country.us", code: "US" },
+  "7": { key: "vin.country.us", code: "US" },
   "2": { key: "vin.country.ca", code: "CA" },
   "3": { key: "vin.country.mx", code: "MX" },
   J: { key: "vin.country.jp", code: "JP" },
@@ -54,6 +59,27 @@ interface VinSearchProps {
   onVehicleSelected?: (vehicle: Vehicles) => void;
 }
 
+async function decodeOfflineFallback(q: string): Promise<{ decoded: DecodedVin; matchedVehicle: Vehicles | null } | null> {
+  const local = decodeVinLocally(q);
+  if (!local) return null;
+  let matchedVehicle: Vehicles | null = null;
+  if (local.wmiMatched && local.modelMatched) {
+    try {
+      const mod = await import("@/app/lib/data/vehicleData");
+      matchedVehicle =
+        mod.SERVERLESS_VEHICLES.find(
+          (v) =>
+            v.Year === local.year &&
+            v.Make.toLowerCase() === local.make.toLowerCase() &&
+            v.Model.toLowerCase() === local.model.toLowerCase()
+        ) ?? null;
+    } catch {
+      /* offline catalog chunk unavailable */
+    }
+  }
+  return { decoded: local, matchedVehicle };
+}
+
 export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
   const { t } = useLocale();
   const [vin, setVin] = useState("");
@@ -62,27 +88,64 @@ export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
   const [decodedData, setDecodedData] = useState<DecodedVin | null>(null);
   const [matchedVehicle, setMatchedVehicle] = useState<Vehicles | null>(null);
 
+  const applyResult = (decoded: DecodedVin, matched: Vehicles | null) => {
+    setDecodedData(decoded);
+    if (matched) {
+      setMatchedVehicle(matched);
+      onVehicleSelected?.(matched);
+      if (typeof window !== "undefined") {
+        const p = new URLSearchParams({
+          year: String(matched.Year),
+          make: matched.Make,
+          model: matched.Model,
+        });
+        window.history.replaceState({}, "", `${window.location.pathname}?${p.toString()}`);
+      }
+    }
+  };
+
   const handleDecode = async (targetVin?: string) => {
-    const q = (targetVin || vin).trim().toUpperCase();
+    const q = (targetVin ?? vin).trim().toUpperCase();
+    // Always clear stale decoded results before validation so invalid inputs never leave old vehicles visible
+    setDecodedData(null);
+    setMatchedVehicle(null);
+
     if (!q) return setError(t("vin.errEmpty"));
     if (q.length !== 17) return setError(t("vin.errLength", { n: q.length }));
     if (/[IOQ]/i.test(q)) return setError(t("vin.errIoq"));
+    if (!VALID_VIN_REGEX.test(q)) return setError(t("vin.errFailed"));
 
     setError(null);
     setLoading(true);
-    setDecodedData(null);
-    setMatchedVehicle(null);
     try {
+      // True 100% offline path when device has no network connection
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const offline = await decodeOfflineFallback(q);
+        if (offline) {
+          applyResult(offline.decoded, offline.matchedVehicle);
+          return;
+        }
+      }
+
       const response = await fetch(`/api/vin?vin=${encodeURIComponent(q)}`);
+      if (response.status === 503) {
+        const offline = await decodeOfflineFallback(q);
+        if (offline) {
+          applyResult(offline.decoded, offline.matchedVehicle);
+          return;
+        }
+      }
+
       const data = await response.json();
       if (!response.ok) return setError(data.error || t("vin.errFailed"));
-      setDecodedData(data.decoded);
-      if (data.matchedVehicle) {
-        setMatchedVehicle(data.matchedVehicle);
-        onVehicleSelected?.(data.matchedVehicle);
-      }
+      applyResult(data.decoded, data.matchedVehicle ?? null);
     } catch {
-      setError(t("vin.errNetwork"));
+      const offline = await decodeOfflineFallback(q);
+      if (offline) {
+        applyResult(offline.decoded, offline.matchedVehicle);
+      } else {
+        setError(t("vin.errNetwork"));
+      }
     } finally {
       setLoading(false);
     }
@@ -100,6 +163,8 @@ export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
   };
 
   const country = vin ? VIN_ORIGINS[vin[0]] ?? null : null;
+  const isVerifiedMatch = Boolean(decodedData?.wmiMatched && decodedData?.modelMatched);
+  const canDecode = vin.length === 17 && !/[IOQ]/i.test(vin) && !loading;
 
   return (
     <div className="w-full">
@@ -152,14 +217,14 @@ export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
                   autoCorrect="off"
                   spellCheck="false"
                   variant="bordered"
-                  color={error ? "danger" : vin.length === 17 ? "success" : "primary"}
+                  color={error ? "danger" : canDecode ? "success" : "primary"}
                   isInvalid={!!error}
                   errorMessage={error || undefined}
                   className="w-full font-mono tracking-wider text-base"
                   maxLength={17}
                   endContent={
                     vin.length > 0 ? (
-                      <Chip size="sm" variant="flat" color={vin.length === 17 ? "success" : "default"} className="font-mono text-xs font-semibold shrink-0 rounded-full">
+                      <Chip size="sm" variant="flat" color={canDecode ? "success" : "default"} className="font-mono text-xs font-semibold shrink-0 rounded-full">
                         {vin.length}/17
                       </Chip>
                     ) : null
@@ -190,7 +255,7 @@ export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
                 radius="full"
                 variant="shadow"
                 onPress={() => handleDecode()}
-                isDisabled={vin.length < 11 || loading}
+                isDisabled={!canDecode}
                 className="rounded-full px-8 font-bold h-[48px] text-white dark:text-slate-950 shrink-0"
               >
                 {loading ? <Spinner size="sm" color="current" /> : t("vin.decode")}
@@ -237,15 +302,22 @@ export default function VinSearch({ onVehicleSelected }: VinSearchProps) {
           </div>
 
           {decodedData && (
-            <div className="mt-4 p-5 rounded-2xl bg-surface-raised border border-edge-strong">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-strong pb-3 mb-4">
+            <div className="mt-4 p-5 rounded-2xl bg-surface-raised border border-edge-strong space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge-strong pb-3">
                 <div>
                   <span className="text-xs text-ink-muted uppercase font-bold tracking-wider">{t("vin.decodedHeading")}</span>
                   <h3 className="text-xl sm:text-2xl font-extrabold text-ink">{decodedData.year} {decodedData.make} {decodedData.model}</h3>
                   {decodedData.trim && <span className="text-sm text-ink-muted">{decodedData.trim}</span>}
                 </div>
-                <Chip color="success" variant="flat" size="sm" className="font-semibold">{t("vin.nhtsaVerified")}</Chip>
+                <Chip color={isVerifiedMatch ? "success" : "warning"} variant="flat" size="sm" className="font-semibold">
+                  {isVerifiedMatch ? t("vin.nhtsaVerified") : t("vin.partialMatch")}
+                </Chip>
               </div>
+              {!isVerifiedMatch && (
+                <div role="alert" className="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-400 dark:border-orange-700 text-xs text-orange-900 dark:text-orange-200 font-medium">
+                  {t("vin.partialWarn")}
+                </div>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                 {[
                   [t("vin.engine"), decodedData.engine, false],

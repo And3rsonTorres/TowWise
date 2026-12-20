@@ -6,6 +6,7 @@ export interface Vehicles {
   Make: string;
   Model: string;
   Trim: Trim[];
+  isEstimated?: boolean;
 }
 /**
  * Trim interface represents  vehicle configurations like

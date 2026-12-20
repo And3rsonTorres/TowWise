@@ -95,11 +95,14 @@ export function normalizeSearchTokens(rawQuery: string): string[] {
 interface SearchHaystack {
   raw: string;
   spaced: string;
+  words: Set<string>;
   compactFields: string[];
 }
 
 function buildHaystack(parts: string[]): SearchHaystack {
   const joined = parts.join(" ").toLowerCase();
+  const spaced = spacePunct(joined);
+  const words = new Set(spaced.split(/\s+/).filter(Boolean));
   const compactFields = new Set<string>();
   for (const part of parts) {
     const whole = stripPunct(part);
@@ -111,17 +114,21 @@ function buildHaystack(parts: string[]): SearchHaystack {
   }
   return {
     raw: joined,
-    spaced: spacePunct(joined),
+    spaced,
+    words,
     compactFields: Array.from(compactFields),
   };
 }
 
 function tokensMatchHaystack(tokens: string[], hay: SearchHaystack): boolean {
   return tokens.every((tok) => {
+    const compactTok = stripPunct(tok);
+    if (compactTok.length <= 1) {
+      return compactTok.length === 1 && hay.words.has(compactTok);
+    }
     if (hay.raw.includes(tok)) return true;
     const spacedTok = spacePunct(tok);
     if (spacedTok && hay.spaced.includes(spacedTok)) return true;
-    const compactTok = stripPunct(tok);
     if (compactTok.length >= 2 && hay.compactFields.some((f) => f.includes(compactTok))) {
       return true;
     }
@@ -163,5 +170,12 @@ export function findBestVehicleMatch(catalog: Vehicles[], term: string): Vehicle
   const pool = coreMatches.length ? coreMatches : catalog.filter((v) => matchesVehicleQuery(v, term));
   if (!pool.length) return null;
 
-  return pool.slice().sort((a, b) => b.Year - a.Year)[0];
+  const normalizedTarget = spacePunct(tokens.join(" "));
+  return pool.slice().sort((a, b) => {
+    if (b.Year !== a.Year) return b.Year - a.Year;
+    const aExact = spacePunct(`${a.Make} ${a.Model}`) === normalizedTarget ? 1 : 0;
+    const bExact = spacePunct(`${b.Make} ${b.Model}`) === normalizedTarget ? 1 : 0;
+    if (bExact !== aExact) return bExact - aExact;
+    return a.Model.length - b.Model.length;
+  })[0];
 }

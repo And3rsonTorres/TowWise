@@ -6,10 +6,123 @@ import path from "path";
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
-const uri = process.env.TOWING_URI;
-if (!uri) {
-  console.error("No TOWING_URI found.");
-  process.exit(1);
+const MODEL_NAME_FIXES = new Map([
+  ["epress 3500", "Express 3500"],
+  ["yukom", "Yukon"],
+  ["tundra", "Tundra"],
+  ["etron", "e-tron"],
+  ["e-tron", "e-tron"],
+  ["cx5", "CX-5"],
+  ["cx9", "CX-9"],
+  ["cx-5 (turbo", "CX-5 (Turbo)"],
+  ["crosstrek (plug-in", "Crosstrek (Plug-In Hybrid)"],
+]);
+
+/**
+ * Normalizes malformed scraped/DB model names (stray quotes, unbalanced parens, typos).
+ */
+export function normalizeModelName(model) {
+  let clean = String(model || "").trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+  const key = clean.toLowerCase();
+  if (MODEL_NAME_FIXES.has(key)) {
+    return MODEL_NAME_FIXES.get(key);
+  }
+  const openCount = (clean.match(/\(/g) || []).length;
+  const closeCount = (clean.match(/\)/g) || []).length;
+  if (openCount > closeCount) {
+    clean += ")".repeat(openCount - closeCount);
+  }
+  return clean.replace(/\s{2,}/g, " ");
+}
+
+/**
+ * Cleans common scraper typography/spacing artifacts inside a trim record and ensures TrimName <= 200 chars.
+ */
+export function sanitizeTrimRecord(trim, make, model) {
+  const cleanStr = (val) =>
+    String(val ?? "")
+      .replace(/Twin\s+Tubro/gi, "Twin Turbo")
+      .replace(/\bHybrid(\d+\.\d+L)/gi, "Hybrid $1")
+      .replace(/\bTransit50\b/gi, "Transit 150")
+      .replace(/\bTransit(\d{3})\b/gi, "Transit $1")
+      .replace(/([a-z])(\d+\.\d+L)\b/g, "$1 $2")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+  let trimName = cleanStr(trim.TrimName || "Standard Configuration");
+  let engine = cleanStr(trim.Engine || "Manufacturer Specification");
+  const notes = cleanStr(trim.Notes || "");
+
+  // Fix known Audi e-tron corrupted "DAE" placeholder
+  if (make?.toLowerCase() === "audi" && model?.toLowerCase().includes("e-tron")) {
+    if (engine.toUpperCase() === "DAE") {
+      engine = "Dual Electric Motors (quattro e-AWD)";
+    }
+    if (trimName.toUpperCase().includes("DAE")) {
+      trimName = trimName.replace(/\bDAE\b/gi, "Dual Electric Motors");
+    }
+  }
+
+  if (trimName.length > 200) {
+    trimName = trimName.slice(0, 197).trimEnd() + "...";
+  }
+
+  return {
+    ...trim,
+    TrimName: trimName,
+    Engine: engine,
+    Notes: notes,
+  };
+}
+
+/**
+ * Returns true if the given (make, model, year) did not exist commercially in that model year.
+ */
+export function isUnreleasedModelYear(make, model, year) {
+  const mkL = String(make || "").trim().toLowerCase();
+  const mL = normalizeModelName(model).toLowerCase();
+
+  if (mL === "telluride" && year < 2020) return true;
+  if (mL === "palisade" && year < 2020) return true;
+  if (mL === "ascent" && year < 2019) return true;
+  if (mL === "crosstrek" && year < 2013) return true;
+  if (mL === "atlas" && year < 2018) return true;
+  if (mL === "gladiator" && year < 2020) return true;
+  if (mL === "maverick" && year >= 2000 && year < 2022) return true;
+  if (mL.includes("lightning") && year >= 2005 && year < 2022) return true;
+  if (mL === "model y" && year < 2020) return true;
+  if (mL === "model x" && year < 2016) return true;
+  if (mL === "model 3" && year < 2018) return true;
+  if (mL === "cybertruck" && year < 2024) return true;
+  if (mL === "silverado ev" && year < 2024) return true;
+  if ((mL === "r1t" || mL === "r1s") && year < 2022) return true;
+  if (mL === "ev9" && year < 2024) return true;
+  if (mL === "titan" && (year < 2004 || year > 2024)) return true;
+  if (mL === "cx-5" && year < 2013) return true;
+  if (mL === "ridgeline" && (year < 2006 || year === 2015 || year === 2016)) return true;
+  if (mL === "pacifica" && (year < 2004 || (year >= 2009 && year <= 2016))) return true;
+  if (mL === "ranger" && mkL === "ford" && year >= 2012 && year <= 2018) return true;
+  if (mL === "colorado" && mkL === "chevrolet" && (year < 2004 || year === 2013 || year === 2014)) return true;
+  if (mL === "canyon" && mkL === "gmc" && (year < 2004 || year === 2013 || year === 2014)) return true;
+  if (mL === "durango" && year === 2010) return true;
+  if (mL === "highlander" && year < 2001) return true;
+  if (mL === "sequoia" && year < 2001) return true;
+  if (mL === "pilot" && year < 2003) return true;
+  if (mL === "mazda3" && year < 2004) return true;
+  if (mL === "forte" && year < 2010) return true;
+  if (mL === "mdx" && (year < 2001 || year === 2021)) return true;
+  if (mL === "rdx" && year < 2007) return true;
+  if (mL === "enclave" && year < 2008) return true;
+  if (mL === "qx80" && year < 2014) return true;
+  if (mL === "qx60" && year < 2014) return true;
+  if (mL === "gle" && year < 2016) return true;
+  if (mL === "gls" && year < 2017) return true;
+  if (mL === "q7" && year < 2007) return true;
+  if (mL === "armada" && year < 2004) return true;
+  if (mL === "outlander" && year < 2003) return true;
+  if (mL === "e-tron" && (year < 2019 || year > 2023)) return true;
+  if (mL === "q8 e-tron" && year < 2024) return true;
+  return false;
 }
 
 /**
@@ -18,38 +131,14 @@ if (!uri) {
  */
 export function getGenerationAccurateTrims(make, model, year) {
   const mk = make.trim();
-  const m = model.trim();
+  const m = normalizeModelName(model);
   const mkL = mk.toLowerCase();
   const mL = m.toLowerCase();
 
   // ==========================================
   // UNRELEASED YEAR GATES (Model did not exist)
   // ==========================================
-  if (mL === "telluride" && year < 2020) return null;
-  if (mL === "palisade" && year < 2020) return null;
-  if (mL === "ascent" && year < 2019) return null;
-  if (mL === "crosstrek" && year < 2013) return null;
-  if (mL === "atlas" && year < 2018) return null;
-  if (mL === "gladiator" && year < 2020) return null;
-  if (mL === "maverick" && year >= 2000 && year < 2022) return null;
-  if (mL.includes("lightning") && year >= 2005 && year < 2022) return null;
-  if (mL === "model y" && year < 2020) return null;
-  if (mL === "model x" && year < 2016) return null;
-  if (mL === "cybertruck" && year < 2024) return null;
-  if ((mL === "r1t" || mL === "r1s") && year < 2022) return null;
-  if (mL === "ev9" && year < 2024) return null;
-  if (mL === "titan" && (year < 2004 || year > 2024)) return null;
-  if (mL === "cx-5" && year < 2013) return null;
-  if (mL === "ridgeline" && (year < 2006 || year === 2015 || year === 2016)) return null;
-  if (mL === "pacifica" && (year < 2004 || (year >= 2009 && year <= 2016))) return null;
-  if (mL === "ranger" && mkL === "ford" && year >= 2012 && year <= 2018) return null;
-  if (mL === "colorado" && mkL === "chevrolet" && (year < 2004 || year === 2013 || year === 2014)) return null;
-  if (mL === "durango" && year === 2010) return null;
-  if (mL === "highlander" && year < 2001) return null;
-  if (mL === "sequoia" && year < 2001) return null;
-  if (mL === "pilot" && year < 2003) return null;
-  if (mL === "mazda3" && year < 2004) return null;
-  if (mL === "forte" && year < 2010) return null;
+  if (isUnreleasedModelYear(mk, m, year)) return null;
 
   // ==========================================
   // 1. FORD F-150
@@ -96,12 +185,20 @@ export function getGenerationAccurateTrims(make, model, year) {
         { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9000, Notes: "Standard light-duty configuration." }
       ];
     }
-    // 2021+ (PowerBoost introduced in 2021!)
+    if (year <= 2023) {
+      return [
+        { TrimName: "3.5L EcoBoost V6 (Max Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 14000, Notes: "2021–2023 official Ford rating with Max Trailer Tow Package and 3.73 rear axle." },
+        { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12700, Notes: "2021–2023 official rating: Features available 7.2 kW Pro Power Onboard generator." },
+        { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13000, Notes: "Standard heavy hauler." },
+        { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10100, Notes: "Mid-tier towing configuration." }
+      ];
+    }
+    // 2024+ refresh (official Ford Towing Guide: 13,500 lbs EcoBoost / 11,200 lbs PowerBoost / 12,900 lbs 5.0L / 8,400 lbs 2.7L)
     return [
-      { TrimName: "3.5L EcoBoost V6 (Max Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 14000, Notes: "Class-leading conventional towing with 3.73 rear axle." },
-      { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12700, Notes: "Launched in 2021: Features 7.2 kW Pro Power Onboard mobile generator." },
-      { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13000, Notes: "Standard heavy hauler." },
-      { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10100, Notes: "Mid-tier towing configuration." }
+      { TrimName: "3.5L EcoBoost V6 (Max Tow Axle Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13500, Notes: "2024+ official Ford Towing Guide maximum with Tow/Haul Package and 3.73 Max Tow rear axle." },
+      { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12900, Notes: "2024+ official Ford rating with Tow/Haul Package and 3.73 axle ratio." },
+      { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 11200, Notes: "2024+ official Ford rating (11,200 lbs max with Tow/Haul Package); includes available 7.2 kW Pro Power Onboard." },
+      { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8400, Notes: "2024+ official Ford rating with Tow/Haul Package." }
     ];
   }
 
@@ -137,11 +234,18 @@ export function getGenerationAccurateTrims(make, model, year) {
         { TrimName: "Standard / Regular Model (6.2L Boss V8 Gas)", Engine: "6.2L Boss V8 (385 hp / 430 lb-ft)", Transmission: "6-Speed TorqShift-G Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "Heavy-duty gas workhorse." }
       ];
     }
-    // 2020+ (10-speed TorqShift & 7.3L Godzilla introduced in 2020!)
+    if (year <= 2022) {
+      return [
+        { TrimName: "6.7L Power Stroke Turbo Diesel V8", Engine: "6.7L V8 Turbo Diesel (475 hp / 1,050 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 24200 : 20000, Notes: "2020–2022 conventional towing rating (higher gooseneck/5th-wheel ratings available)." },
+        { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 475 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 17200, Notes: "Introduced in 2020: Heavy-duty gas powertrain with 4.30 axle ratio." },
+        { TrimName: "Standard / Regular Model (6.2L Boss V8 Gas)", Engine: "6.2L Boss V8 Gas (385 hp / 430 lb-ft)", Transmission: is350 ? "10-Speed TorqShift" : "6-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "2020–2022 base commercial V8 gas specification (6.8L launched in 2023)." }
+      ];
+    }
+    // 2023+ (6.8L V8 replaced 6.2L; 6.7L High Output Power Stroke introduced in 2023)
     return [
-      { TrimName: "6.7L Power Stroke Turbo Diesel V8", Engine: "6.7L V8 Turbo Diesel (475 hp / 1,050 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 28000 : 22000, Notes: "Class V receiver hitch with smart trailer tow software." },
-      { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 475 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 18200, Notes: "Introduced in 2020: Heavy-duty gas powertrain with auxiliary oil cooling." },
-      { TrimName: "Standard / Regular Model (6.8L / 6.2L V8 Gas)", Engine: "V8 Gas Engine", Transmission: "10-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "Standard commercial work truck specification." }
+      { TrimName: "6.7L High Output Power Stroke Turbo Diesel V8", Engine: "6.7L High Output V8 Turbo Diesel (500 hp / 1,200 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 28000 : 22000, Notes: "2023+ Class V receiver hitch conventional limit." },
+      { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 485 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 17200, Notes: "Heavy-duty gas powertrain with 4.30 axle ratio and auxiliary oil cooling." },
+      { TrimName: "Standard / Regular Model (6.8L V8 Gas)", Engine: "6.8L OHV V8 Gas (405 hp / 445 lb-ft)", Transmission: "10-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 14800, Notes: "2023+ base commercial V8 gas specification (replaced 6.2L Boss V8)." }
     ];
   }
 
@@ -212,11 +316,17 @@ export function getGenerationAccurateTrims(make, model, year) {
   // 5. CHEVROLET SILVERADO 2500HD / GMC SIERRA 2500HD
   // ==========================================
   if ((mkL === "chevrolet" || mkL === "gmc") && (mL.includes("silverado 2500hd") || mL.includes("sierra 2500hd"))) {
+    if (year <= 2000) {
+      return [
+        { TrimName: "Standard / Regular Model (6.0L Vortec V8 Gas)", Engine: "6.0L Vortec V8 (300 hp / 355 lb-ft)", Transmission: "4-Speed 4L80-E Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10300, Notes: "MY 2000 heavy-duty gas commercial specification (Duramax 6.6L launched in MY 2001)." },
+        { TrimName: "Standard / Regular Model (5.3L Vortec V8)", Engine: "5.3L Vortec V8 (270 hp / 315 lb-ft)", Transmission: "4-Speed Automatic", Drivetrain: "RWD / 4WD", "Max Towing Capacity": 8700, Notes: "MY 2000 light-heavy-duty V8 configuration." }
+      ];
+    }
     if (year <= 2006) {
       return [
-        { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison)", Engine: "6.6L Duramax V8 Turbo-Diesel (300–360 hp / 520–650 lb-ft)", Transmission: "Allison 5-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Class V receiver hitch with Allison transmission tow/haul mode." },
+        { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison)", Engine: "6.6L Duramax V8 Turbo-Diesel (300–360 hp / 520–650 lb-ft)", Transmission: "Allison 5-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Introduced MY 2001: Class V receiver hitch with Allison transmission tow/haul mode." },
         { TrimName: "Standard / Regular Model (6.0L Vortec V8 Gas)", Engine: "6.0L Vortec V8 (300 hp / 360 lb-ft)", Transmission: "4-Speed 4L80-E Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10300, Notes: "Heavy-duty gas commercial specification." },
-        { TrimName: "8.1L Vortec Big Block V8", Engine: "8.1L Big Block V8 (330 hp / 450 lb-ft)", Transmission: "Allison Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Heavy-duty big block hauler." }
+        { TrimName: "8.1L Vortec Big Block V8", Engine: "8.1L Big Block V8 (330 hp / 450 lb-ft)", Transmission: "Allison Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Introduced MY 2001: Heavy-duty big block hauler." }
       ];
     }
     if (year <= 2019) {
@@ -319,11 +429,21 @@ export function getGenerationAccurateTrims(make, model, year) {
       return trims;
     }
     if (year <= 2024) {
-      return [
+      const trims = [
         { TrimName: "5.7L HEMI V8 with eTorque (Max Tow Package)", Engine: "5.7L HEMI V8 with eTorque (395 hp / 410 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12750, Notes: "Class IV hitch receiver with 3.92 axle ratio." },
-        { TrimName: "3.0L EcoDiesel V6", Engine: "3.0L Turbo Diesel V6 (260 hp / 480 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12560, Notes: "Max diesel towing capacity." },
         { TrimName: "Standard / Regular Model (3.6L Pentastar V6 with eTorque)", Engine: "3.6L V6 (305 hp / 269 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 7730, Notes: "Standard light-duty utility limit." }
       ];
+      if (year <= 2023) {
+        trims.splice(1, 0, {
+          TrimName: "3.0L EcoDiesel V6",
+          Engine: "3.0L Turbo Diesel V6 (260 hp / 480 lb-ft)",
+          Transmission: "8-Speed Automatic",
+          Drivetrain: "4WD / RWD",
+          "Max Towing Capacity": 12560,
+          Notes: "Available 2020–2023 (discontinued after 2023): Max diesel towing capacity."
+        });
+      }
+      return trims;
     }
     // 2025+ (Hurricane introduced in 2025!)
     return [
@@ -939,15 +1059,15 @@ export function getGenerationAccurateTrims(make, model, year) {
     mL === "corolla" || mL === "civic" || mL === "camry" || mL === "accord" ||
     mL === "jetta" || mL === "impreza" || mL === "mazda3" || mL === "elantra" || mL === "forte"
   ) {
-    const isSmall = mL === "corolla" || mL === "civic" || mL === "jetta" || mL === "impreza" || mL === "mazda3" || mL === "elantra" || mL === "forte";
+    const cap = (mL === "civic" || mL === "accord" || mL === "elantra" || mL === "forte") ? 1000 : 1500;
     return [
       {
-        TrimName: "Standard / Regular Model (Class I Hitch with Trailer Brakes)",
+        TrimName: "Standard / Regular Model (Class I Hitch Reference)",
         Engine: "Standard Powertrain",
         Transmission: year <= 2006 ? "4-Speed Automatic / Manual" : year <= 2014 ? "5-Speed / 6-Speed Automatic / CVT" : "CVT / 8-Speed Automatic",
         Drivetrain: mkL === "subaru" ? "Symmetrical AWD" : "Front-Wheel Drive",
-        "Max Towing Capacity": 1500,
-        Notes: "Class I (1.25-inch) receiver hitch. Tongue weight limit: 150 lbs. Auxiliary trailer brakes required for continuous towing."
+        "Max Towing Capacity": cap,
+        Notes: `US OEM owner's manual rates 0 lbs (towing not recommended in North America). Aftermarket Class I (1.25-inch) / EU reference only (max ${cap.toLocaleString()} lbs, ${Math.round(cap * 0.1)} lbs tongue weight).`
       },
       {
         TrimName: "Unbraked Trailer Rating",
@@ -955,8 +1075,43 @@ export function getGenerationAccurateTrims(make, model, year) {
         Transmission: "Automatic / Manual",
         Drivetrain: mkL === "subaru" ? "Symmetrical AWD" : "Front-Wheel Drive",
         "Max Towing Capacity": 1000,
-        Notes: "Unbraked utility trailer rating. Avoid long steep highway inclines."
+        Notes: "US OEM manual advises against towing in North America; unbraked light utility reference only."
       }
+    ];
+  }
+
+  // ==========================================
+  // 28. TESLA MODEL X (Plaid launched in 2021)
+  // ==========================================
+  if (mkL === "tesla" && mL === "model x") {
+    if (year <= 2020) {
+      return [
+        { TrimName: "75D / 90D / 100D / Long Range / Performance (Factory Tow Package)", Engine: "Dual Electric Motors (AWD)", Transmission: "Single-Speed Direct Drive", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 5000, Notes: "2016–2020 factory Class III 2-inch hitch rated to 5,000 lbs on 20-inch wheels (3,500 lbs on 22-inch wheels)." }
+      ];
+    }
+    return [
+      { TrimName: "Long Range / Plaid (Factory Tow Package)", Engine: "Dual / Tri Electric Motors (670–1,020 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 5000, Notes: "2021+ Palladium refresh (Plaid launched in 2021): Factory Class III hitch rated to 5,000 lbs on 20-inch wheels." }
+    ];
+  }
+
+  // ==========================================
+  // 29. SUBARU OUTBACK
+  // ==========================================
+  if (mkL === "subaru" && mL === "outback") {
+    if (year <= 2019) {
+      return [
+        { TrimName: "Standard / Regular Model (2.5L Boxer / 3.6R H6)", Engine: year >= 2010 ? "2.5L Boxer-4 / 3.6L Boxer-6" : "2.5L Boxer-4 / 3.0L Boxer-6", Transmission: year >= 2010 ? "CVT / 5-Speed Automatic" : "4-Speed / 5-Speed Automatic", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Class II hitch rating with trailer brakes (1,000 lbs unbraked)." }
+      ];
+    }
+    if (year <= 2021) {
+      return [
+        { TrimName: "2.4L Turbo XT (Factory Tow Hitch)", Engine: "2.4L Turbo Boxer-4 (260 hp / 277 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 3500, Notes: "Class II hitch with trailer brakes (350 lbs max tongue weight)." },
+        { TrimName: "2.5L Naturally Aspirated Boxer", Engine: "2.5L Boxer-4 (182 hp / 176 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Standard crossover rating with trailer brakes." }
+      ];
+    }
+    return [
+      { TrimName: "2.4L Turbo XT / Wilderness", Engine: "2.4L Turbo Boxer-4 (260 hp / 277 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 3500, Notes: "Wilderness launched in 2022: Class II hitch with upgraded cooling." },
+      { TrimName: "2.5L Naturally Aspirated Boxer", Engine: "2.5L Boxer-4 (182 hp / 176 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Standard crossover rating with trailer brakes." }
     ];
   }
 
@@ -965,96 +1120,110 @@ export function getGenerationAccurateTrims(make, model, year) {
 }
 
 async function sanitizeDatabase() {
+  const uri = process.env.TOWING_URI;
+  if (!uri) {
+    console.error("No TOWING_URI found. Set TOWING_URI in .env or .env.local to sanitize MongoDB Atlas.");
+    process.exit(1);
+  }
+
   await mongoose.connect(uri);
   const col = mongoose.connection.db.collection("capacities");
   const all = await col.find({}).toArray();
   console.log(`Total vehicle documents in capacities: ${all.length}`);
 
   let updatedCount = 0;
+  let renamedCount = 0;
+  let mergedDuplicates = 0;
   let deletedCount = 0;
   let untouchedCount = 0;
 
+  // Track canonical (Year, Make, Model) -> doc _id for duplicate merging
+  const canonicalDocs = new Map();
   for (const doc of all) {
-    const accurateTrims = getGenerationAccurateTrims(doc.Make, doc.Model, doc.Year);
+    const cleanModel = normalizeModelName(doc.Model);
+    if (cleanModel === doc.Model) {
+      canonicalDocs.set(`${doc.Year}__${doc.Make.toLowerCase()}__${cleanModel.toLowerCase()}`, doc);
+    }
+  }
 
-    // If model didn't exist in that year, remove it!
-    if (accurateTrims === null) {
-      // Check if it's explicitly marked as unreleased
-      const isUnreleased = (
-        (doc.Model.toLowerCase() === "telluride" && doc.Year < 2020) ||
-        (doc.Model.toLowerCase() === "palisade" && doc.Year < 2020) ||
-        (doc.Model.toLowerCase() === "ascent" && doc.Year < 2019) ||
-        (doc.Model.toLowerCase() === "crosstrek" && doc.Year < 2013) ||
-        (doc.Model.toLowerCase() === "atlas" && doc.Year < 2018) ||
-        (doc.Model.toLowerCase() === "gladiator" && doc.Year < 2020) ||
-        (doc.Model.toLowerCase() === "maverick" && doc.Year >= 2000 && doc.Year < 2022) ||
-        (doc.Model.toLowerCase().includes("lightning") && doc.Year >= 2005 && doc.Year < 2022) ||
-        (doc.Model.toLowerCase() === "model y" && doc.Year < 2020) ||
-        (doc.Model.toLowerCase() === "model x" && doc.Year < 2016) ||
-        (doc.Model.toLowerCase() === "cybertruck" && doc.Year < 2024) ||
-        ((doc.Model.toLowerCase() === "r1t" || doc.Model.toLowerCase() === "r1s") && doc.Year < 2022) ||
-        (doc.Model.toLowerCase() === "ev9" && doc.Year < 2024) ||
-        (doc.Model.toLowerCase() === "titan" && (doc.Year < 2004 || doc.Year > 2024)) ||
-        (doc.Model.toLowerCase() === "cx-5" && doc.Year < 2013) ||
-        (doc.Model.toLowerCase() === "ridgeline" && (doc.Year < 2006 || doc.Year === 2015 || doc.Year === 2016)) ||
-        (doc.Model.toLowerCase() === "pacifica" && (doc.Year < 2004 || (doc.Year >= 2009 && doc.Year <= 2016))) ||
-        (doc.Model.toLowerCase() === "ranger" && doc.Make.toLowerCase() === "ford" && doc.Year >= 2012 && doc.Year <= 2018) ||
-        (doc.Model.toLowerCase() === "colorado" && doc.Make.toLowerCase() === "chevrolet" && (doc.Year < 2004 || doc.Year === 2013 || doc.Year === 2014)) ||
-        (doc.Model.toLowerCase() === "durango" && doc.Year === 2010) ||
-        (doc.Model.toLowerCase() === "highlander" && doc.Year < 2001) ||
-        (doc.Model.toLowerCase() === "sequoia" && doc.Year < 2001) ||
-        (doc.Model.toLowerCase() === "pilot" && doc.Year < 2003) ||
-        (doc.Model.toLowerCase() === "mazda3" && doc.Year < 2004) ||
-        (doc.Model.toLowerCase() === "forte" && doc.Year < 2010)
-      );
+  for (const doc of all) {
+    const normalizedModel = normalizeModelName(doc.Model);
+    const modelChanged = normalizedModel !== doc.Model;
 
-      if (isUnreleased) {
-        console.log(`[DELETED UNRELEASED] ${doc.Year} ${doc.Make} ${doc.Model} (did not exist in this year)`);
-        await col.deleteOne({ _id: doc._id });
-        deletedCount++;
-        continue;
-      }
-
-      // Check if trims inside had anachronisms (e.g. 4xe on older Grand Cherokee)
-      let modified = false;
-      const sanitizedTrims = (doc.Trim || []).map((t) => {
-        let tName = t.TrimName || "";
-        // Remove 4xe from pre-2021
-        if (tName.toLowerCase().includes("4xe") && doc.Year < 2021) {
-          modified = true;
-          return { ...t, TrimName: "Standard / Regular Model" };
-        }
-        // Remove Wilderness from pre-2022
-        if (tName.toLowerCase().includes("wilderness") && doc.Year < 2022) {
-          modified = true;
-          return { ...t, TrimName: "Standard / Regular Model" };
-        }
-        // Remove Prime from pre-2021 RAV4
-        if (tName.toLowerCase().includes("prime") && doc.Year < 2021 && doc.Model.toLowerCase().includes("rav4")) {
-          modified = true;
-          return { ...t, TrimName: "Standard / Regular Model" };
-        }
-        return t;
-      });
-
-      if (modified) {
-        await col.updateOne({ _id: doc._id }, { $set: { Trim: sanitizedTrims } });
-        updatedCount++;
-      } else {
-        untouchedCount++;
-      }
+    // 1. Delete unreleased model-years immediately
+    if (isUnreleasedModelYear(doc.Make, normalizedModel, doc.Year)) {
+      console.log(`[DELETED UNRELEASED] ${doc.Year} ${doc.Make} ${doc.Model} (normalized: ${normalizedModel})`);
+      await col.deleteOne({ _id: doc._id });
+      deletedCount++;
       continue;
     }
 
-    // Update with exact generation-accurate trims
-    await col.updateOne({ _id: doc._id }, { $set: { Trim: accurateTrims } });
-    updatedCount++;
+    // 2. Determine clean trims
+    const accurateTrims = getGenerationAccurateTrims(doc.Make, normalizedModel, doc.Year);
+    let nextTrims;
+    let trimsModified = false;
+
+    if (accurateTrims !== null) {
+      nextTrims = accurateTrims;
+      trimsModified = true;
+    } else {
+      nextTrims = (doc.Trim || []).map((t) => {
+        const cleaned = sanitizeTrimRecord(t, doc.Make, normalizedModel);
+        let tName = cleaned.TrimName;
+        const lower = tName.toLowerCase();
+
+        if (lower.includes("4xe") && doc.Year < 2021) {
+          tName = "Standard / Regular Model";
+        } else if (lower.includes("wilderness") && doc.Year < 2022) {
+          tName = "Standard / Regular Model";
+        } else if (lower.includes("prime") && doc.Year < 2021 && normalizedModel.toLowerCase().includes("rav4")) {
+          tName = "Standard / Regular Model";
+        } else if (lower.includes("plaid") && doc.Year < 2021 && normalizedModel.toLowerCase().includes("model x")) {
+          tName = tName.replace(/\s*\/\s*Plaid|\bPlaid\b/gi, "").trim() || "Long Range / Performance";
+        }
+
+        const finalTrim = { ...cleaned, TrimName: tName };
+        if (
+          finalTrim.TrimName !== t.TrimName ||
+          finalTrim.Engine !== t.Engine ||
+          finalTrim.Notes !== t.Notes
+        ) {
+          trimsModified = true;
+        }
+        return finalTrim;
+      });
+    }
+
+    // 3. Handle malformed model name collisions cleanly (merge into canonical doc & delete duplicate)
+    const canonicalKey = `${doc.Year}__${doc.Make.toLowerCase()}__${normalizedModel.toLowerCase()}`;
+    const existingCanonical = canonicalDocs.get(canonicalKey);
+    if (modelChanged && existingCanonical && String(existingCanonical._id) !== String(doc._id)) {
+      console.log(`[MERGED DUPLICATE] ${doc.Year} ${doc.Make} "${doc.Model}" -> "${normalizedModel}"`);
+      await col.deleteOne({ _id: doc._id });
+      mergedDuplicates++;
+      continue;
+    }
+
+    if (modelChanged || trimsModified) {
+      const updatePayload = { Trim: nextTrims };
+      if (modelChanged) {
+        updatePayload.Model = normalizedModel;
+        canonicalDocs.set(canonicalKey, { ...doc, Model: normalizedModel, Trim: nextTrims });
+        renamedCount++;
+      }
+      await col.updateOne({ _id: doc._id }, { $set: updatePayload });
+      updatedCount++;
+    } else {
+      untouchedCount++;
+    }
   }
 
   console.log(`\n==============================================`);
   console.log(`Sanitization Complete:`);
-  console.log(`  Updated: ${updatedCount} documents with generation-accurate trims`);
-  console.log(`  Deleted: ${deletedCount} unreleased vehicle records`);
+  console.log(`  Updated: ${updatedCount} documents`);
+  console.log(`  Normalized model names: ${renamedCount}`);
+  console.log(`  Merged & removed duplicates: ${mergedDuplicates}`);
+  console.log(`  Deleted unreleased records: ${deletedCount}`);
   console.log(`  Untouched: ${untouchedCount} documents`);
   console.log(`==============================================\n`);
 

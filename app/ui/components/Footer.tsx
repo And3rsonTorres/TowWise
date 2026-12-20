@@ -12,7 +12,7 @@ export default function Footer() {
   const { openContactModal } = useContactModal();
 
   return (
-    <footer className="w-full flex flex-col justify-center items-center bg-canvas text-ink font-medium py-5 px-4 border-t border-edge">
+    <footer className="w-full flex flex-col justify-center items-center bg-canvas text-ink font-medium pt-5 pb-20 sm:pb-6 px-4 border-t border-edge">
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
         <Link href="/" className="text-ink-muted hover:text-accent transition-colors font-semibold">
           {t("footer.lookup")}

@@ -27,24 +27,24 @@ const BASE_VEHICLES: Vehicles[] = [
         Engine: "5.0L Coyote V8 (400 hp / 410 lb-ft)",
         Transmission: "10-Speed Automatic",
         Drivetrain: "4WD / RWD",
-        "Max Towing Capacity": 13000,
-        Notes: "Equipped with Heavy-Duty Payload Package and trailer brake controller.",
+        "Max Towing Capacity": 12900,
+        Notes: "Equipped with Tow/Haul Package, 3.73 axle ratio, and integrated trailer brake controller.",
       },
       {
         TrimName: "3.5L PowerBoost Full Hybrid V-6",
         Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)",
         Transmission: "10-Speed Hybrid Automatic",
         Drivetrain: "4WD",
-        "Max Towing Capacity": 12700,
-        Notes: "Includes 7.2 kW Pro Power Onboard mobile power plant in truck bed.",
+        "Max Towing Capacity": 11200,
+        Notes: "2024+ official Ford rating (11,200 lbs max with Tow/Haul Package); includes available 7.2 kW Pro Power Onboard.",
       },
       {
         TrimName: "2.7L EcoBoost V-6",
         Engine: "2.7L EcoBoost Twin-Turbo V6 (325 hp / 400 lb-ft)",
         Transmission: "10-Speed Automatic",
         Drivetrain: "RWD / 4WD",
-        "Max Towing Capacity": 10100,
-        Notes: "Standard trailer tow package.",
+        "Max Towing Capacity": 8400,
+        Notes: "2024+ official Ford rating with Tow/Haul Package (2.7L Payload Package discontinued after 2023).",
       },
       {
         TrimName: "F-150 Lightning (Extended Range Battery)",
@@ -1481,7 +1481,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "Dynamic-Shift CVT",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1500,
-        Notes: "Maximum trailer rating with aftermarket Class I 1.25-inch receiver hitch. Suitable for jet ski, single motorcycle trailer, or light teardrop camper under 1,500 lbs. Max tongue weight: 150 lbs.",
+        Notes: "US OEM owner's manual rates 0 lbs (towing not recommended in North America). Figure shown reflects aftermarket Class I (1.25-inch) accessory / EU-reference limit only (150 lbs max tongue weight).",
       },
       {
         TrimName: "Corolla Hybrid (AWD / FWD)",
@@ -1489,7 +1489,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "e-CVT",
         Drivetrain: "AWD / FWD",
         "Max Towing Capacity": 1200,
-        Notes: "Electric motor assist allows light utility towing. Keep tongue weight under 120 lbs.",
+        Notes: "US OEM manual does not recommend towing; aftermarket Class I accessory / EU reference only (120 lbs max tongue weight).",
       },
       {
         TrimName: "GR Corolla (1.6L Turbo All-Wheel Drive)",
@@ -1497,7 +1497,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "6-Speed Manual",
         Drivetrain: "GR-FOUR AWD",
         "Max Towing Capacity": 1200,
-        Notes: "Track-focused performance hatchback. Light duty utility or tire trailer only.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended); aftermarket Class I tire-trailer / accessory reference only.",
       },
     ],
   },
@@ -1512,7 +1512,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "CVT / 6-Speed Manual",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1500,
-        Notes: "Max 1,500 lbs trailer weight with trailer brakes (1,000 lbs unbraked). Tongue weight limit: 150 lbs.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference only (1,500 lbs braked / 1,000 lbs unbraked, 150 lbs max tongue weight).",
       },
     ],
   },
@@ -1527,7 +1527,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "8-Speed Automatic",
         Drivetrain: "FWD / AWD",
         "Max Towing Capacity": 1000,
-        Notes: "Class I hitch rating (1.25-inch receiver). Recommended for cargo carriers, bike racks, and small 4x8 utility trailers.",
+        Notes: "US OEM manual advises against towing in North America; Class I (1.25-inch) reference shown for cargo carriers, bike racks, and light 4x8 utility trailers up to 1,000 lbs.",
       },
     ],
   },
@@ -1542,7 +1542,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "CVT / 6-Speed Manual",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "North American rating with Class I receiver hitch. Great for bike racks, hitch carriers, or light utility trailers up to 1,000 lbs. Max tongue weight: 100 lbs.",
+        Notes: "US OEM owner's manual rates 0 lbs (towing not recommended in North America). Class I reference shown for bike racks, cargo trays, or light utility trailers up to 1,000 lbs (100 lbs max tongue weight).",
       },
       {
         TrimName: "Civic Type R (2.0L Turbo)",
@@ -1550,7 +1550,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "6-Speed Manual",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "Center triple exhaust requires specialized hitch mount. Light tire trailer capable.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended); center triple exhaust requires specialized hitch mount for aftermarket tire trailers.",
       },
     ],
   },
@@ -1565,7 +1565,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "CVT / 6-Speed Manual",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "Class I hitch rating (1,000 lbs max gross trailer weight, 100 lbs tongue weight).",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I reference only (1,000 lbs max, 100 lbs tongue weight).",
       },
     ],
   },
@@ -1580,7 +1580,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "CVT / e-CVT",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "Maximum 1,000 lbs gross trailer weight. Max tongue weight: 100 lbs.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I reference only (1,000 lbs max, 100 lbs tongue weight).",
       },
     ],
   },
@@ -1595,7 +1595,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "Lineartronic CVT",
         Drivetrain: "Symmetrical AWD",
         "Max Towing Capacity": 1500,
-        Notes: "1,500 lbs trailer rating with trailer brakes (1,000 lbs without brakes). Standard AWD provides excellent traction on boat ramps and gravel.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference shown (1,500 lbs braked / 1,000 lbs unbraked).",
       },
     ],
   },
@@ -1633,7 +1633,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "6-Speed Manual / Subaru Performance Transmission",
         Drivetrain: "Symmetrical AWD",
         "Max Towing Capacity": 1500,
-        Notes: "High-power sports sedan capable of towing small utility and motorcycle trailers up to 1,500 lbs with trailer brakes.",
+        Notes: "US OEM manual does not recommend towing; aftermarket Class I / EU reference shown (1,500 lbs braked).",
       },
     ],
   },
@@ -1648,7 +1648,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "6-Speed Automatic",
         Drivetrain: "i-ACTIV AWD / FWD",
         "Max Towing Capacity": 1500,
-        Notes: "Conventional 6-speed torque converter automatic handles towing stress better than CVTs. Rated up to 1,500 lbs braked (1,000 lbs unbraked).",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference shown (1,500 lbs braked / 1,000 lbs unbraked).",
       },
     ],
   },
@@ -1663,7 +1663,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "8-Speed Automatic / 7-Speed DSG",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1500,
-        Notes: "European engineered chassis. Max 1,500 lbs with trailer brakes; 1,000 lbs unbraked.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference shown (1,500 lbs braked / 1,000 lbs unbraked).",
       },
     ],
   },
@@ -1678,7 +1678,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "7-Speed DSG Dual-Clutch / 6-Speed Manual",
         Drivetrain: "FWD / 4MOTION AWD",
         "Max Towing Capacity": 1650,
-        Notes: "Euro tow spec up to 1,650 lbs (750 kg unbraked) with Class I receiver. Capable of towing small camper or tire hauler.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); EU tow spec reference shown up to 1,650 lbs (750 kg).",
       },
     ],
   },
@@ -1693,7 +1693,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "Intelligent Variable / 7-Speed Dual Clutch",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "Class I receiver hitch rating for cargo trays, bike racks, and small yard trailers under 1,000 lbs.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); Class I accessory reference shown for cargo trays, bike racks, and light yard trailers under 1,000 lbs.",
       },
     ],
   },
@@ -1708,7 +1708,7 @@ const BASE_VEHICLES: Vehicles[] = [
         Transmission: "IVT / 7-Speed Dual Clutch",
         Drivetrain: "FWD",
         "Max Towing Capacity": 1000,
-        Notes: "Max 1,000 lbs trailer weight with 100 lbs tongue limit.",
+        Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); Class I accessory reference only (1,000 lbs max, 100 lbs tongue limit).",
       },
     ],
   },
@@ -1782,9 +1782,9 @@ const HISTORICAL_TEMPLATES = [
     model: "F-150",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "3.5L V6 EcoBoost (Max Trailer Tow)", Engine: "3.5L V6 Twin-Turbo", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 14000, Notes: "Class IV hitch required. 80% continuous safety limit: 11,200 lbs." },
-      { TrimName: "5.0L V8", Engine: "5.0L V8 Coyote", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 13000, Notes: "Standard factory tow package. Tongue weight limit: 1,300 lbs." },
-      { TrimName: "2.7L V6 EcoBoost", Engine: "2.7L Twin-Turbo V6", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10100, Notes: "Mid-tier towing configuration. Recommended for boat or camper haulers." },
+      { TrimName: "3.5L V6 EcoBoost (Max Trailer Tow)", Engine: "3.5L V6 Twin-Turbo", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13500, Notes: "Class IV hitch required. 80% continuous safety limit: 10,800 lbs." },
+      { TrimName: "5.0L V8", Engine: "5.0L V8 Coyote", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12900, Notes: "Standard factory tow package. Tongue weight limit: 1,290 lbs." },
+      { TrimName: "2.7L V6 EcoBoost", Engine: "2.7L Twin-Turbo V6", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8400, Notes: "Mid-tier towing configuration. Recommended for boat or camper haulers." },
     ],
   },
   {
@@ -1794,6 +1794,15 @@ const HISTORICAL_TEMPLATES = [
     trims: [
       { TrimName: "6.7L Power Stroke V8 Turbo Diesel", Engine: "6.7L V8 Turbo Diesel", Transmission: "10-Speed Heavy-Duty TorqShift", Drivetrain: "4WD", "Max Towing Capacity": 22000, Notes: "Class V receiver hitch. Conventional towing limit." },
       { TrimName: "7.3L V8 Gas (Godzilla)", Engine: "7.3L V8 Gas", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 18200, Notes: "Heavy-duty gas powertrain with auxiliary oil cooling." },
+    ],
+  },
+  {
+    make: "Ford",
+    model: "F-350 Super Duty",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "6.7L High Output Power Stroke Turbo Diesel", Engine: "6.7L V8 Turbo Diesel", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": 28000, Notes: "Class V heavy-duty receiver hitch; gooseneck/5th-wheel reaches 32,000+ lbs on DRW." },
+      { TrimName: "7.3L V8 Gas (Godzilla)", Engine: "7.3L V8 Gas", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": 18900, Notes: "Heavy-duty gas powertrain with 4.30 axle ratio." },
     ],
   },
   {
@@ -1807,12 +1816,38 @@ const HISTORICAL_TEMPLATES = [
     ],
   },
   {
+    make: "Chevrolet",
+    model: "Silverado 2500HD",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison 10-Speed)", Engine: "6.6L Duramax V8 Turbo Diesel", Transmission: "Allison 10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 22500, Notes: "Class V hitch with heavy-duty cooling." },
+      { TrimName: "Standard / Regular Model (6.6L V8 Gas)", Engine: "6.6L V8 Gas", Transmission: "Allison 10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 16000, Notes: "Heavy-duty gas work truck specification." },
+    ],
+  },
+  {
     make: "GMC",
     model: "Sierra 1500",
     years: [2000, 2026] as [number, number],
     trims: [
       { TrimName: "6.2L EcoTec3 V8 (Max Trailering)", Engine: "6.2L V8", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 13200, Notes: "Class IV hitch with enhanced cooling." },
       { TrimName: "5.3L V8", Engine: "5.3L V8", Transmission: "Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 11200, Notes: "Standard V8 tow package." },
+    ],
+  },
+  {
+    make: "GMC",
+    model: "Sierra 2500HD",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison 10-Speed)", Engine: "6.6L Duramax V8 Turbo Diesel", Transmission: "Allison 10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 22500, Notes: "Class V hitch with ProGrade Trailering." },
+      { TrimName: "Standard / Regular Model (6.6L V8 Gas)", Engine: "6.6L V8 Gas", Transmission: "Allison 10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 16000, Notes: "Heavy-duty gas commercial specification." },
+    ],
+  },
+  {
+    make: "GMC",
+    model: "Canyon",
+    years: [2004, 2026] as [number, number],
+    trims: [
+      { TrimName: "2.7L Turbo High-Output (Factory Tow Package)", Engine: "2.7L Turbo I-4 (310 hp / 430 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 7700, Notes: "Class-leading midsize pickup towing with factory trailering package." },
     ],
   },
   {
@@ -1849,6 +1884,30 @@ const HISTORICAL_TEMPLATES = [
       { TrimName: "i-FORCE / 5.7L V8 (Tow Package)", Engine: "Twin-Turbo V6 / V8 Gas", Transmission: "10-Speed / 6-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12000, Notes: "Factory integrated trailer brake controller and Class IV hitch." },
     ],
   },
+  {
+    make: "Nissan",
+    model: "Frontier",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "3.8L V6 (Factory Tow Package)", Engine: "3.8L Direct-Injection V6 (310 hp / 281 lb-ft)", Transmission: "9-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 6720, Notes: "Class IV hitch receiver with trailer sway control (up to 7,150 lbs on 2025+)." },
+    ],
+  },
+  {
+    make: "Nissan",
+    model: "Titan",
+    years: [2004, 2024] as [number, number],
+    trims: [
+      { TrimName: "5.6L Endurance V8 (Tow Package)", Engine: "5.6L DOHC V8 (400 hp / 413 lb-ft)", Transmission: "9-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9660, Notes: "Factory Class IV receiver hitch with integrated trailer brake controller." },
+    ],
+  },
+  {
+    make: "Honda",
+    model: "Ridgeline",
+    years: [2006, 2026] as [number, number],
+    trims: [
+      { TrimName: "3.5L V6 i-VTM4 AWD (Integrated Tow Hitch)", Engine: "3.5L DOHC V6 (280 hp / 262 lb-ft)", Transmission: "9-Speed Automatic", Drivetrain: "AWD", "Max Towing Capacity": 5000, Notes: "Standard integrated Class III hitch with 7-pin wiring and heavy-duty transmission cooler." },
+    ],
+  },
   // Full-Size & Mid-Size SUVs
   {
     make: "Chevrolet",
@@ -1857,6 +1916,49 @@ const HISTORICAL_TEMPLATES = [
     trims: [
       { TrimName: "5.3L / 6.2L V8 with Max Trailering Package", Engine: "V8 EcoTec3", Transmission: "10-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8400, Notes: "Full-size body-on-frame SUV with 2-speed transfer case." },
       { TrimName: "Standard Tow Configuration", Engine: "5.3L V8", Transmission: "Automatic", Drivetrain: "4WD", "Max Towing Capacity": 7700, Notes: "Standard Class IV hitch receiver." },
+    ],
+  },
+  {
+    make: "GMC",
+    model: "Yukon",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "5.3L / 6.2L V8 Max Trailering Package", Engine: "5.3L / 6.2L EcoTec3 V8", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8400, Notes: "Full-size body-on-frame SUV with ProGrade Trailering and enhanced cooling." },
+      { TrimName: "Standard Tow Configuration", Engine: "5.3L V8", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 7700, Notes: "Standard Class IV hitch receiver." },
+    ],
+  },
+  {
+    make: "Cadillac",
+    model: "Escalade",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "6.2L V8 (Heavy-Duty Trailering Package)", Engine: "6.2L EcoTec3 V8 (420 hp / 460 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8200, Notes: "Heavy-Duty Trailering Package with 2-speed transfer case, enhanced cooling radiator, and integrated trailer brake controller." },
+      { TrimName: "3.0L Duramax Turbo-Diesel", Engine: "3.0L Inline-6 Turbo-Diesel (277 hp / 460 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8000, Notes: "Available on 2021–2024 models with Heavy-Duty Trailering Package." },
+    ],
+  },
+  {
+    make: "Lincoln",
+    model: "Navigator",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "3.5L Twin-Turbo V6 (Heavy-Duty Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (440 hp / 510 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8700, Notes: "Heavy-Duty Trailer Tow Package with Pro Trailer Backup Assist and 3.73 axle ratio." },
+      { TrimName: "Standard Class IV (Without Heavy-Duty Tow)", Engine: "3.5L Twin-Turbo V6", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 6200, Notes: "Factory standard rating without auxiliary heavy-duty cooling." },
+    ],
+  },
+  {
+    make: "Nissan",
+    model: "Armada",
+    years: [2004, 2026] as [number, number],
+    trims: [
+      { TrimName: "Standard / Platinum (Factory Class IV Tow)", Engine: "5.6L V8 (400 hp) / 3.5L Twin-Turbo V6 (425 hp, 2025+)", Transmission: "7-Speed / 9-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8500, Notes: "Body-on-frame full-size SUV with standard Class IV receiver hitch and auto-leveling rear suspension." },
+    ],
+  },
+  {
+    make: "Infiniti",
+    model: "QX80",
+    years: [2014, 2026] as [number, number],
+    trims: [
+      { TrimName: "Luxe / Sensory / Autograph (Class IV Tow)", Engine: "5.6L V8 (400 hp) / 3.5L Twin-Turbo V6 (450 hp, 2025+)", Transmission: "7-Speed / 9-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8500, Notes: "Standard Class IV integrated tow hitch, 7-pin harness, and automatic rear load-leveling suspension." },
     ],
   },
   {
@@ -1878,6 +1980,14 @@ const HISTORICAL_TEMPLATES = [
   },
   {
     make: "Toyota",
+    model: "Sequoia",
+    years: [2001, 2026] as [number, number],
+    trims: [
+      { TrimName: "i-FORCE MAX 3.4L Hybrid / 5.7L V8 Tow Package", Engine: "3.4L Twin-Turbo Hybrid / 5.7L V8", Transmission: "10-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9520, Notes: "Class IV integrated hitch receiver." },
+    ],
+  },
+  {
+    make: "Toyota",
     model: "4Runner",
     years: [2000, 2026] as [number, number],
     trims: [
@@ -1893,11 +2003,70 @@ const HISTORICAL_TEMPLATES = [
     ],
   },
   {
+    make: "Toyota",
+    model: "RAV4",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "Adventure / TRD Off-Road (Factory Tow Package)", Engine: "2.5L Dynamic Force I-4", Transmission: "8-Speed Automatic", Drivetrain: "AWD", "Max Towing Capacity": 3500, Notes: "Includes auxiliary engine oil cooler and transmission cooler." },
+      { TrimName: "Standard / Regular Model (2.5L Gas)", Engine: "2.5L 4-Cylinder", Transmission: "8-Speed Automatic", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "Standard Class I rating with trailer brakes." },
+    ],
+  },
+  {
+    make: "Toyota",
+    model: "Sienna",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "Factory Tow Package", Engine: "2.5L Hybrid / 3.5L V6", Transmission: "eCVT / Automatic", Drivetrain: "AWD / FWD", "Max Towing Capacity": 3500, Notes: "Class II hitch with trailer sway control." },
+    ],
+  },
+  {
     make: "Honda",
     model: "Pilot",
     years: [2003, 2026] as [number, number],
     trims: [
       { TrimName: "3.5L V6 AWD (Transmission Cooler)", Engine: "3.5L V6 i-VTEC", Transmission: "Automatic", Drivetrain: "AWD", "Max Towing Capacity": 5000, Notes: "Factory Class III hitch and auxiliary ATF cooler required." },
+    ],
+  },
+  {
+    make: "Honda",
+    model: "CR-V",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "Standard / Regular Model (1.5L Turbo / 2.4L)", Engine: "1.5L Turbo / 2.4L I-4", Transmission: "CVT / Automatic", Drivetrain: "AWD / FWD", "Max Towing Capacity": 1500, Notes: "Class I hitch rating with trailer brakes." },
+    ],
+  },
+  {
+    make: "Honda",
+    model: "Odyssey",
+    years: [2000, 2026] as [number, number],
+    trims: [
+      { TrimName: "3.5L V6 Factory Tow Package", Engine: "3.5L V6 i-VTEC", Transmission: "10-Speed / Automatic", Drivetrain: "FWD", "Max Towing Capacity": 3500, Notes: "Class II hitch with auxiliary ATF cooler." },
+    ],
+  },
+  {
+    make: "Chrysler",
+    model: "Pacifica",
+    years: [2004, 2026] as [number, number],
+    trims: [
+      { TrimName: "3.6L Pentastar V6 (Trailer Tow Group)", Engine: "3.6L Pentastar V6 (287 hp / 262 lb-ft)", Transmission: "9-Speed Automatic", Drivetrain: "FWD / AWD", "Max Towing Capacity": 3600, Notes: "Factory Trailer Tow Group with Class II hitch, heavy-duty radiator, and 220A alternator." },
+    ],
+  },
+  {
+    make: "Buick",
+    model: "Enclave",
+    years: [2008, 2026] as [number, number],
+    trims: [
+      { TrimName: "Trailering Package (3.6L V6 / 2.5L Turbo)", Engine: "3.6L V6 (310 hp) / 2.5L Turbo I-4 (328 hp, 2025+)", Transmission: "9-Speed / 8-Speed Automatic", Drivetrain: "AWD / FWD", "Max Towing Capacity": 5000, Notes: "Factory Trailering Package with Class III hitch and heavy-duty cooling system (1,500 lbs without package)." },
+      { TrimName: "Standard Configuration (Without Trailering Package)", Engine: "Standard Powertrain", Transmission: "Automatic", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "Base configuration without factory trailering cooler." },
+    ],
+  },
+  {
+    make: "Mitsubishi",
+    model: "Outlander",
+    years: [2003, 2026] as [number, number],
+    trims: [
+      { TrimName: "2.5L I-4 / V6 S-AWC (Class II Hitch)", Engine: "2.5L 4-Cylinder (181 hp) / 3.0L V6 (pre-2021)", Transmission: "CVT / 6-Speed Automatic", Drivetrain: "S-AWC AWD / FWD", "Max Towing Capacity": 2000, Notes: "2,000 lbs max braked trailer capacity on 2022+ 2.5L models (up to 3,500 lbs on 2007–2020 GT V6; 1,500 lbs on PHEV)." },
+      { TrimName: "Outlander PHEV (Plug-In Hybrid)", Engine: "2.4L Dual-Motor PHEV (248 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "S-AWC AWD", "Max Towing Capacity": 1500, Notes: "Plug-in hybrid braked trailer limit (available 2018+)." },
     ],
   },
   {
@@ -1940,8 +2109,8 @@ const HISTORICAL_TEMPLATES = [
     model: "Corolla",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch (Trailer Brakes Recommended)", Engine: "1.8L / 2.0L 4-Cylinder", Transmission: "CVT / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "Class I (1.25-inch) receiver hitch. Tongue weight limit: 150 lbs. Ideal for single motorcycle, kayak hauler, or light cargo trailer." },
-      { TrimName: "Unbraked Trailer Rating", Engine: "1.8L / 2.0L 4-Cylinder", Transmission: "CVT", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1000, Notes: "Unbraked utility trailer towing limit. Ensure strict adherence to 100 lbs tongue weight." },
+      { TrimName: "Class I Hitch (Trailer Brakes Recommended)", Engine: "1.8L / 2.0L 4-Cylinder", Transmission: "CVT / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference only (150 lbs max tongue weight)." },
+      { TrimName: "Unbraked Trailer Rating", Engine: "1.8L / 2.0L 4-Cylinder", Transmission: "CVT", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1000, Notes: "US OEM manual rates 0 lbs; unbraked Class I reference only (100 lbs max tongue weight)." },
     ],
   },
   {
@@ -1949,7 +2118,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Camry",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch Rating", Engine: "2.5L 4-Cyl / 3.5L V6", Transmission: "Automatic", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "Class I hitch. Maximum gross trailer weight: 1,500 lbs with auxiliary trailer brakes." },
+      { TrimName: "Class I Hitch Rating", Engine: "2.5L 4-Cyl / 3.5L V6", Transmission: "Automatic", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "US OEM manual advises against towing in North America; aftermarket Class I / EU reference only." },
     ],
   },
   {
@@ -1957,7 +2126,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Civic",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch (Trailer Brakes Recommended)", Engine: "1.5L Turbo / 2.0L 4-Cylinder", Transmission: "CVT / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "Class I (1.25-inch) receiver hitch. Tongue weight limit: 150 lbs. Auxiliary trailer brakes strongly advised." },
+      { TrimName: "Class I Hitch (Trailer Brakes Recommended)", Engine: "1.5L Turbo / 2.0L 4-Cylinder", Transmission: "CVT / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1000, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I reference only (100 lbs max tongue weight)." },
     ],
   },
   {
@@ -1965,7 +2134,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Accord",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch Rating", Engine: "1.5L / 2.0L Turbo / V6", Transmission: "Automatic / CVT", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "Class I hitch. Tongue weight limit: 150 lbs." },
+      { TrimName: "Class I Hitch Rating", Engine: "1.5L / 2.0L Turbo / V6", Transmission: "Automatic / CVT", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1000, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I reference only (100 lbs max tongue weight)." },
     ],
   },
   {
@@ -1973,7 +2142,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Impreza",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch (Symmetrical AWD)", Engine: "2.0L / 2.5L Boxer-4", Transmission: "CVT / Manual", Drivetrain: "Symmetrical All-Wheel Drive", "Max Towing Capacity": 1500, Notes: "AWD provides excellent traction on boat ramps and gravel roads. Tongue weight: 150 lbs." },
+      { TrimName: "Class I Hitch (Symmetrical AWD)", Engine: "2.0L / 2.5L Boxer-4", Transmission: "CVT / Manual", Drivetrain: "Symmetrical All-Wheel Drive", "Max Towing Capacity": 1500, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference only." },
     ],
   },
   {
@@ -1981,7 +2150,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Mazda3",
     years: [2004, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch (SkyActiv)", Engine: "2.0L / 2.5L SkyActiv-G", Transmission: "Automatic / Manual", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "Class I hitch. Maximum tongue weight: 150 lbs." },
+      { TrimName: "Class I Hitch (SkyActiv)", Engine: "2.0L / 2.5L SkyActiv-G", Transmission: "Automatic / Manual", Drivetrain: "FWD / AWD", "Max Towing Capacity": 1500, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference only." },
     ],
   },
   {
@@ -1989,7 +2158,7 @@ const HISTORICAL_TEMPLATES = [
     model: "Jetta",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch Rating", Engine: "1.4L / 1.5L / 2.0L TSI", Transmission: "Automatic / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "Class I hitch rated for light utility towing up to 1,500 lbs with trailer brakes." },
+      { TrimName: "Class I Hitch Rating", Engine: "1.4L / 1.5L / 2.0L TSI", Transmission: "Automatic / Manual", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I / EU reference only." },
     ],
   },
   {
@@ -1997,16 +2166,32 @@ const HISTORICAL_TEMPLATES = [
     model: "Elantra",
     years: [2000, 2026] as [number, number],
     trims: [
-      { TrimName: "Class I Hitch Rating", Engine: "2.0L 4-Cyl", Transmission: "Automatic", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1500, Notes: "Class I receiver hitch with trailer brakes." },
+      { TrimName: "Class I Hitch Rating", Engine: "2.0L 4-Cyl", Transmission: "Automatic", Drivetrain: "Front-Wheel Drive", "Max Towing Capacity": 1000, Notes: "US OEM manual rates 0 lbs (towing not recommended in North America); aftermarket Class I reference only." },
     ],
   },
   // Modern EVs
+  {
+    make: "Tesla",
+    model: "Model 3",
+    years: [2018, 2026] as [number, number],
+    trims: [
+      { TrimName: "Rear-Wheel Drive / Long Range AWD (Tow Hitch Option)", Engine: "Single / Dual Electric Motors (272–394 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "RWD / AWD", "Max Towing Capacity": 2000, Notes: "Factory tow package rated up to 2,000 lbs in North America (1,000 kg / 2,200 lbs in Europe) with Trailer Mode sway damping." },
+    ],
+  },
   {
     make: "Tesla",
     model: "Model Y",
     years: [2020, 2026] as [number, number],
     trims: [
       { TrimName: "Long Range / Performance (Tow Package)", Engine: "Dual Electric Motors (AWD)", Transmission: "Single-Speed", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 3500, Notes: "Factory Class III 2-inch hitch with Trailer Mode software. Max tongue weight: 350 lbs." },
+    ],
+  },
+  {
+    make: "Tesla",
+    model: "Model X",
+    years: [2016, 2026] as [number, number],
+    trims: [
+      { TrimName: "Long Range / Plaid (Factory Tow Package)", Engine: "Dual / Tri Electric Motors (AWD)", Transmission: "Single-Speed", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 5000, Notes: "Factory Class III 2-inch hitch rated for 5,000 lbs on 20-inch wheels (3,500 lbs on 22-inch wheels)." },
     ],
   },
   {
@@ -2030,7 +2215,32 @@ const HISTORICAL_TEMPLATES = [
     model: "F-150 Lightning",
     years: [2022, 2026] as [number, number],
     trims: [
-      { TrimName: "Extended Range Battery", Engine: "Dual Electric Motors", Transmission: "Single-Speed", Drivetrain: "4WD", "Max Towing Capacity": 10000, Notes: "Class IV receiver hitch. Expect range reduction under full trailer load." },
+      { TrimName: "Extended Range Battery (Max Trailer Tow)", Engine: "Dual Electric Motors (580 hp / 775 lb-ft)", Transmission: "Single-Speed", Drivetrain: "AWD", "Max Towing Capacity": 10000, Notes: "Class IV receiver hitch. Requires Max Trailer Tow Package; expect ~45–55% range reduction at highway speed." },
+      { TrimName: "Standard Range Battery", Engine: "Dual Electric Motors (452 hp / 775 lb-ft)", Transmission: "Single-Speed", Drivetrain: "AWD", "Max Towing Capacity": 7700, Notes: "Standard battery pack with Class IV hitch." },
+    ],
+  },
+  {
+    make: "Chevrolet",
+    model: "Silverado EV",
+    years: [2024, 2026] as [number, number],
+    trims: [
+      { TrimName: "4WT / RST / LT (Ultium Dual-Motor e4WD)", Engine: "Dual Ultium Electric Motors (510–754 hp / 615–785 lb-ft)", Transmission: "Single-Speed Direct Drive", Drivetrain: "e4WD", "Max Towing Capacity": 10000, Notes: "Class IV integrated receiver hitch with 200+ kWh battery pack and trailering camera suite (up to 12,500 lbs on 2025+ WT)." },
+    ],
+  },
+  {
+    make: "Audi",
+    model: "e-tron",
+    years: [2019, 2023] as [number, number],
+    trims: [
+      { TrimName: "55 quattro (Factory Towing Package)", Engine: "Dual Asynchronous Electric Motors (355–402 hp / 490 lb-ft)", Transmission: "Single-Speed Direct Drive", Drivetrain: "quattro e-AWD", "Max Towing Capacity": 4000, Notes: "Factory Class III towing package with 7-pin connector and adaptive air suspension." },
+    ],
+  },
+  {
+    make: "Audi",
+    model: "Q8 e-tron",
+    years: [2024, 2026] as [number, number],
+    trims: [
+      { TrimName: "55 quattro / SQ8 e-tron (Factory Towing Package)", Engine: "Dual / Tri Electric Motors (402–496 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "quattro e-AWD", "Max Towing Capacity": 4000, Notes: "Successor to Audi e-tron; Class III factory tow package rated to 4,000 lbs with trailer brakes." },
     ],
   },
 ];
@@ -2063,6 +2273,7 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
   if (mL === "pacifica" && (year < 2004 || (year >= 2009 && year <= 2016))) return "UNRELEASED";
   if (mL === "ranger" && mkL === "ford" && year >= 2012 && year <= 2018) return "UNRELEASED";
   if (mL === "colorado" && mkL === "chevrolet" && (year < 2004 || year === 2013 || year === 2014)) return "UNRELEASED";
+  if (mL === "canyon" && mkL === "gmc" && (year < 2004 || year === 2013 || year === 2014)) return "UNRELEASED";
   if (mL === "durango" && year === 2010) return "UNRELEASED";
   if (mL === "highlander" && year < 2001) return "UNRELEASED";
   if (mL === "sequoia" && year < 2001) return "UNRELEASED";
@@ -2071,6 +2282,18 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
   if (mL === "forte" && year < 2010) return "UNRELEASED";
   if (mL === "mdx" && (year < 2001 || year === 2021)) return "UNRELEASED";
   if (mL === "rdx" && year < 2007) return "UNRELEASED";
+  if (mL === "enclave" && year < 2008) return "UNRELEASED";
+  if (mL === "qx80" && year < 2014) return "UNRELEASED";
+  if (mL === "qx60" && year < 2014) return "UNRELEASED";
+  if (mL === "gle" && year < 2016) return "UNRELEASED";
+  if (mL === "gls" && year < 2017) return "UNRELEASED";
+  if (mL === "q7" && year < 2007) return "UNRELEASED";
+  if (mL === "armada" && year < 2004) return "UNRELEASED";
+  if (mL === "outlander" && year < 2003) return "UNRELEASED";
+  if (mL === "model 3" && year < 2018) return "UNRELEASED";
+  if (mL === "silverado ev" && year < 2024) return "UNRELEASED";
+  if (mL === "e-tron" && (year < 2019 || year > 2023)) return "UNRELEASED";
+  if (mL === "q8 e-tron" && year < 2024) return "UNRELEASED";
 
   // ==========================================
   // 1. FORD F-150
@@ -2117,12 +2340,21 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
         { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9000, Notes: "Standard light-duty configuration." }
       ];
     }
-    // 2021+ (PowerBoost introduced in 2021!)
+    if (year <= 2023) {
+      // 2021–2023 (PowerBoost introduced in 2021; 14,000 lbs max EcoBoost / 12,700 lbs PowerBoost)
+      return [
+        { TrimName: "3.5L EcoBoost V6 (Max Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 14000, Notes: "2021–2023 official Ford rating with Max Trailer Tow Package and 3.73 rear axle." },
+        { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12700, Notes: "2021–2023 official rating: Features available 7.2 kW Pro Power Onboard generator." },
+        { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13000, Notes: "Heavy-duty payload & tow configuration." },
+        { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10100, Notes: "2.7L EcoBoost Payload Package max rating (8,200 lbs standard)." }
+      ];
+    }
+    // 2024+ refresh (Ford lowered max conventional tow to 13,500 lbs EcoBoost / 11,200 lbs PowerBoost / 12,900 lbs 5.0L / 8,400 lbs 2.7L)
     return [
-      { TrimName: "3.5L EcoBoost V6 (Max Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 14000, Notes: "Class-leading conventional towing with 3.73 rear axle." },
-      { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 12700, Notes: "Launched in 2021: Features 7.2 kW Pro Power Onboard mobile generator." },
-      { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13000, Notes: "Standard heavy hauler." },
-      { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10100, Notes: "Mid-tier towing configuration." }
+      { TrimName: "3.5L EcoBoost V6 (Max Tow Axle Package)", Engine: "3.5L Twin-Turbo V6 (400 hp / 500 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 13500, Notes: "2024+ official Ford Towing Guide maximum with Tow/Haul Package and 3.73 Max Tow rear axle." },
+      { TrimName: "5.0L Coyote V8", Engine: "5.0L V8 (400 hp / 410 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12900, Notes: "2024+ official Ford rating with Tow/Haul Package and 3.73 axle ratio." },
+      { TrimName: "3.5L PowerBoost Full Hybrid V6", Engine: "3.5L PowerBoost Turbo Hybrid (430 hp / 570 lb-ft)", Transmission: "10-Speed Hybrid Automatic", Drivetrain: "4WD", "Max Towing Capacity": 11200, Notes: "2024+ official Ford rating (11,200 lbs max with Tow/Haul Package); includes available 7.2 kW Pro Power Onboard." },
+      { TrimName: "Standard / Regular Model (2.7L EcoBoost)", Engine: "2.7L Twin-Turbo V6 (325 hp / 400 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8400, Notes: "2024+ official Ford rating with Tow/Haul Package." }
     ];
   }
 
@@ -2158,11 +2390,19 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
         { TrimName: "Standard / Regular Model (6.2L Boss V8 Gas)", Engine: "6.2L Boss V8 (385 hp / 430 lb-ft)", Transmission: "6-Speed TorqShift-G Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "Heavy-duty gas workhorse." }
       ];
     }
-    // 2020+ (10-speed TorqShift & 7.3L Godzilla introduced in 2020!)
+    if (year <= 2022) {
+      // 2020–2022: 10-speed TorqShift & 7.3L Godzilla introduced in 2020; base gas was 6.2L Boss V8 (6.8L launched in 2023)
+      return [
+        { TrimName: "6.7L Power Stroke Turbo Diesel V8", Engine: "6.7L V8 Turbo Diesel (475 hp / 1,050 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 24200 : 20000, Notes: "2020–2022 conventional towing rating (higher gooseneck/5th-wheel ratings available)." },
+        { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 475 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 17200, Notes: "Introduced in 2020: Heavy-duty gas powertrain with 4.30 axle ratio." },
+        { TrimName: "Standard / Regular Model (6.2L Boss V8 Gas)", Engine: "6.2L Boss V8 Gas (385 hp / 430 lb-ft)", Transmission: is350 ? "10-Speed TorqShift" : "6-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "2020–2022 base commercial V8 gas specification." }
+      ];
+    }
+    // 2023+ (6.8L V8 replaced 6.2L; 6.7L High Output Power Stroke introduced in 2023)
     return [
-      { TrimName: "6.7L Power Stroke Turbo Diesel V8", Engine: "6.7L V8 Turbo Diesel (475 hp / 1,050 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 28000 : 22000, Notes: "Class V receiver hitch with smart trailer tow software." },
-      { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 475 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 18200, Notes: "Introduced in 2020: Heavy-duty gas powertrain with auxiliary oil cooling." },
-      { TrimName: "Standard / Regular Model (6.8L / 6.2L V8 Gas)", Engine: "V8 Gas Engine", Transmission: "10-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 15000, Notes: "Standard commercial work truck specification." }
+      { TrimName: "6.7L High Output Power Stroke Turbo Diesel V8", Engine: "6.7L High Output V8 Turbo Diesel (500 hp / 1,200 lb-ft)", Transmission: "10-Speed TorqShift Heavy-Duty", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 28000 : 22000, Notes: "2023+ Class V receiver hitch conventional limit (gooseneck/5th-wheel reaches 23,000+ lbs on F-250 / 32,000+ lbs on F-350 DRW)." },
+      { TrimName: "7.3L Godzilla V8 Gas (Heavy-Duty Tow)", Engine: "7.3L V8 Gas (430 hp / 485 lb-ft)", Transmission: "10-Speed TorqShift Automatic", Drivetrain: "4WD", "Max Towing Capacity": is350 ? 18900 : 17200, Notes: "Heavy-duty gas powertrain with 4.30 axle ratio and auxiliary oil cooling." },
+      { TrimName: "Standard / Regular Model (6.8L V8 Gas)", Engine: "6.8L OHV V8 Gas (405 hp / 445 lb-ft)", Transmission: "10-Speed TorqShift-G", Drivetrain: "4WD / RWD", "Max Towing Capacity": is350 ? 16000 : 14800, Notes: "2023+ base commercial V8 gas specification (replaced 6.2L Boss V8)." }
     ];
   }
 
@@ -2233,11 +2473,18 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
   // 5. CHEVROLET SILVERADO 2500HD / GMC SIERRA 2500HD
   // ==========================================
   if ((mkL === "chevrolet" || mkL === "gmc") && (mL.includes("silverado 2500hd") || mL.includes("sierra 2500hd"))) {
+    if (year <= 2000) {
+      // MY 2000 predated the 2001 Duramax 6.6L and 8.1L Vortec launch
+      return [
+        { TrimName: "Standard / Regular Model (6.0L Vortec V8 Gas)", Engine: "6.0L Vortec V8 (300 hp / 355 lb-ft)", Transmission: "4-Speed 4L80-E Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10300, Notes: "MY 2000 heavy-duty gas commercial specification (Duramax 6.6L launched in MY 2001)." },
+        { TrimName: "Standard / Regular Model (5.3L Vortec V8)", Engine: "5.3L Vortec V8 (270 hp / 315 lb-ft)", Transmission: "4-Speed Automatic", Drivetrain: "RWD / 4WD", "Max Towing Capacity": 8700, Notes: "MY 2000 light-heavy-duty V8 configuration." }
+      ];
+    }
     if (year <= 2006) {
       return [
-        { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison)", Engine: "6.6L Duramax V8 Turbo-Diesel (300–360 hp / 520–650 lb-ft)", Transmission: "Allison 5-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Class V receiver hitch with Allison transmission tow/haul mode." },
+        { TrimName: "6.6L Duramax Turbo-Diesel V8 (Allison)", Engine: "6.6L Duramax V8 Turbo-Diesel (300–360 hp / 520–650 lb-ft)", Transmission: "Allison 5-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Introduced MY 2001: Class V receiver hitch with Allison transmission tow/haul mode." },
         { TrimName: "Standard / Regular Model (6.0L Vortec V8 Gas)", Engine: "6.0L Vortec V8 (300 hp / 360 lb-ft)", Transmission: "4-Speed 4L80-E Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 10300, Notes: "Heavy-duty gas commercial specification." },
-        { TrimName: "8.1L Vortec Big Block V8", Engine: "8.1L Big Block V8 (330 hp / 450 lb-ft)", Transmission: "Allison Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Heavy-duty big block hauler." }
+        { TrimName: "8.1L Vortec Big Block V8", Engine: "8.1L Big Block V8 (330 hp / 450 lb-ft)", Transmission: "Allison Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12000, Notes: "Introduced MY 2001: Heavy-duty big block hauler." }
       ];
     }
     if (year <= 2019) {
@@ -2340,11 +2587,22 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
       return trims;
     }
     if (year <= 2024) {
-      return [
+      const trims = [
         { TrimName: "5.7L HEMI V8 with eTorque (Max Tow Package)", Engine: "5.7L HEMI V8 with eTorque (395 hp / 410 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12750, Notes: "Class IV hitch receiver with 3.92 axle ratio." },
-        { TrimName: "3.0L EcoDiesel V6", Engine: "3.0L Turbo Diesel V6 (260 hp / 480 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 12560, Notes: "Max diesel towing capacity." },
         { TrimName: "Standard / Regular Model (3.6L Pentastar V6 with eTorque)", Engine: "3.6L V6 (305 hp / 269 lb-ft)", Transmission: "8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 7730, Notes: "Standard light-duty utility limit." }
       ];
+      // 3.0L EcoDiesel V6 was discontinued after MY 2023
+      if (year <= 2023) {
+        trims.splice(1, 0, {
+          TrimName: "3.0L EcoDiesel V6",
+          Engine: "3.0L Turbo Diesel V6 (260 hp / 480 lb-ft)",
+          Transmission: "8-Speed Automatic",
+          Drivetrain: "4WD / RWD",
+          "Max Towing Capacity": 12560,
+          Notes: "Available 2020–2023 (discontinued for 2024): Max half-ton diesel towing capacity."
+        });
+      }
+      return trims;
     }
     // 2025+ (Hurricane introduced in 2025!)
     return [
@@ -2960,15 +3218,15 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
     mL === "corolla" || mL === "civic" || mL === "camry" || mL === "accord" ||
     mL === "jetta" || mL === "impreza" || mL === "mazda3" || mL === "elantra" || mL === "forte"
   ) {
-    const isSmall = mL === "corolla" || mL === "civic" || mL === "jetta" || mL === "impreza" || mL === "mazda3" || mL === "elantra" || mL === "forte";
+    const cap = (mL === "civic" || mL === "accord" || mL === "elantra" || mL === "forte") ? 1000 : 1500;
     return [
       {
-        TrimName: "Standard / Regular Model (Class I Hitch with Trailer Brakes)",
+        TrimName: "Standard / Regular Model (Class I Hitch Reference)",
         Engine: "Standard Powertrain",
         Transmission: year <= 2006 ? "4-Speed Automatic / Manual" : year <= 2014 ? "5-Speed / 6-Speed Automatic / CVT" : "CVT / 8-Speed Automatic",
         Drivetrain: mkL === "subaru" ? "Symmetrical AWD" : "Front-Wheel Drive",
-        "Max Towing Capacity": 1500,
-        Notes: "Class I (1.25-inch) receiver hitch. Tongue weight limit: 150 lbs. Auxiliary trailer brakes required for continuous towing."
+        "Max Towing Capacity": cap,
+        Notes: `US OEM owner's manual rates 0 lbs (towing not recommended in North America). Aftermarket Class I (1.25-inch) / EU reference only (max ${cap.toLocaleString()} lbs, ${Math.round(cap * 0.1)} lbs tongue weight).`
       },
       {
         TrimName: "Unbraked Trailer Rating",
@@ -2976,7 +3234,7 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
         Transmission: "Automatic / Manual",
         Drivetrain: mkL === "subaru" ? "Symmetrical AWD" : "Front-Wheel Drive",
         "Max Towing Capacity": 1000,
-        Notes: "Unbraked utility trailer rating. Avoid long steep highway inclines."
+        Notes: "US OEM manual advises against towing in North America; unbraked light utility reference only."
       }
     ];
   }
@@ -3031,8 +3289,126 @@ function getGenerationalTrims(make: string, model: string, year: number): any[] 
     ];
   }
 
-  // Default fallback: keep existing or return generic clean trim
-  return "UNRELEASED";
+  // ==========================================
+  // 30. SUBARU OUTBACK
+  // ==========================================
+  if (mkL === "subaru" && mL === "outback") {
+    if (year <= 2019) {
+      return [
+        { TrimName: "Standard / Regular Model (2.5L Boxer / 3.6R H6)", Engine: year >= 2010 ? "2.5L Boxer-4 / 3.6L Boxer-6" : "2.5L Boxer-4 / 3.0L Boxer-6", Transmission: year >= 2010 ? "CVT / 5-Speed Automatic" : "4-Speed / 5-Speed Automatic", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Class II hitch rating with trailer brakes (1,000 lbs unbraked; 3.6R rated up to 3,000 lbs on select years)." }
+      ];
+    }
+    if (year <= 2021) {
+      return [
+        { TrimName: "2.4L Turbo XT (Factory Tow Hitch)", Engine: "2.4L Turbo Boxer-4 (260 hp / 277 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 3500, Notes: "Class II hitch with trailer brakes (350 lbs max tongue weight)." },
+        { TrimName: "2.5L Naturally Aspirated Boxer", Engine: "2.5L Boxer-4 (182 hp / 176 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Standard crossover rating with trailer brakes." }
+      ];
+    }
+    // 2022+ (Wilderness introduced in 2022!)
+    return [
+      { TrimName: "2.4L Turbo XT / Wilderness", Engine: "2.4L Turbo Boxer-4 (260 hp / 277 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 3500, Notes: "Wilderness launched in 2022: Class II hitch with upgraded cooling (350 lbs max tongue weight)." },
+      { TrimName: "2.5L Naturally Aspirated Boxer", Engine: "2.5L Boxer-4 (182 hp / 176 lb-ft)", Transmission: "Lineartronic CVT", Drivetrain: "Symmetrical AWD", "Max Towing Capacity": 2700, Notes: "Standard crossover rating with trailer brakes." }
+    ];
+  }
+
+  // ==========================================
+  // 31. TESLA MODEL X (Plaid launched in 2021)
+  // ==========================================
+  if (mkL === "tesla" && mL === "model x") {
+    if (year <= 2020) {
+      return [
+        { TrimName: "75D / 90D / 100D / Long Range / Performance (Factory Tow Package)", Engine: "Dual Electric Motors (AWD)", Transmission: "Single-Speed Direct Drive", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 5000, Notes: "2016–2020 factory Class III 2-inch hitch rated to 5,000 lbs on 20-inch wheels (3,500 lbs on 22-inch wheels)." }
+      ];
+    }
+    return [
+      { TrimName: "Long Range / Plaid (Factory Tow Package)", Engine: "Dual / Tri Electric Motors (670–1,020 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "All-Wheel Drive", "Max Towing Capacity": 5000, Notes: "2021+ Palladium refresh (Plaid launched in 2021): Factory Class III hitch rated to 5,000 lbs on 20-inch wheels." }
+    ];
+  }
+
+  // ==========================================
+  // 32. CADILLAC ESCALADE (Duramax 2021-2024 only)
+  // ==========================================
+  if (mkL === "cadillac" && mL === "escalade") {
+    if (year <= 2006) {
+      return [
+        { TrimName: "6.0L Vortec V8 (Heavy-Duty Trailering)", Engine: "6.0L V8 (345 hp / 380 lb-ft)", Transmission: "4-Speed 4L65-E Automatic", Drivetrain: "AWD / RWD", "Max Towing Capacity": 8100, Notes: "Class IV hitch with auxiliary transmission fluid cooler." }
+      ];
+    }
+    if (year <= 2020) {
+      return [
+        { TrimName: "6.2L V8 (Heavy-Duty Trailering Package)", Engine: "6.2L V8 (403–420 hp)", Transmission: year >= 2018 ? "10-Speed Automatic" : "6-Speed / 8-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8300, Notes: "Class IV receiver hitch with integrated trailer brake controller." }
+      ];
+    }
+    const trims = [
+      { TrimName: "6.2L V8 (Heavy-Duty Trailering Package)", Engine: "6.2L EcoTec3 V8 (420 hp / 460 lb-ft)", Transmission: "10-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8200, Notes: "Heavy-Duty Trailering Package with enhanced cooling and integrated brake controller." }
+    ];
+    if (year <= 2024) {
+      trims.push({
+        TrimName: "3.0L Duramax Turbo-Diesel",
+        Engine: "3.0L Inline-6 Turbo-Diesel (277 hp / 460 lb-ft)",
+        Transmission: "10-Speed Automatic",
+        Drivetrain: "4WD / RWD",
+        "Max Towing Capacity": 8000,
+        Notes: "Available 2021–2024 with Heavy-Duty Trailering Package."
+      });
+    }
+    return trims;
+  }
+
+  // ==========================================
+  // 33. LINCOLN NAVIGATOR
+  // ==========================================
+  if (mkL === "lincoln" && mL === "navigator") {
+    if (year <= 2014) {
+      return [
+        { TrimName: "5.4L V8 (Heavy-Duty Trailer Tow Package)", Engine: "5.4L Triton V8 (300–310 hp / 365 lb-ft)", Transmission: year >= 2007 ? "6-Speed Automatic" : "4-Speed / 6-Speed Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9000, Notes: "Class IV hitch with heavy-duty radiator and transmission cooler." }
+      ];
+    }
+    if (year <= 2017) {
+      return [
+        { TrimName: "3.5L EcoBoost V6 (Heavy-Duty Tow)", Engine: "3.5L Twin-Turbo V6 (380 hp / 460 lb-ft)", Transmission: "6-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 9000, Notes: "Heavy-duty trailer tow package." }
+      ];
+    }
+    return [
+      { TrimName: "3.5L Twin-Turbo V6 (Heavy-Duty Trailer Tow Package)", Engine: "3.5L Twin-Turbo V6 (440–450 hp / 510 lb-ft)", Transmission: "10-Speed SelectShift Automatic", Drivetrain: "4WD / RWD", "Max Towing Capacity": 8700, Notes: "Heavy-Duty Trailer Tow Package with Pro Trailer Backup Assist and 3.73 axle ratio." },
+      { TrimName: "Standard Class IV (Without Heavy-Duty Tow)", Engine: "3.5L Twin-Turbo V6", Transmission: "10-Speed Automatic", Drivetrain: "4WD", "Max Towing Capacity": 6200, Notes: "Factory standard rating without auxiliary heavy-duty cooling." }
+    ];
+  }
+
+  // ==========================================
+  // 34. MITSUBISHI OUTLANDER (PHEV launched 2018)
+  // ==========================================
+  if (mkL === "mitsubishi" && mL === "outlander") {
+    if (year <= 2006) {
+      return [
+        { TrimName: "Standard / Regular Model (2.4L 4-Cylinder)", Engine: "2.4L I-4 (160 hp)", Transmission: "4-Speed Automatic", Drivetrain: "AWD / FWD", "Max Towing Capacity": 1500, Notes: "Class I hitch rating." }
+      ];
+    }
+    if (year <= 2020) {
+      const trims = [
+        { TrimName: "GT 3.0L V6 S-AWC (Class II Hitch)", Engine: "3.0L MIVEC V6 (224 hp)", Transmission: "6-Speed Automatic", Drivetrain: "S-AWC AWD", "Max Towing Capacity": 3500, Notes: "V6 models rated up to 3,500 lbs with trailer brakes." },
+        { TrimName: "Standard / Regular Model (2.4L 4-Cylinder)", Engine: "2.4L I-4 (166 hp)", Transmission: "CVT", Drivetrain: "AWD / FWD", "Max Towing Capacity": 1500, Notes: "Standard 4-cylinder braked trailer rating." }
+      ];
+      if (year >= 2018) {
+        trims.push({
+          TrimName: "Outlander PHEV (Plug-In Hybrid)",
+          Engine: "2.0L / 2.4L Dual-Motor PHEV",
+          Transmission: "Single-Speed Direct Drive",
+          Drivetrain: "S-AWC AWD",
+          "Max Towing Capacity": 1500,
+          Notes: "Launched in 2018: Plug-in hybrid braked trailer limit."
+        });
+      }
+      return trims;
+    }
+    return [
+      { TrimName: "2.5L I-4 S-AWC (Class II Hitch)", Engine: "2.5L Direct-Injection I-4 (181 hp)", Transmission: "CVT", Drivetrain: "S-AWC AWD / FWD", "Max Towing Capacity": 2000, Notes: "2022+ redesigned Outlander rated to 2,000 lbs with trailer brakes." },
+      { TrimName: "Outlander PHEV (Plug-In Hybrid)", Engine: "2.4L Dual-Motor PHEV (248 hp)", Transmission: "Single-Speed Direct Drive", Drivetrain: "S-AWC AWD", "Max Towing Capacity": 1500, Notes: "Plug-in hybrid braked trailer limit." }
+    ];
+  }
+
+  // Default fallback: return null so template.trims are used for valid years inside template.years
+  return null;
 }
 
 function generateServerlessVehicles(): Vehicles[] {

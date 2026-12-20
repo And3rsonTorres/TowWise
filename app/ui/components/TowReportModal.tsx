@@ -1,9 +1,10 @@
 "use client";
 import React from "react";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip, Divider } from "@heroui/react";
-import { Vehicles } from "@/app/lib/Types";
+import type { Trim, Vehicles } from "@/app/lib/Types";
 import { DARK_MODAL_CLASSES, MetricTile } from "../primitives/TelemetryPrimitives";
 import { TowIcon } from "../primitives/TowIcons";
+import { formatWeight } from "../primitives/hooks";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 
 const CHECKLIST_KEYS: MessageKey[] = [
@@ -20,22 +21,29 @@ export default function TowReportModal({
   isOpen,
   onClose,
   vehicle,
+  selectedTrim,
+  activeCapacity,
   trailerWeight,
+  unit = "lbs",
 }: {
   isOpen: boolean;
   onClose: () => void;
   vehicle: Vehicles;
+  selectedTrim?: Trim | null;
+  activeCapacity?: number;
   trailerWeight: number;
+  unit?: "lbs" | "kg";
 }) {
   const { locale, t } = useLocale();
-  const trim = vehicle.Trim?.[0];
-  const maxTow = trim?.["Max Towing Capacity"] || 0;
+  const trim = selectedTrim || vehicle.Trim?.[0];
+  const maxTow = activeCapacity ?? trim?.["Max Towing Capacity"] ?? 0;
   const safety80 = Math.round(maxTow * 0.8);
   const tongue12 = Math.round(trailerWeight * 0.12);
-  const utilization = maxTow > 0 ? Math.round((trailerWeight / maxTow) * 100) : 0;
-  const isSafe = trailerWeight <= safety80;
-  const isCaution = trailerWeight > safety80 && trailerWeight <= maxTow;
+  const utilization = maxTow > 0 ? Math.round((trailerWeight / maxTow) * 100) : trailerWeight > 0 ? 100 : 0;
+  const isSafe = maxTow > 0 && trailerWeight <= safety80;
+  const isCaution = maxTow > 0 && trailerWeight > safety80 && trailerWeight <= maxTow;
   const formattedDate = new Date().toLocaleDateString(locale === "es" ? "es-MX" : "en-US");
+  const fmt = (lbs: number) => formatWeight(lbs, unit);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="3xl" scrollBehavior="inside" classNames={DARK_MODAL_CLASSES}>
@@ -77,10 +85,10 @@ export default function TowReportModal({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <MetricTile align="center" tone="dark" label={t("rep.maxRated")} value={`${maxTow.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-400" />
-            <MetricTile align="center" tone="dark" label={t("rep.safe80")} value={`${safety80.toLocaleString()} lbs`} valueClass="text-emerald-700 dark:text-emerald-400" />
-            <MetricTile align="center" tone="dark" label={t("rep.loadedWt")} value={`${trailerWeight.toLocaleString()} lbs`} valueClass="text-sky-700 dark:text-sky-400" />
-            <MetricTile align="center" tone="dark" label={t("rep.targetTw")} value={`~${tongue12.toLocaleString()} lbs`} valueClass="text-teal-700 dark:text-teal-300" />
+            <MetricTile align="center" tone="dark" label={t("rep.maxRated")} value={fmt(maxTow)} valueClass="text-teal-700 dark:text-teal-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.safe80")} value={fmt(safety80)} valueClass="text-emerald-700 dark:text-emerald-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.loadedWt")} value={fmt(trailerWeight)} valueClass="text-sky-700 dark:text-sky-400" />
+            <MetricTile align="center" tone="dark" label={t("rep.targetTw")} value={`~${fmt(tongue12)}`} valueClass="text-teal-700 dark:text-teal-300" />
           </div>
 
           <div className={`p-4 rounded-xl border ${isSafe ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800" : isCaution ? "bg-orange-50 dark:bg-orange-950/30 border-orange-300 dark:border-orange-700/70" : "bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800"}`}>

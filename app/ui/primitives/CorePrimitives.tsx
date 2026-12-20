@@ -116,7 +116,7 @@ export function RangeField({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-teal-700 dark:accent-teal-400 cursor-pointer"
+        className="w-full accent-[rgb(var(--tw-accent))] cursor-pointer"
       />
       {footer}
     </div>

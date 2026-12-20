@@ -20,7 +20,11 @@ console.log("🧪 Running TowWise Towing & Weight Calculation Engine Tests...\n"
 
   const overloaded = calculate80PercentRule(10000, 11000);
   assert.equal(overloaded.status, "overloaded", "11,000 lbs on 10,000 lbs should be overloaded");
-  console.log("  ✓ 80% Safety Rule calculations verified");
+
+  const zeroCapOver = calculate80PercentRule(0, 500);
+  assert.equal(zeroCapOver.status, "overloaded");
+  assert.equal(zeroCapOver.utilizationPercent, 100, "Zero-capacity overload must report 100% utilization (not 0%)");
+  console.log("  ✓ 80% Safety Rule & zero-capacity overload calculations verified");
 }
 
 // 2. Tongue Weight Range Tests
@@ -73,6 +77,16 @@ console.log("🧪 Running TowWise Towing & Weight Calculation Engine Tests...\n"
     tongueWeight: 600,
   });
   assert.equal(over.status, "overloaded");
+
+  const zeroPayloadOver = calculatePayloadAllowance({
+    maxPayload: 0,
+    adultCount: 1,
+    childCount: 0,
+    cargoWeight: 0,
+    tongueWeight: 0,
+  });
+  assert.equal(zeroPayloadOver.status, "overloaded");
+  assert.equal(zeroPayloadOver.utilizationPercent, 100);
   console.log("  ✓ Vehicle Payload & Passenger Allowance arithmetic verified");
 }
 
@@ -81,7 +95,11 @@ console.log("🧪 Running TowWise Towing & Weight Calculation Engine Tests...\n"
   assert.equal(estimateVehiclePayload("Ford F-150 SuperCrew", 11000), 1750);
   assert.equal(estimateVehiclePayload("Chevrolet Silverado 2500HD", 18500), 3400);
   assert.equal(estimateVehiclePayload("Toyota Tacoma TRD Off-Road", 6500), 1450);
-  console.log("  ✓ Vehicle Class Payload Estimator verified");
+  assert.equal(estimateVehiclePayload("Nissan Frontier", 6720), 1450);
+  assert.equal(estimateVehiclePayload("Cadillac Escalade", 8200), 1550);
+  assert.equal(estimateVehiclePayload("Lexus RX 350", 3500), 1300, "RX 350 must NOT get 3,400 lbs HD payload");
+  assert.equal(estimateVehiclePayload("Mercedes-Benz GLE 350", 7700), 1300, "GLE 350 must NOT get 3,400 lbs HD payload");
+  console.log("  ✓ Vehicle Class Payload Estimator verified (no false-350 HD inflation)");
 }
 
 console.log("\n🎉 All 5 Calculation Engine Test Suites Passed Successfully!");

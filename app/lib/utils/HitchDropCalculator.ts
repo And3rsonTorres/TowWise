@@ -66,9 +66,9 @@ export function calculateHitchDrop(params: {
   customSquatInches?: number;
   grossTrailerWeight?: number;
 }): HitchDropResult {
-  const hitchHeight = Math.max(8, params.hitchReceiverHeight || 19);
-  const couplerHeight = Math.max(8, params.trailerCouplerHeight || 17);
-  const gtw = Math.max(0, params.grossTrailerWeight || 3500);
+  const hitchHeight = Math.max(8, params.hitchReceiverHeight ?? 19);
+  const couplerHeight = Math.max(8, params.trailerCouplerHeight ?? 17);
+  const gtw = Math.max(0, params.grossTrailerWeight ?? 3500);
 
   // Default squat: 1.25" if enabled, or custom
   const squat = params.accountForSquat ? (params.customSquatInches ?? 1.25) : 0;
@@ -150,16 +150,16 @@ export function getVehicleDefaultHitchHeight(vehicleName: string): number {
   if (v.includes("2500") || v.includes("3500") || v.includes("f-250") || v.includes("f-350")) {
     return 22;
   }
-  // Full-Size Half-Ton Trucks (F-150, 1500, Tundra, Silverado)
+  // Full-Size Half-Ton Trucks (F-150, 1500, Tundra, Silverado, Sierra, Titan)
   if (v.includes("1500") || v.includes("f-150") || v.includes("tundra") || v.includes("titan") || v.includes("silverado") || v.includes("sierra")) {
     return 19.5;
   }
-  // Midsize Pickups (Tacoma, Colorado, Ranger, Frontier, Gladiator)
-  if (v.includes("tacoma") || v.includes("colorado") || v.includes("ranger") || v.includes("frontier") || v.includes("gladiator")) {
+  // Midsize Pickups (Tacoma, Colorado, Canyon, Ranger, Frontier, Gladiator)
+  if (v.includes("tacoma") || v.includes("colorado") || v.includes("canyon") || v.includes("ranger") || v.includes("frontier") || v.includes("gladiator")) {
     return 18.5;
   }
-  // Full-Size SUVs (Tahoe, Suburban, Yukon, Expedition, Sequoia, Armada)
-  if (v.includes("tahoe") || v.includes("suburban") || v.includes("yukon") || v.includes("expedition") || v.includes("sequoia")) {
+  // Full-Size SUVs (Tahoe, Suburban, Yukon, Expedition, Sequoia, Armada, Escalade, Navigator)
+  if (v.includes("tahoe") || v.includes("suburban") || v.includes("yukon") || v.includes("expedition") || v.includes("sequoia") || v.includes("armada") || v.includes("escalade") || v.includes("navigator")) {
     return 18;
   }
   // Crossovers and Compact SUVs (Outback, RAV4, CR-V, CX-5, Highlander)
@@ -378,11 +378,11 @@ export function calculateWdhTransfer(params: {
   falrPercent: number; // 0 to 120 (50 to 75 is recommended OEM standard)
   initialSquatInches?: number;
 }): WdhTransferResult {
-  const tw = Math.max(0, params.tongueWeight || 600);
-  const wb = Math.max(60, params.wheelbaseInches || 145);
-  const oh = Math.max(20, params.rearOverhangInches || 48);
+  const tw = Math.max(0, params.tongueWeight ?? 600);
+  const wb = Math.max(60, params.wheelbaseInches ?? 145);
+  const oh = Math.max(20, params.rearOverhangInches ?? 48);
   const falr = Math.max(0, params.falrPercent ?? 50);
-  const initialSquat = params.initialSquatInches ?? 1.25;
+  const initialSquat = Math.max(0, params.initialSquatInches ?? 1.25);
 
   // Unadjusted physics without WDH:
   // Rear axle load = TW * (1 + Overhang / Wheelbase)

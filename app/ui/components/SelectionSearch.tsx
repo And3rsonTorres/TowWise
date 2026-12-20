@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useReducer, createContext, useState, useCallback, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { fetchTrims, processingVehicles, fetchingVehicle } from "@/app/lib/utils/VehicleUtils";
+import { fetchCatalogAndTrims, processingVehicles, fetchingVehicle } from "@/app/lib/utils/VehicleUtils";
 import {
   clearRecentVehicles,
   getRecentVehiclesSnapshot,
@@ -67,6 +67,8 @@ export default function SearchBySelection() {
   const [searchError, setSearchError] = useState<string | null>(null);
   const [quickVehicle, setQuickVehicle] = useState<Vehicles | null>(null);
   const [quickSeedKey, setQuickSeedKey] = useState(0);
+  const [catalogOverview, setCatalogOverview] = useState<Vehicles[]>([]);
+  const [fetchNonce, setFetchNonce] = useState(0);
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
 
   const recentVehicles = useSyncExternalStore(
@@ -79,14 +81,20 @@ export default function SearchBySelection() {
     saveRecentVehicle(vehicle);
   }, []);
 
+  const handleQuickVehicleSelected = useCallback((vehicle: Vehicles) => {
+    setQuickVehicle(vehicle);
+    recordRecent(vehicle);
+  }, [recordRecent]);
+
   useEffect(() => {
     let alive = true;
     (async () => {
       dispatch({ type: "SET_LOADING", payload: true });
       try {
-        const result = await fetchTrims();
+        const { lookup: result, vehicles } = await fetchCatalogAndTrims();
         if (!alive) return;
         dispatch({ type: "SET_DATA", payload: result });
+        setCatalogOverview(vehicles);
         if (typeof window !== "undefined") {
           const p = new URLSearchParams(window.location.search);
           const [qYear, qMake, qModel, qTrim] = [p.get("year"), p.get("make"), p.get("model"), p.get("trim") || ""];
@@ -154,7 +162,7 @@ export default function SearchBySelection() {
     return () => {
       cancelled = true;
     };
-  }, [state.loading, state.year, state.make, state.model, state.trim, recordRecent, t]);
+  }, [state.loading, state.year, state.make, state.model, state.trim, fetchNonce, recordRecent, t]);
 
   const isSearching = Boolean(
     !state.loading && state.year && state.make && state.model && !state.selectedVehicle && !searchError
@@ -202,6 +210,17 @@ export default function SearchBySelection() {
   const handleSelectRecent = async (entry: RecentVehicleEntry) => {
     const yearStr = String(entry.Year);
     if (activeTab === "dropdown" && state.data?.makeMap?.[yearStr]) {
+      const isAlreadyLoaded =
+        state.year === yearStr &&
+        state.make === entry.Make &&
+        state.model === entry.Model &&
+        !state.trim &&
+        Boolean(state.selectedVehicle);
+      if (isAlreadyLoaded) {
+        setSearchError(null);
+        return;
+      }
+
       dispatch({ type: "SET_SELECTED_VEHICLE", payload: null });
       setSearchError(null);
       dispatch({ type: "SET_YEAR", payload: yearStr });
@@ -214,6 +233,7 @@ export default function SearchBySelection() {
         payload: Array.from(state.data.trimOptionsMap?.[yearStr]?.[entry.Make]?.[entry.Model] || []),
       });
       dispatch({ type: "SET_TRIM", payload: "" });
+      setFetchNonce((n) => n + 1);
       return;
     }
 
@@ -229,6 +249,14 @@ export default function SearchBySelection() {
         setQuickSeedKey((k) => k + 1);
         setActiveTab("autocomplete");
         recordRecent(fetched[0]);
+        if (typeof window !== "undefined") {
+          const p = new URLSearchParams({
+            year: yearStr,
+            make: entry.Make,
+            model: entry.Model,
+          });
+          window.history.replaceState({}, "", `${window.location.pathname}?${p.toString()}`);
+        }
       }
     } catch {
       // Ignore transient lookup failure on recent click.
@@ -271,18 +299,20 @@ export default function SearchBySelection() {
 
   return (
     <VehicleContext.Provider value={{ state, dispatch }}>
-      <div className="w-full max-w-4xl mx-auto px-4 mb-6">
+      <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 mb-6">
         <div className="flex justify-center mb-4">
           <Tabs
             selectedKey={activeTab}
             onSelectionChange={(key) => setActiveTab(String(key))}
             variant="solid"
             color="primary"
-            size="lg"
+            size="md"
             radius="full"
-            className="shadow-sm"
+            className="shadow-sm max-w-full"
             classNames={{
-              tabList: "bg-surface border border-edge p-1",
+              base: "max-w-full",
+              tabList: "bg-surface border border-edge p-1 max-w-full flex-wrap sm:flex-nowrap justify-center",
+              tab: "px-2.5 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm",
               tabContent: "text-ink-muted group-data-[selected=true]:text-primary-foreground font-semibold",
             }}
           >
@@ -290,8 +320,8 @@ export default function SearchBySelection() {
               <Tab
                 key={tab.key}
                 title={
-                  <div className="flex items-center gap-2">
-                    <TowIcon name={tab.icon} size={16} duotone={activeTab !== tab.key} />
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <TowIcon name={tab.icon} size={15} duotone={activeTab !== tab.key} />
                     <span>{t(tab.labelKey)}</span>
                   </div>
                 }
@@ -418,7 +448,12 @@ export default function SearchBySelection() {
         )}
 
         {activeTab === "autocomplete" && (
-          <AutoCompleteSearch key={quickSeedKey} externalVehicle={quickVehicle} onVehicleSelected={recordRecent} />
+          <AutoCompleteSearch
+            key={quickSeedKey}
+            externalVehicle={quickVehicle}
+            catalogOverview={catalogOverview}
+            onVehicleSelected={handleQuickVehicleSelected}
+          />
         )}
         {activeTab === "vin" && <VinSearch onVehicleSelected={recordRecent} />}
 

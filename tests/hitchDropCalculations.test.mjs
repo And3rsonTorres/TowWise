@@ -78,7 +78,7 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
   console.log("  ✓ Suspension squat compensation verified (4\" unladen -> 2.5\" loaded)");
 }
 
-// 5. Heavy Duty Ball Diameter Test (GTW > 7000 lbs)
+// 5. Heavy Duty & Zero GTW Ball Diameter Test
 {
   const res = calculateHitchDrop({
     hitchReceiverHeight: 22,
@@ -86,13 +86,23 @@ console.log("🧪 Running Hitch Drop / Rise & Leveling Calculator Tests...\n");
     grossTrailerWeight: 10000,
   });
   assert.equal(res.ballDiameterRecommendation, '2-5/16"');
-  console.log("  ✓ Heavy-duty 2-5/16\" ball recommendation verified");
+
+  const zeroGtw = calculateHitchDrop({
+    hitchReceiverHeight: 19,
+    trailerCouplerHeight: 17,
+    grossTrailerWeight: 0,
+  });
+  assert.equal(zeroGtw.ballDiameterRecommendation, '1-7/8"', "0 lbs GTW must not fall back to 3500 lbs (2\" ball)");
+  console.log("  ✓ Heavy-duty 2-5/16\" and zero-GTW 1-7/8\" ball recommendations verified");
 }
 
 // 6. Vehicle Class Default Height Test
 {
   assert.equal(getVehicleDefaultHitchHeight("Ford F-250 Super Duty"), 22);
   assert.equal(getVehicleDefaultHitchHeight("Ford F-150"), 19.5);
+  assert.equal(getVehicleDefaultHitchHeight("GMC Canyon"), 18.5);
+  assert.equal(getVehicleDefaultHitchHeight("Nissan Armada"), 18);
+  assert.equal(getVehicleDefaultHitchHeight("Cadillac Escalade"), 18);
   assert.equal(getVehicleDefaultHitchHeight("Subaru Outback"), 14.5);
   console.log("  ✓ Vehicle class factory hitch height baselines verified");
 }
