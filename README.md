@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="public/opengraph-image.png" alt="TowWise Towing Telemetry & Safety Suite" width="720" />
+<img width="720" alt="TowWise Towing Telemetry & Safety Suite" src="https://github.com/user-attachments/assets/2f925e1d-4f0a-499c-beb9-93fd8623081e" />
 </p>
 
 > [!NOTE]
