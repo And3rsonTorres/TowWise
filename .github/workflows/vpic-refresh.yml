@@ -1,0 +1,140 @@
+name: Quarterly NHTSA vPIC Refresh
+
+on:
+  schedule:
+    # Runs quarterly at 06:00 UTC on Jan 1, Apr 1, Jul 1, and Oct 1
+    - cron: "0 6 1 1,4,7,10 *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-vpic:
+    name: Refresh Offline NHTSA vPIC Dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh NHTSA vPIC offline cache
+        run: npm run update-vpic
+
+      - name: Audit catalog & trim integrity
+        run: npm run audit-trims
+        env:
+          TOWING_URI: ${{ secrets.TOWING_URI }}
+
+      - name: Run unit test suite
+        run: npm test
+
+      - name: Check vPIC cache diff & summarize changes
+        id: diff
+        run: |
+          if git diff --quiet -- app/lib/nhtsa/vpicCache.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes detected in app/lib/nhtsa/vpicCache.json."
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          node - <<'EOF'
+          const { execFileSync } = require("node:child_process");
+          const fs = require("node:fs");
+
+          const prev = JSON.parse(
+            execFileSync("git", ["show", "HEAD:app/lib/nhtsa/vpicCache.json"], { encoding: "utf8" })
+          );
+          const next = JSON.parse(fs.readFileSync("app/lib/nhtsa/vpicCache.json", "utf8"));
+
+          const added = [];
+          const removed = [];
+          const makes = new Set([...Object.keys(prev.catalog || {}), ...Object.keys(next.catalog || {})]);
+
+          for (const mk of [...makes].sort()) {
+            const pSet = new Set(prev.catalog?.[mk] || []);
+            const nSet = new Set(next.catalog?.[mk] || []);
+            for (const m of nSet) if (!pSet.has(m)) added.push(`${mk}: ${m}`);
+            for (const m of pSet) if (!nSet.has(m)) removed.push(`${mk}: ${m}`);
+          }
+
+          const lines = [
+            "## Automated Quarterly NHTSA vPIC Refresh",
+            "",
+            "Refreshed `app/lib/nhtsa/vpicCache.json` via `npm run update-vpic` and verified with `npm run audit-trims` and `npm test`.",
+            "",
+            "| Metric | Before | After |",
+            "| :--- | :---: | :---: |",
+            `| **Version** | \`${prev.version}\` | \`${next.version}\` |`,
+            `| **Makes** | ${prev.totalMakes} | ${next.totalMakes} |`,
+            `| **Verified Models** | ${prev.totalModels} | ${next.totalModels} |`,
+            `| **Added Models** | — | +${added.length} |`,
+            `| **Removed Models** | — | -${removed.length} |`,
+            "",
+          ];
+
+          if (added.length > 0) {
+            lines.push("<details><summary>Added Models (" + added.length + ")</summary>", "");
+            for (const item of added.slice(0, 60)) lines.push(`- ${item}`);
+            if (added.length > 60) lines.push(`- ...and ${added.length - 60} more`);
+            lines.push("", "</details>", "");
+          }
+
+          if (removed.length > 0) {
+            lines.push("<details><summary>Removed Models (" + removed.length + ")</summary>", "");
+            for (const item of removed.slice(0, 60)) lines.push(`- ${item}`);
+            if (removed.length > 60) lines.push(`- ...and ${removed.length - 60} more`);
+            lines.push("", "</details>", "");
+          }
+
+          lines.push(
+            "### Verification",
+            "- [x] `npm run update-vpic` succeeded without dropping cached coverage",
+            "- [x] `npm run audit-trims` passed with 0 integrity/drift findings",
+            "- [x] `npm test` passed all unit suites"
+          );
+
+          fs.writeFileSync("/tmp/vpic-pr-body.md", lines.join("\n") + "\n", "utf8");
+          EOF
+
+      - name: Create or update Pull Request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/vpic-quarterly-refresh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add app/lib/nhtsa/vpicCache.json
+          git commit -m "chore(vpic): refresh quarterly NHTSA vPIC offline cache"
+          git push --force origin "$BRANCH"
+
+          PR_TITLE="chore(vpic): quarterly NHTSA vPIC offline cache refresh"
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file /tmp/vpic-pr-body.md
+            echo "Updated existing PR #$EXISTING_PR"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file /tmp/vpic-pr-body.md
+          fi

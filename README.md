@@ -168,7 +168,10 @@ In vehicle and trailer rentals, customers frequently overestimate their vehicle'
 
 ## Brand Coverage Matrix (30 Automakers)
 
-All 30 major automotive brands have generation-accurate coverage in MongoDB Atlas (`Towing/capacities`), with 674 core models across 23 makes also bundled in [`app/lib/data/vehicleData.ts`](app/lib/data/vehicleData.ts) for zero-config offline operation:
+All 30 major automotive brands have generation-accurate coverage in MongoDB Atlas (`Towing/capacities`), with **1,222 core models across all 30 makes** also bundled in [`app/lib/data/vehicleData.ts`](app/lib/data/vehicleData.ts) for zero-config offline operation.
+
+<details>
+<summary><strong>View all 30 covered automakers (2,528 verified Atlas docs · 2000–2026)</strong></summary>
 
 | Brand Badge | Automaker | Verified Docs | Production Years | Key Models Included |
 | :---: | :--- | :---: | :---: | :--- |
@@ -204,6 +207,8 @@ All 30 major automotive brands have generation-accurate coverage in MongoDB Atla
 | <img src="https://img.shields.io/badge/Volvo-003057?style=flat-square&logo=volvo&logoColor=white" alt="Volvo" /> | **Volvo** | **71** | 2000–2026 | XC90, XC60, XC70, V90 Cross Country |
 | **Total Verified** | **All 30 Brands** | **2,528** | **2000–2026** | **0 Trim Mismatches · Generation-Accurate Coverage** |
 
+</details>
+
 ---
 
 ## Architecture & 100% Offline Engine
@@ -234,7 +239,7 @@ TowWise operates **100% offline** at runtime without relying on live government 
 - **API Routes**: Next.js 16 App Router (`/api/towing`, `/api/vin`, `/api/contact` POST-only, `/api/vision/tow-package`)
 - **API Hardening**: Shared zero-dependency [`guardRequest()`](app/lib/utils/guard.ts) — same-origin check, per-IP rate limits (vision 5/min & 25/day · contact 3/min · vin/towing 60/min) with optional distributed Upstash Redis REST pipeline (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) and in-memory fallback, streaming payload caps, escaped Mongo regex queries (`exactCi()`), and Zod 4 (`z.flattenError`) schemas
 - **VIN Engine**: 100% Offline Local US DOT NHTSA vPIC Engine (`#0284C7`)
-- **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose (`^8.24.12`)
+- **Database**: MongoDB Atlas (`Towing/capacities` and `Towing/contacts` — `#47A248`) via Mongoose (`^9.13.6`)
 - **Maintenance**: Annual NHTSA vPIC Dataset Updater CLI (`npm run update-vpic`)
 
 ---
@@ -255,10 +260,16 @@ cp .env.example .env.local
 
 ```bash
 # Vehicle Towing Capacities (Database: Towing, Collection: capacities)
-TOWING_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net/Towing?retryWrites=true&w=majority&appName=TowInfo"
+TOWING_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/Towing?retryWrites=true&w=majority&appName=TowWise"
 
 # Feedback & Inquiries (Database: Towing, Collection: contacts)
-FEEDBACK_DB_URI="mongodb+srv://<username>:<password>@towinfo.3an5qxb.mongodb.net/Towing?retryWrites=true&w=majority&appName=TowInfo"
+FEEDBACK_DB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/Towing?retryWrites=true&w=majority&appName=TowWise"
+
+# Optional: Non-blocking feedback alert routing for missing_vehicle & incorrect_spec reports
+# (Name and Email are redacted from alerts and kept privately in MongoDB Atlas)
+# GITHUB_FEEDBACK_TOKEN=""
+# GITHUB_REPO="owner/repo"
+# DISCORD_WEBHOOK_URL=""
 
 # Optional: Cloud Vision tier of the camera scanner (falls back to offline tiers when unset)
 GEMINI_API_KEY=""
@@ -271,7 +282,7 @@ GEMINI_API_KEY=""
 # RATE_LIMIT_DISABLED="1"
 ```
 
-> Feedback is write-only via `POST /api/contact`; read submissions directly in MongoDB Atlas (`Towing/contacts`).
+> Feedback is write-only via `POST /api/contact`; read full submissions (including submitter Name/Email) directly in MongoDB Atlas (`Towing/contacts`). When `GITHUB_FEEDBACK_TOKEN` + `GITHUB_REPO` and/or `DISCORD_WEBHOOK_URL` are configured, missing-vehicle and spec-correction reports also dispatch a PII-redacted alert without ever blocking or failing the user's submission.
 
 ### 3. Verify Database Connection (Optional)
 Run the diagnostic test script if `TOWING_URI` is configured:
@@ -349,25 +360,30 @@ RATE_LIMIT_DISABLED=1 npm run benchmark
 
 ## Annual NHTSA vPIC Maintenance
 
-The application runtime is 100% offline. To update the local NHTSA dataset with newly registered manufacturer WMIs and model releases **once a year**:
+The application runtime is 100% offline. A scheduled GitHub Actions workflow ([`.github/workflows/vpic-refresh.yml`](.github/workflows/vpic-refresh.yml)) automatically runs quarterly (Jan 1, Apr 1, Jul 1, Oct 1) and supports manual `workflow_dispatch` runs to refresh `app/lib/nhtsa/vpicCache.json`, verify `npm run audit-trims` and `npm test`, and open a Pull Request whenever NHTSA publishes new models.
+
+You can also run the updater manually at any time:
 
 ```bash
 npm run update-vpic
 ```
 
-This CLI tool queries the US DOT NHTSA vPIC catalog, precompiles verified models, and updates `app/lib/nhtsa/vpicCache.json`, keeping the web app 100% offline for the remaining 364 days.
+This CLI tool queries the US DOT NHTSA vPIC catalog, guards against empty or partial outages, skips no-op timestamp-only diffs, and updates `app/lib/nhtsa/vpicCache.json` so the web app stays 100% offline at runtime.
 
 ---
 
 ## Trim Accuracy & Generation Integrity
 
-TowWise includes auditing and sanitization tools to guarantee trims accurately reflect vehicle release dates and generations across 2000–2026:
+TowWise includes auditing and sanitization tools (enforced automatically in CI via [`.github/workflows/ci.yml`](.github/workflows/ci.yml)) to guarantee trims accurately reflect vehicle release dates, schema rules, and Atlas-vs-offline parity across 2000–2026:
 
 ```bash
-# Audit MongoDB for anachronistic trims or unreleased models
+# Audit bundled offline catalog (app/lib/data/vehicleData.ts) + MongoDB Atlas (when TOWING_URI is set)
 npm run audit-trims
 
-# Sanitize database records to generation-accurate regular versions
+# Audit bundled offline catalog only
+npm run audit-trims -- --offline
+
+# Sanitize MongoDB Atlas records to generation-accurate regular versions
 npm run sanitize-trims
 ```
 

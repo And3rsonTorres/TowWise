@@ -82,15 +82,55 @@ async function updateVpic() {
     console.log(`  ✓ ${make}: ${makeModelCatalog[make].length} verified models`);
   }
 
+  if (totalModelsFound === 0) {
+    throw new Error("NHTSA vPIC returned 0 models — refusing to overwrite existing offline cache.");
+  }
+
+  let existing = null;
+  if (fs.existsSync(CACHE_FILE)) {
+    try {
+      existing = JSON.parse(fs.readFileSync(CACHE_FILE, "utf-8"));
+    } catch {
+      existing = null;
+    }
+  }
+
+  // Guard against transient partial NHTSA outages wiping out a healthy cache (>50% drop)
+  if (existing?.totalModels && totalModelsFound < Math.floor(existing.totalModels * 0.5)) {
+    throw new Error(
+      `NHTSA vPIC returned only ${totalModelsFound} models vs ${existing.totalModels} cached — aborting to protect offline cache.`
+    );
+  }
+
+  const nextVersion = `${currentYear}.1-annual`;
+  const catalogUnchanged =
+    existing &&
+    existing.version === nextVersion &&
+    existing.totalMakes === Object.keys(makeModelCatalog).length &&
+    existing.totalModels === totalModelsFound &&
+    Object.keys(makeModelCatalog).every((mk) => {
+      const prevList = existing.catalog?.[mk];
+      const nextList = makeModelCatalog[mk];
+      if (!Array.isArray(prevList) || prevList.length !== nextList.length) return false;
+      const prevSet = new Set(prevList);
+      return nextList.every((m) => prevSet.has(m));
+    });
+
+  if (catalogUnchanged) {
+    console.log("[2/3] Offline vPIC catalog is already identical — skipping write (no diff).");
+    console.log(`[3/3] Local vPIC database is up to date for ${currentYear}!`);
+    return;
+  }
+
   const cachePayload = {
     updatedAt: new Date().toISOString(),
-    version: `${currentYear}.1-annual`,
+    version: nextVersion,
     totalMakes: Object.keys(makeModelCatalog).length,
     totalModels: totalModelsFound,
     catalog: makeModelCatalog,
   };
 
-  fs.writeFileSync(CACHE_FILE, JSON.stringify(cachePayload, null, 2), "utf-8");
+  fs.writeFileSync(CACHE_FILE, JSON.stringify(cachePayload, null, 2) + "\n", "utf-8");
   console.log(`[2/3] Saved offline cache to app/lib/nhtsa/vpicCache.json`);
   console.log(`[3/3] Local vPIC database is up to date for ${currentYear}!`);
   console.log("====================================================");

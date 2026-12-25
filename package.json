@@ -17,14 +17,14 @@
     "benchmark": "node scripts/benchmark.mjs",
     "audit-trims": "tsx scripts/audit-db-trims.mjs",
     "sanitize-trims": "tsx scripts/sanitize-all-db-trims.mjs",
-    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs && tsx tests/contrast.test.mjs && tsx tests/search-aliases.test.mjs && tsx tests/recent-vehicles.test.mjs && tsx tests/vinDecoder.test.mjs && tsx tests/catalogIntegrity.test.mjs",
+    "test": "tsx tests/towCalculations.test.mjs && tsx tests/evCalculations.test.mjs && tsx tests/hitchDropCalculations.test.mjs && tsx tests/wdhCalculations.test.mjs && tsx tests/trimSimplifier.test.mjs && tsx tests/guard.test.mjs && tsx tests/i18n.test.mjs && tsx tests/contrast.test.mjs && tsx tests/search-aliases.test.mjs && tsx tests/recent-vehicles.test.mjs && tsx tests/vinDecoder.test.mjs && tsx tests/catalogIntegrity.test.mjs && tsx tests/contactFeedback.test.mjs",
     "test:e2e": "node tests/e2e-smoke.mjs"
   },
   "dependencies": {
     "@heroui/react": "^2.8.10",
     "@hookform/resolvers": "^5.9.2",
     "dotenv": "^16.4.1",
-    "mongoose": "^8.24.12",
+    "mongoose": "^9.13.6",
     "next": "^16.5.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",

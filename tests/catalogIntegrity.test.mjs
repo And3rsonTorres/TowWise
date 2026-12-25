@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { SERVERLESS_VEHICLES } from "../app/lib/data/vehicleData.ts";
 import { BRAND_ALIASES, matchesVehicleQuery } from "../app/lib/utils/SearchAliases.ts";
-import { auditVehicles } from "../scripts/audit-db-trims.mjs";
+import {
+  auditVehicles,
+  detectCatalogDrift,
+  auditCatalogSources,
+} from "../scripts/audit-db-trims.mjs";
 import {
   normalizeModelName,
   sanitizeTrimRecord,
@@ -10,8 +18,8 @@ import {
 
 console.log("🧪 Running TowWise Catalog Integrity, OEM Spec & Sanitizer Tests...\n");
 
-// 1. Embedded catalog must have 0 audit findings (anachronisms, typos, duplicates, >200-char trims)
-const findings = auditVehicles(SERVERLESS_VEHICLES);
+// 1. Embedded catalog must have 0 audit findings (schema, anachronisms, typos, duplicates, >200-char trims)
+const findings = auditVehicles(SERVERLESS_VEHICLES, "offline");
 assert.equal(
   findings.length,
   0,
@@ -99,4 +107,84 @@ console.log(`  ✓ All ${Object.keys(BRAND_ALIASES).length} BRAND_ALIASES entrie
   console.log("  ✓ DB sanitizer model-name, trim-typo, and unreleased-year helpers verified");
 }
 
-console.log("\n🎉 All 5 Catalog Integrity & Sanitizer Test Suites Passed!");
+// 6. Schema-mismatch, dual-source (offline + Atlas) audit, and cross-source drift detection
+{
+  const badSchema = auditVehicles(
+    [
+      {
+        Year: 1899,
+        Make: "",
+        Model: "F-150",
+        Trim: [{ TrimName: "", "Max Towing Capacity": "not-a-number" }],
+      },
+      {
+        Year: 2024,
+        Make: "Ford",
+        Model: "F-150",
+        Trim: [{ TrimName: "Over-rated", "Max Towing Capacity": 55000 }],
+      },
+    ],
+    "offline"
+  );
+  assert.ok(badSchema.some((f) => f.issue.includes("Invalid Year")));
+  assert.ok(badSchema.some((f) => f.issue.includes("Invalid Make")));
+  assert.ok(badSchema.some((f) => f.issue.includes("TrimName is missing")));
+  assert.ok(badSchema.some((f) => f.issue.includes("Invalid Max Towing Capacity")));
+  assert.ok(badSchema.every((f) => f.source === "offline"));
+
+  const offlineSample = [
+    { Year: 2024, Make: "Ford", Model: "F-150", Trim: [{ TrimName: "3.5L EcoBoost", "Max Towing Capacity": 13500 }] },
+  ];
+  const atlasDrifted = [
+    { Year: 2024, Make: "Ford", Model: "F-150", Trim: [{ TrimName: "3.5L EcoBoost", "Max Towing Capacity": 11000 }] },
+    { Year: 2018, Make: "Ford", Model: "F-150", Trim: [{ TrimName: "PowerBoost Hybrid", "Max Towing Capacity": 11200 }] },
+  ];
+
+  const drift = detectCatalogDrift(offlineSample, atlasDrifted);
+  assert.equal(drift.length, 1, "Expected 2,500 lb Atlas-vs-offline divergence to be flagged");
+  assert.equal(drift[0].source, "drift");
+
+  const combined = auditCatalogSources({ offlineVehicles: offlineSample, atlasVehicles: atlasDrifted });
+  assert.equal(combined.sources.length, 2);
+  assert.equal(combined.sources[0].findings.length, 0);
+  assert.equal(combined.sources[1].findings.length, 1, "Atlas 2018 PowerBoost anachronism must be caught");
+  assert.equal(combined.driftFindings.length, 1);
+  assert.equal(combined.totalFindings, 2);
+  console.log("  ✓ Schema validation, dual-source offline+Atlas audit, and drift detection verified");
+}
+
+// 7. `audit-db-trims.mjs` CLI audits offline catalog automatically without TOWING_URI and exits 1 on bad fixtures
+{
+  const envWithoutDb = { ...process.env };
+  delete envWithoutDb.TOWING_URI;
+  const okRun = spawnSync("./node_modules/.bin/tsx", ["scripts/audit-db-trims.mjs"], {
+    cwd: process.cwd(),
+    env: envWithoutDb,
+    encoding: "utf8",
+  });
+  assert.equal(okRun.status, 0, `Expected default offline audit-trims to exit 0, got ${okRun.status}:\n${okRun.stdout}\n${okRun.stderr}`);
+  assert.ok(okRun.stdout.includes("Auditing bundled offline catalog"));
+
+  const tmpFixture = path.join(os.tmpdir(), `towwise-bad-catalog-${Date.now()}.json`);
+  try {
+    fs.writeFileSync(
+      tmpFixture,
+      JSON.stringify([
+        { Year: 2019, Make: "Ford", Model: "F-150", Trim: [{ TrimName: "PowerBoost Hybrid", "Max Towing Capacity": 11200 }] },
+      ]),
+      "utf8"
+    );
+    const badRun = spawnSync("./node_modules/.bin/tsx", ["scripts/audit-db-trims.mjs", "--file", tmpFixture], {
+      cwd: process.cwd(),
+      env: envWithoutDb,
+      encoding: "utf8",
+    });
+    assert.equal(badRun.status, 1, "Expected audit-trims CLI to exit 1 when findings exist");
+    assert.ok(badRun.stdout.includes("PowerBoost launched in 2021"));
+  } finally {
+    fs.rmSync(tmpFixture, { force: true });
+  }
+  console.log("  ✓ audit-trims CLI runs offline automatically (exit 0) and fails CI (exit 1) on anachronisms");
+}
+
+console.log("\n🎉 All 7 Catalog Integrity, Schema, Drift & CLI Test Suites Passed!");

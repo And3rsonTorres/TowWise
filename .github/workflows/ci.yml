@@ -11,6 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Typecheck, Lint, Test & Build
@@ -34,6 +37,11 @@ jobs:
 
       - name: Lint codebase
         run: npm run lint
+
+      - name: Audit catalog & trim integrity (offline + Atlas)
+        run: npm run audit-trims
+        env:
+          TOWING_URI: ${{ secrets.TOWING_URI }}
 
       - name: Run calculation, guard & i18n unit tests
         run: npm test
