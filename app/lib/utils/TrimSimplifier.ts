@@ -159,8 +159,12 @@ export function parseTrims(trims: Trim[]): ParsedTrim[] {
     const trimName = raw.TrimName || "";
     const engine = (raw.Engine || "Standard").trim();
     const drivetrain = (raw.Drivetrain || "Standard").trim();
-    const rawTowType = extractNoteField(notes, "Tow Type");
-    const rawAxle = extractNoteField(notes, "Axle Ratio") || extractAxleFallback(trimName, notes);
+    const rawTowType = (raw.TowType || "").trim() || extractNoteField(notes, "Tow Type");
+    const rawAxle = (
+      (raw.AxleRatio || "").trim() ||
+      extractNoteField(notes, "Axle Ratio") ||
+      extractAxleFallback(trimName, notes)
+    ).replace(/(\d),(\d{2})\b/g, "$1.$2");
     const rawRequires = extractNoteField(notes, "Requires") || extractTowPackageFallback(trimName, notes);
 
     return {

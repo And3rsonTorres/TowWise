@@ -5,9 +5,12 @@
  * respondWith() to a valid Response (never undefined) on offline cache misses.
  */
 
-const CACHE_NAME = "towwise-v4.0.0";
+const CACHE_NAME = "towwise-v4.5.0";
 const PRECACHE_ASSETS = [
   "/",
+  "/vehicles",
+  "/tow-capacity",
+  "/compare",
   "/guides",
   "/manifest.webmanifest",
   "/favicon.ico",

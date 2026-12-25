@@ -1,3 +1,11 @@
+export type TowType =
+  | "Bumper Pull - Weight Carrying"
+  | "Bumper Pull - Weight Distributing"
+  | "Fifth Wheel"
+  | "Gooseneck";
+
+export type VehicleBodyStyle = "truck" | "suv" | "compact" | "van" | "ev";
+
 /**
  * Vehicles interface represents a vehicle with Year, Make and Model Trim
  */
@@ -9,8 +17,8 @@ export interface Vehicles {
   isEstimated?: boolean;
 }
 /**
- * Trim interface represents  vehicle configurations like
- * Drivetrain, Engine, Transmission, Max Towing Capacity and Notes
+ * Trim interface represents vehicle configurations like
+ * Drivetrain, Engine, Transmission, Max Towing Capacity, TowType, AxleRatio, and Notes
  */
 export interface Trim {
   _id?: string;
@@ -19,6 +27,8 @@ export interface Trim {
   Engine?: string;
   Transmission?: string;
   "Max Towing Capacity"?: number;
+  TowType?: TowType | string;
+  AxleRatio?: string;
   Notes?: string;
 }
 /**

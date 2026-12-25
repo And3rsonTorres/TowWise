@@ -13,9 +13,21 @@ export default function Footer() {
 
   return (
     <footer className="w-full flex flex-col justify-center items-center bg-canvas text-ink font-medium pt-5 pb-20 sm:pb-6 px-4 border-t border-edge">
-      <div className="flex flex-wrap items-center justify-center gap-3 text-xs mb-2">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs mb-2">
         <Link href="/" className="text-ink-muted hover:text-accent transition-colors font-semibold">
           {t("footer.lookup")}
+        </Link>
+        <span aria-hidden="true" className="text-ink-subtle">·</span>
+        <Link href="/vehicles" className="text-ink-muted hover:text-accent transition-colors font-semibold">
+          {t("footer.vehicles")}
+        </Link>
+        <span aria-hidden="true" className="text-ink-subtle">·</span>
+        <Link href="/tow-capacity" className="text-ink-muted hover:text-accent transition-colors font-semibold">
+          {t("footer.towFinder")}
+        </Link>
+        <span aria-hidden="true" className="text-ink-subtle">·</span>
+        <Link href="/compare" className="text-ink-muted hover:text-accent transition-colors font-semibold">
+          {t("footer.compare")}
         </Link>
         <span aria-hidden="true" className="text-ink-subtle">·</span>
         <Link href="/guides" className="text-accent hover:underline transition-colors font-semibold">

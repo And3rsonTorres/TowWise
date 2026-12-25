@@ -23,10 +23,10 @@
 
 <p align="center">
   <!-- Verified Performance, Coverage & Security Badges -->
-  <img src="https://img.shields.io/badge/Verified_Vehicles-2%2C510%2B-00ED64?style=flat-square&logo=mongodb&logoColor=white" alt="2510+ Verified Vehicles" />
-  <img src="https://img.shields.io/badge/Model_Years-2000--2026-14B8A6?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 2000-2026" />
-  <img src="https://img.shields.io/badge/Automakers-30_Brands-0055FF?style=flat-square&logo=subaru&logoColor=white" alt="30 Automakers" />
-  <img src="https://img.shields.io/badge/Bilingual-EN_%2F_ES_(615_Keys)-0EA5E9?style=flat-square" alt="Bilingual EN / ES" />
+  <img src="https://img.shields.io/badge/Verified_Vehicles-2%2C132%2B_Wave_0-00ED64?style=flat-square&logo=mongodb&logoColor=white" alt="2132+ Verified Vehicles Wave 0" />
+  <img src="https://img.shields.io/badge/Model_Years-1999--2027-14B8A6?style=flat-square&logo=databricks&logoColor=white" alt="Model Years 1999-2027" />
+  <img src="https://img.shields.io/badge/Automakers-30%2B_Brands-0055FF?style=flat-square&logo=subaru&logoColor=white" alt="30+ Automakers" />
+  <img src="https://img.shields.io/badge/Bilingual-EN_%2F_ES_(794_Keys)-0EA5E9?style=flat-square" alt="Bilingual EN / ES" />
   <img src="https://img.shields.io/badge/npm_audit-0_Vulnerabilities-10B981?style=flat-square&logo=npm&logoColor=white" alt="0 npm audit vulnerabilities" />
   <img src="https://img.shields.io/badge/Trim_Integrity-0_Anachronisms-10B981?style=flat-square&logo=shieldcheck&logoColor=white" alt="Trim Integrity Audited" />
 </p>
@@ -36,15 +36,15 @@
 </p>
 
 > [!NOTE]
-> ### 🚀 TowWise v4.0 · Telemetry Teal Suite
+> ### 🚀 TowWise v4.5 · Programmatic Discovery, Reverse Lookup & Shareable Comparisons
 >
-> **TowWise v4.0** pairs vehicle towing telemetry, field hardware verification, and 100% offline safety calculators with a zero-vulnerability **Next.js 16.5 (Turbopack) + React 19 + Zod 4** runtime:
-> - 📷 **3-Tier Camera Tow Scanner**: Scan driver door-jamb payload/axle stickers, glovebox RPO/window sticker codes, or rear hitch & 7-pin hardware photos (offline BarcodeDetector, on-device AI, or optional Cloud Vision).
-> - 🧩 **Adaptive Multi-Package Tow Wizard**: Narrow down factory tow packages, drivetrains, cab/bed configs, and axle ratios with conservative safe defaults.
-> - ⚖️ **Weight Distribution Hitch (WDH) & Drop Simulator**: Interactive trunnion-bar tensioning, Front Axle Load Restoration (FALR), and selectable commercial ball mount hardware.
-> - 🌐 **Full Bilingual EN/ES UI & Light/Dark Semantic Theme**: 615 verified EN/ES localization keys synced with `/guides` videos, plus adaptive Telemetry Teal & Signal Orange tokens (`light-dark()` + `.telemetry-stage` SVG viewports).
-> - 🛡️ **Hardened APIs & Optional Distributed Rate Limiting**: Zero-dependency [`guardRequest()`](app/lib/utils/guard.ts) enforcing same-origin checks, Zod 4 validation, payload caps, and per-IP rate limits backed by optional Upstash Redis REST with automatic in-memory fallback.
-> - 🌲 **100% Offline PWA Field Mode**: Pre-cached app shell, local NHTSA vPIC VIN decoding, and offline safety calculations (narrated MP4s stream on demand to keep offline cache small).
+> **TowWise v4.5** builds on the zero-vulnerability **Next.js 16.5 (Turbopack) + React 19 + Zod 4** Telemetry Teal suite with organic vehicle discovery, trailer-first reverse search, and automated weekly Extended NHTSA vPIC & OEM updates:
+> - 🔎 **Safety-First Reverse Trailer Lookup (`/tow-capacity` & `GET /api/towing/search`)**: Start with your trailer's loaded weight (GVWR) to find qualifying vehicles—defaulting to TowWise's **80% continuous safety rule** with a Raw 100% Max toggle, structured Tow Type (`Conventional`, `Weight Distributing`, `Fifth Wheel`, `Gooseneck`), Body Style, Drivetrain, Make, and Year filters, plus a dedicated **"Find by Trailer"** homepage tab.
+> - 🗂️ **Programmatic Vehicle SEO Hubs (`/vehicles/[make]/[model]/[year]`)**: Hybrid SSG + ISR pages for every make, model, and model-year featuring `BreadcrumbList` & `FAQPage` JSON-LD, dynamic `sitemap.ts`, structured `TowType` & `AxleRatio` specs, and the full interactive TowWise Telemetry Suite embedded directly on every vehicle page.
+> - ⚖️ **Shareable Side-by-Side Comparisons (`/compare` & `/compare/[slug]`)**: Compare 2–3 vehicles with per-column year & trim selectors, a live 80% trailer-weight pass/fail simulator, and multi-year towing bar charts—with direct promotion from the floating comparison drawer.
+> - 📷 **3-Tier Camera Tow Scanner, WDH Simulator & Adaptive Multi-Package Wizard**: Offline door-jamb/RPO/hitch scanning, interactive Weight Distribution Hitch FALR leveling physics, and conservative safe-default trim narrowing.
+> - 🌐 **Full Bilingual EN/ES UI & Light/Dark Semantic Theme**: 794 verified EN/ES localization keys synced with `/guides` videos, plus adaptive Telemetry Teal & Signal Orange tokens (`light-dark()` + `.telemetry-stage` SVG viewports) and zero display ads.
+> - 🛡️ **Hardened APIs & Weekly Extended vPIC/OEM Sync**: Shared [`guardRequest()`](app/lib/utils/guard.ts) with Zod 4 validation and optional Upstash Redis distributed rate limiting, paired with a slim offline PWA catalog (`<300 KB`) and weekly Sunday MongoDB Atlas specification rollouts via TowWisePY.
 
 ---
 
@@ -52,15 +52,15 @@
 
 ```text
 ========================================================================================
-   TOWWISE AUDITED METRICS DASHBOARD (v4.0.0 · 2000–2026)
+   TOWWISE AUDITED METRICS DASHBOARD (v4.5.0 · Extended NHTSA vPIC & OEM Analysis)
 ========================================================================================
-  • Verified Atlas Records:       2,510+ documents (Towing/capacities, 674 embedded)
-  • Major Automaker Coverage:     30 Brands (2000–2026, generation-accurate)
-  • Model Year Gating Span:       27 Years (Strict generational launch accuracy)
-  • Anachronistic Trim Count:     0 Mismatched Trims (Audited via audit-trims)
+  • Live Atlas Catalog (Wave 0):  2,132 documents / 17,154 trims (weekly wave expansion)
+  • Offline PWA Bundle Catalog:   1,222 core vehicles across 30 brands (<300 KB slim)
+  • Model Year Coverage Target:   1999–2027 (Strict unreleased-year 404 & gen accuracy)
+  • Anachronistic Trim Count:     0 Mismatched Trims / 0 Atlas Drift (audit-trims)
   • Runtime VIN Network Calls:    0 Calls (100% Offline self-hosted NHTSA vPIC)
-  • Bilingual Localization:       615 EN/ES Keys (100% verified parity)
-  • Automated Test Coverage:      7 Unit Suites + Live HTTP / Headless Chromium E2E
+  • Bilingual Localization:       794 EN/ES Keys (100% verified parity)
+  • Automated Test Coverage:      14 Unit Suites + Live HTTP / Headless Chromium E2E
   • Dependency Security Audit:    0 Vulnerabilities (Next.js 16.5 · React 19 · Zod 4.6)
 ========================================================================================
 ```
@@ -310,13 +310,13 @@ npx tsc --noEmit
 # ESLint 9 flat config (Next.js Core Web Vitals + React 19 Hook rules)
 npm run lint
 
-# 7 unit test suites (Towing, EV Range, Hitch Drop, WDH, Trim Simplifier, Guard/Upstash, 615-key EN/ES i18n)
+# 14 unit test suites (Calculations, EV, Hitch Drop, WDH, Trim Simplifier, Guard/Upstash, 794-key EN/ES i18n, WCAG Contrast, Search Aliases, Recent Vehicles, VIN, Catalog Integrity, Feedback, Slugs & Reverse Lookup)
 npm test
 
 # Production build (Next.js 16 Turbopack)
 npm run build
 
-# Live HTTP security checks + real Headless Chromium CDP UI, theme, i18n, lazy-chunk & CSP smoke test
+# Live HTTP security checks + real Headless Chromium CDP UI, SEO, Reverse Lookup, Compare, theme, i18n, lazy-chunk & CSP smoke test
 npm run test:e2e
 
 # Dependency vulnerability audit
@@ -328,7 +328,7 @@ npm audit
 ## Database Configuration
 
 ### Collections
-- **`Towing/capacities`**: Stores verified vehicle towing specifications, engine options, drivetrains, and manufacturer notes.
+- **`Towing/capacities`**: Stores verified vehicle towing specifications, structured `TowType` & `AxleRatio` fields, engine options, drivetrains, and manufacturer notes (backed by compound indexes for reverse trailer-weight queries).
 - **`Towing/contacts`**: Captures user reviews, bug reports, and missing vehicle requests submitted via the contact form.
 
 ### Seeding Vehicles (Optional)
@@ -358,9 +358,9 @@ RATE_LIMIT_DISABLED=1 npm run benchmark
 
 ---
 
-## Annual NHTSA vPIC Maintenance
+## Weekly NHTSA vPIC Maintenance
 
-The application runtime is 100% offline. A scheduled GitHub Actions workflow ([`.github/workflows/vpic-refresh.yml`](.github/workflows/vpic-refresh.yml)) automatically runs quarterly (Jan 1, Apr 1, Jul 1, Oct 1) and supports manual `workflow_dispatch` runs to refresh `app/lib/nhtsa/vpicCache.json`, verify `npm run audit-trims` and `npm test`, and open a Pull Request whenever NHTSA publishes new models.
+The application runtime is 100% offline-capable. A scheduled GitHub Actions workflow ([`.github/workflows/vpic-refresh.yml`](.github/workflows/vpic-refresh.yml)) runs every **Sunday at 06:00 UTC** (one hour after TowWisePY's weekly Extended NHTSA vPIC & OEM MongoDB Atlas wave sync) and supports manual `workflow_dispatch` runs to refresh `app/lib/nhtsa/vpicCache.json`, verify `npm run audit-trims` and `npm test`, and open a Pull Request whenever NHTSA publishes new models.
 
 You can also run the updater manually at any time:
 
@@ -374,7 +374,7 @@ This CLI tool queries the US DOT NHTSA vPIC catalog, guards against empty or par
 
 ## Trim Accuracy & Generation Integrity
 
-TowWise includes auditing and sanitization tools (enforced automatically in CI via [`.github/workflows/ci.yml`](.github/workflows/ci.yml)) to guarantee trims accurately reflect vehicle release dates, schema rules, and Atlas-vs-offline parity across 2000–2026:
+TowWise includes auditing and sanitization tools (enforced automatically in CI via [`.github/workflows/ci.yml`](.github/workflows/ci.yml)) to guarantee trims accurately reflect vehicle release dates, schema rules, and Atlas-vs-offline parity across 1999–2027:
 
 ```bash
 # Audit bundled offline catalog (app/lib/data/vehicleData.ts) + MongoDB Atlas (when TOWING_URI is set)
@@ -395,11 +395,11 @@ TowWise is an independent, community-driven information tool developed solely fo
 
 - **Non-Affiliation**: TowWise is **not affiliated with, associated with, authorized by, endorsed by, or in any way officially connected with any automotive manufacturer, brand, or subsidiary** mentioned in this project (including but not limited to Ford, Chevrolet, Toyota, Honda, Subaru, Acura, Ram, GMC, Jeep, and others).
 - **Trademarks & Intellectual Property**: All product names, company names, logos, brand names, vehicle model names, trim designations, and registered trademarks belong exclusively to their respective owners. TowWise does not own, claim, or represent any rights, ownership, or licensing to these trademarks, patents, or intellectual property.
-- **Safety Advisory**: All towing capacities, payload ratings, GCWR metrics, and technical specifications are aggregated from public safety datasets (such as NHTSA vPIC) and published manufacturer documentation. Towing ratings vary by configuration, packages, passengers, and cargo. **Always consult your vehicle's official owner's manual, driver-side door jamb tire/certification label, and authorized dealership or manufacturer specifications before towing or configuring towing equipment.**
+- **Safety Advisory**: All towing capacities, payload ratings, GCWR metrics, and technical specifications are aggregated from public safety datasets (such as Extended NHTSA vPIC analysis) and published manufacturer documentation. Towing ratings vary by configuration, packages, passengers, and cargo. **Always consult your vehicle's official owner's manual, driver-side door jamb tire/certification label, and authorized dealership or manufacturer specifications before towing or configuring towing equipment.**
 
 ---
 
 ## Authors & Development Note
 
 - [Anderson Torres](https://www.github.com/and3rsontorres)
-- **AI-Assisted Development (v1.2 → v4.0.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — advancing from `v1.2` to **`v3.0.0`** (Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline `/guides` hub, and bilingual launch media studio), through **`v3.1–v3.3`** (API hardening & optional Upstash Redis distributed rate limiting, Light/Dark semantic tokens, full 615-key EN/ES i18n, CSS compositor bundle diet, ESLint 9, and headless Chromium E2E testing), up to **`v4.0.0`** (Next.js 16.5 Turbopack, React 19, HeroUI 2.8, Zod 4.6, and zero `npm audit` vulnerabilities).
+- **AI-Assisted Development (v1.2 → v4.5.0)**: Starting with **v1.2**, TowWise has been developed with **AI assistance** — advancing from `v1.2` to **`v3.0.0`** (Telemetry Teal design system, WDH & hitch-drop physics simulator, Adaptive Multi-Package Wizard, 3-Tier Camera Scanner, offline `/guides` hub, and bilingual launch media studio), through **`v3.1–v4.0`** (API hardening & optional Upstash Redis distributed rate limiting, Light/Dark semantic tokens, full EN/ES i18n, CSS compositor bundle diet, ESLint 9, Next.js 16.5 Turbopack, React 19, HeroUI 2.8, Zod 4.6, and headless Chromium E2E testing), up to **`v4.5.0`** (Programmatic `/vehicles` SEO hubs with Hybrid SSG/ISR & JSON-LD, Safety-First Reverse Trailer Lookup `/tow-capacity` & `/api/towing/search`, Shareable `/compare` Studio, structured `TowType`/`AxleRatio` schema, 794 EN/ES keys, and weekly Extended NHTSA vPIC & OEM MongoDB Atlas rollouts).

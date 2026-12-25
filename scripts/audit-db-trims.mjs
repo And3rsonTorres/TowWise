@@ -180,7 +180,10 @@ export function auditVehicles(all, source = "catalog") {
         findings.push({ source, year, make, model, trim: trimName, issue: 'Typo "Twin Tubro" should be "Twin Turbo"' });
       }
       if (/\bHybrid\d+\.\d+L/i.test(trimName) || /\bTransit50\b/i.test(trimName)) {
-        findings.push({ source, year, make, model, trim: trimName, issue: "Missing space / scraper typo in trim name" });
+        findings.push({ source, year, make, model, trim: trimName, issue: "Missing space / formatting typo in trim name" });
+      }
+      if (t.AxleRatio && String(t.AxleRatio).includes(",")) {
+        findings.push({ source, year, make, model, trim: trimName, issue: `Comma decimal in AxleRatio "${t.AxleRatio}"` });
       }
       if (mkL === "audi" && mL.includes("e-tron") && engine.trim().toUpperCase() === "DAE") {
         findings.push({ source, year, make, model, trim: trimName, issue: 'Corrupted "DAE" engine placeholder on Audi e-tron' });
@@ -321,10 +324,16 @@ export function auditVehicles(all, source = "catalog") {
   return findings;
 }
 
-function maxTowingOf(doc) {
+function maxConventionalTowingOf(doc) {
   const trims = Array.isArray(doc?.Trim) ? doc.Trim : [];
+  const conventional = trims.filter((t) => {
+    const noteTow = String(t?.Notes || "").match(/Tow Type:\s*([^;]+)/i)?.[1] || "";
+    const tt = String(t?.TowType || noteTow).toLowerCase();
+    return !tt.includes("fifth wheel") && !tt.includes("5th wheel") && !tt.includes("gooseneck");
+  });
+  const pool = conventional.length > 0 ? conventional : trims;
   let maxCap = 0;
-  for (const t of trims) {
+  for (const t of pool) {
     const cap = Number(t?.["Max Towing Capacity"]);
     if (Number.isFinite(cap) && cap > maxCap) maxCap = cap;
   }
@@ -333,7 +342,7 @@ function maxTowingOf(doc) {
 
 /**
  * Compares overlapping (Year, Make, Model) entries between the bundled offline catalog
- * and MongoDB Atlas to surface severe max-capacity drift (> 1,000 lbs).
+ * and MongoDB Atlas to surface severe conventional max-capacity drift (> 1,000 lbs).
  */
 export function detectCatalogDrift(offlineVehicles, atlasVehicles, thresholdLbs = DRIFT_CAPACITY_THRESHOLD_LBS) {
   const driftFindings = [];
@@ -352,8 +361,8 @@ export function detectCatalogDrift(offlineVehicles, atlasVehicles, thresholdLbs 
     const atlasDoc = atlasMap.get(key);
     if (!atlasDoc) continue;
 
-    const offlineMax = maxTowingOf(offDoc);
-    const atlasMax = maxTowingOf(atlasDoc);
+    const offlineMax = maxConventionalTowingOf(offDoc);
+    const atlasMax = maxConventionalTowingOf(atlasDoc);
     const delta = Math.abs(offlineMax - atlasMax);
     if (delta > thresholdLbs) {
       driftFindings.push({
@@ -362,7 +371,7 @@ export function detectCatalogDrift(offlineVehicles, atlasVehicles, thresholdLbs 
         make: offDoc.Make,
         model: offDoc.Model,
         trim: "(Atlas vs Offline)",
-        issue: `Max towing capacity drift of ${delta.toLocaleString()} lbs (offline=${offlineMax.toLocaleString()} lbs vs Atlas=${atlasMax.toLocaleString()} lbs)`,
+        issue: `Max conventional towing capacity drift of ${delta.toLocaleString()} lbs (offline=${offlineMax.toLocaleString()} lbs vs Atlas=${atlasMax.toLocaleString()} lbs)`,
       });
     }
   }

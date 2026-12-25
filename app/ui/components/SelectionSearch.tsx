@@ -10,7 +10,7 @@ import {
   subscribeRecentVehicles,
   type RecentVehicleEntry,
 } from "@/app/lib/utils/RecentVehicles";
-import { Button, Select, SelectItem, Tabs, Tab, Card, CardBody, Spinner } from "@heroui/react";
+import { Button, Select, SelectItem, Tabs, Tab, Card, CardBody } from "@heroui/react";
 import { CheckIcon } from "./CheckIcon";
 import { Vehicles, VehicleContextType, State, Action } from "@/app/lib/Types";
 import Loading from "./Loading";
@@ -21,6 +21,7 @@ import { useLocale, type MessageKey } from "@/app/lib/i18n";
 const TowingTable = dynamic(() => import("./TowingTables"));
 const VinSearch = dynamic(() => import("./VinSearch"));
 const AutoCompleteSearch = dynamic(() => import("./AutoComplete"));
+const TrailerWeightTab = dynamic(() => import("./TrailerWeightTab"));
 
 export const VehicleContext = createContext<VehicleContextType | null>(null);
 
@@ -42,6 +43,7 @@ const LOOKUP_TABS: { key: string; icon: TowIconName; labelKey: MessageKey }[] = 
   { key: "autocomplete", icon: "bolt", labelKey: "tab.autocomplete" },
   { key: "dropdown", icon: "sliders", labelKey: "tab.dropdown" },
   { key: "vin", icon: "vin", labelKey: "tab.vin" },
+  { key: "trailer", icon: "trailer", labelKey: "tab.trailer" },
 ];
 
 const INITIAL_STATE: State = {
@@ -282,9 +284,8 @@ export default function SearchBySelection() {
 
   if (state.loading) {
     return (
-      <div className="py-12">
-        <Loading />
-        <p className="text-center text-sm text-ink-muted mt-4 animate-pulse">{t("select.loadingCatalog")}</p>
+      <div className="py-12 flex justify-center">
+        <Loading label={t("select.loadingCatalog")} />
       </div>
     );
   }
@@ -430,9 +431,11 @@ export default function SearchBySelection() {
               </div>
 
               {isSearching ? (
-                <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 py-2 text-sm text-ink-muted font-medium">
-                  <Spinner size="sm" color="primary" />
-                  <span>{t("select.autoLoading", { vehicle: `${state.year} ${state.make} ${state.model}`.trim() })}</span>
+                <div className="flex justify-center py-2">
+                  <Loading
+                    size="sm"
+                    label={t("select.autoLoading", { vehicle: `${state.year} ${state.make} ${state.model}`.trim() })}
+                  />
                 </div>
               ) : !state.selectedVehicle && !searchError ? (
                 <p className="text-xs text-ink-subtle text-center">{t("select.readyHint")}</p>
@@ -456,6 +459,7 @@ export default function SearchBySelection() {
           />
         )}
         {activeTab === "vin" && <VinSearch onVehicleSelected={recordRecent} />}
+        {activeTab === "trailer" && <TrailerWeightTab />}
 
         {activeTab === "dropdown" && state.selectedVehicle && (
           <div className="mt-6">

@@ -153,11 +153,145 @@
   flex-direction: column;
 }
 
-/* Responsive table wrapper (modern-web-guidance `responsive-table`) */
+/* Breadcrumb trail (modern-web-guidance `breadcrumbs`) */
+.tw-breadcrumb > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tw-breadcrumb > ol > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tw-breadcrumb > ol > li + li::before {
+  content: "/" / "";
+  color: rgb(var(--tw-ink-subtle));
+  font-weight: 500;
+}
+
+.tw-breadcrumb > ol > li > a:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+@media (forced-colors: active) {
+  .tw-breadcrumb > ol > li > a[aria-current="page"] {
+    text-decoration: underline;
+    border: 1px solid CanvasText;
+    padding-inline: 0.25rem;
+  }
+}
+
+/* Responsive & sortable data tables (modern-web-guidance `responsive-table` + `sortable-table`) */
 .tw-table-wrapper {
   max-inline-size: 100%;
   overflow-x: auto;
   container-type: inline-size;
+}
+
+.tw-responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tw-responsive-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.tw-responsive-table th:has(> button) {
+  padding: 0;
+}
+
+.tw-responsive-table th > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.tw-responsive-table th > button::after {
+  content: "↕" / "";
+  opacity: 0.45;
+  font-size: 0.75rem;
+}
+
+.tw-responsive-table th[aria-sort="ascending"] > button::after {
+  content: "↑" / "";
+  opacity: 1;
+  color: rgb(var(--tw-accent));
+}
+
+.tw-responsive-table th[aria-sort="descending"] > button::after {
+  content: "↓" / "";
+  opacity: 1;
+  color: rgb(var(--tw-accent));
+}
+
+@container (width < 640px) {
+  .tw-responsive-table.tw-stack-mobile,
+  .tw-responsive-table.tw-stack-mobile thead,
+  .tw-responsive-table.tw-stack-mobile tbody,
+  .tw-responsive-table.tw-stack-mobile tr,
+  .tw-responsive-table.tw-stack-mobile th,
+  .tw-responsive-table.tw-stack-mobile td {
+    display: block;
+  }
+
+  .tw-responsive-table.tw-stack-mobile thead {
+    display: none;
+  }
+
+  .tw-responsive-table.tw-stack-mobile tbody tr {
+    margin-block-end: 0.85rem;
+    border: 1px solid rgb(var(--tw-border));
+    border-radius: 1rem;
+    padding: 0.85rem;
+    background: rgb(var(--tw-surface));
+  }
+
+  .tw-responsive-table.tw-stack-mobile tbody th {
+    padding: 0 0 0.5rem;
+    margin-block-end: 0.5rem;
+    border-bottom: 1px solid rgb(var(--tw-border));
+    font-weight: 700;
+  }
+
+  .tw-responsive-table.tw-stack-mobile tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border: 0;
+  }
+
+  .tw-responsive-table.tw-stack-mobile tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgb(var(--tw-ink-subtle));
+    flex-shrink: 0;
+  }
 }
 
 /* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
@@ -346,17 +480,6 @@ dialog.tow-guide-dialog[open] {
     }
   }
 
-  @keyframes twLoadingPulse {
-    from {
-      opacity: 0.45;
-      transform: scale(0.8);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1.15);
-    }
-  }
-
   .tw-hero-char {
     animation: twHeroChar 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
@@ -373,10 +496,6 @@ dialog.tow-guide-dialog[open] {
     animation: twCardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
-  .tw-loading-pulse {
-    animation: twLoadingPulse 0.5s ease-in-out infinite alternate;
-  }
-
   .tw-scroll-top {
     transition:
       opacity 0.2s ease-out,
@@ -388,4 +507,138 @@ dialog.tow-guide-dialog[open] {
     }
   }
 }
+
+/* ==========================================================================
+ * Compact Inline Loading Pill (Mini Animated Logo Gauge + Gliding <progress>)
+ * Follows modern-web-guidance `progress`: native indeterminate <progress>,
+ * separate -webkit-/-moz- pseudo-elements, container-unit (cqi) translate
+ * gliding, RTL reversal, forced-colors support, and slowed (never disabled)
+ * indeterminate animation under prefers-reduced-motion.
+ * ========================================================================== */
+@keyframes twProgressGlide {
+  from,
+  to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+@keyframes twGaugeNeedleSweep {
+  0% {
+    transform: rotate(-108deg);
+  }
+  55% {
+    transform: rotate(72deg);
+  }
+  100% {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes twGaugeArcPulse {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+progress.tw-loading-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  container-type: inline-size;
+  --progress-bar-radius: 1e5px;
+  --progress-bar-track: rgb(var(--tw-edge) / 0.8);
+  --progress-bar-fill: linear-gradient(90deg, #0f766e 0%, #14b8a6 55%, #2dd4bf 100%);
+  --progress-bar-indeterminate-size: 40%;
+  --progress-bar-indeterminate-animation-duration: 1.35s;
+  border-radius: var(--progress-bar-radius);
+  background: var(--progress-bar-track);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.14);
+}
+
+.dark progress.tw-loading-progress {
+  --progress-bar-track: rgb(var(--tw-surface-raised));
+  --progress-bar-fill: linear-gradient(90deg, #14b8a6 0%, #2dd4bf 55%, #5eead4 100%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) progress.tw-loading-progress {
+    --progress-bar-track: rgb(var(--tw-surface-raised));
+    --progress-bar-fill: linear-gradient(90deg, #14b8a6 0%, #2dd4bf 55%, #5eead4 100%);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+}
+
+progress.tw-loading-progress:dir(rtl) {
+  --progress-bar-indeterminate-animation: twProgressGlide
+    var(--progress-bar-indeterminate-animation-duration) infinite ease-in-out reverse;
+}
+
+progress.tw-loading-progress:indeterminate {
+  --progress-bar-animation: var(
+    --progress-bar-indeterminate-animation,
+    twProgressGlide var(--progress-bar-indeterminate-animation-duration) infinite ease-in-out
+  );
+}
+
+progress.tw-loading-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.tw-loading-progress::-webkit-progress-value {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.3s;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.tw-loading-progress::-moz-progress-bar {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.3s;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+.tw-gauge-needle {
+  transform-origin: 14px 14px;
+  transform: rotate(62deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tw-gauge-needle {
+    animation: twGaugeNeedleSweep 1.6s cubic-bezier(0.45, 0.05, 0.25, 1) infinite alternate;
+  }
+
+  .tw-gauge-arc {
+    animation: twGaugeArcPulse 1.1s ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.tw-loading-progress {
+    /* Slow down indeterminate gliding instead of animation: none (which collapses width in Chromium) */
+    --progress-bar-indeterminate-animation-duration: 10s;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.tw-loading-progress {
+    forced-color-adjust: none;
+    --progress-bar-track: Canvas;
+    --progress-bar-fill: Highlight;
+    border: 1px solid CanvasText;
+  }
+}
+
 

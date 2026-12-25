@@ -2,11 +2,13 @@
 
 import React, { useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { Button } from "@heroui/react";
 import { Vehicles, Trim } from "../../lib/Types";
 import { TowIcon, type TowIconName } from "../primitives/TowIcons";
 import { getHitchClass } from "../../lib/utils/TowCalculations";
 import { StickerScanResult } from "../../lib/utils/OemTowCodes";
+import { vehiclePagePath } from "../../lib/utils/VehicleSlugs";
 import { formatWeight } from "../primitives/hooks";
 import { ChipTone } from "../primitives/TelemetryPrimitives";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
@@ -25,6 +27,8 @@ const SPEC_KEY_MAP: Record<string, MessageKey> = {
   Transmission: "table.spec.Transmission",
   Drivetrain: "table.spec.Drivetrain",
   "Max Towing Capacity": "table.spec.MaxTowing",
+  TowType: "veh.specTowType",
+  AxleRatio: "veh.specAxle",
   Notes: "table.spec.Notes",
 };
 
@@ -43,12 +47,16 @@ interface TowingTableContentProps {
   vehicle: Vehicles;
   unit: "lbs" | "kg";
   onUnitChange: (u: "lbs" | "kg") => void;
+  initialTrailerWeight?: number;
+  showDedicatedPageLink?: boolean;
 }
 
 const TowingTableContent: React.FC<TowingTableContentProps> = ({
   vehicle,
   unit,
   onUnitChange,
+  initialTrailerWeight,
+  showDedicatedPageLink = true,
 }) => {
   const { t } = useLocale();
   const { openContactModal } = useContactModal();
@@ -85,7 +93,10 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
     ? (resolvedCapacity ?? Number(conservativeDefaultTrim?.["Max Towing Capacity"]) ?? maxCapacityInTrims)
     : maxCapacityInTrims;
   const safe80Capacity = Math.round(activeCapacity * 0.8);
-  const defaultTrailerWeight = Math.round(activeCapacity * 0.7);
+  const defaultTrailerWeight =
+    initialTrailerWeight && initialTrailerWeight > 0
+      ? Math.round(initialTrailerWeight)
+      : Math.round(activeCapacity * 0.7);
   const simulatedTrailerWeight =
     simulatedTrailerOverride?.base === defaultTrailerWeight
       ? simulatedTrailerOverride.value
@@ -111,10 +122,13 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
 
   const vehicleName = `${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`;
   const activeTrimName = activeTrim?.TrimName || "";
+  const dedicatedHref = vehiclePagePath(vehicle.Make, vehicle.Model, vehicle.Year);
 
   const handleShareLink = () => {
     if (typeof window === "undefined") return;
-    const url = `${window.location.origin}/?year=${vehicle.Year}&make=${encodeURIComponent(vehicle.Make)}&model=${encodeURIComponent(vehicle.Model)}${activeTrimName ? `&trim=${encodeURIComponent(activeTrimName)}` : ""}`;
+    const url = vehicle.isEstimated
+      ? `${window.location.origin}/?year=${vehicle.Year}&make=${encodeURIComponent(vehicle.Make)}&model=${encodeURIComponent(vehicle.Model)}${activeTrimName ? `&trim=${encodeURIComponent(activeTrimName)}` : ""}`
+      : `${window.location.origin}${dedicatedHref}`;
     navigator.clipboard?.writeText(url);
     toast.success(t("table.shareToast"), { id: "share-link" });
   };
@@ -144,11 +158,23 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
             <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight leading-tight">
               {vehicleName}
             </h2>
-            {activeTrimName && (
-              <p className="inline-flex items-center gap-1.5 mt-2 text-xs sm:text-sm font-semibold text-accent px-3 py-1 bg-teal-50 dark:bg-teal-950/60 rounded-full border border-teal-400/80 dark:border-teal-700 max-w-full">
-                <span className="truncate">{activeTrimName}</span>
-              </p>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              {activeTrimName && (
+                <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-accent px-3 py-1 bg-teal-50 dark:bg-teal-950/60 rounded-full border border-teal-400/80 dark:border-teal-700 max-w-full">
+                  <span className="truncate">{activeTrimName}</span>
+                </p>
+              )}
+              {activeTrim?.TowType && (
+                <span className="text-[11px] font-semibold text-ink-muted px-2.5 py-1 rounded-full bg-surface-raised border border-edge">
+                  {activeTrim.TowType}
+                </span>
+              )}
+              {activeTrim?.AxleRatio && (
+                <span className="text-[11px] font-semibold text-ink-muted px-2.5 py-1 rounded-full bg-surface-raised border border-edge">
+                  {t("veh.specAxle")}: {activeTrim.AxleRatio}
+                </span>
+              )}
+            </div>
           </div>
 
           <div
@@ -240,6 +266,15 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
                 {a.label}
               </Button>
             ))}
+            {showDedicatedPageLink && !vehicle.isEstimated && (
+              <Link
+                href={dedicatedHref}
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface-raised border border-edge-strong text-ink hover:border-accent hover:text-accent transition-colors"
+              >
+                <span>{t("veh.openDedicated")}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
           </div>
 
           <button
@@ -332,6 +367,7 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
           maxTowingCapacity={activeCapacity}
           vehicleName={vehicleName}
           scannedPayloadLbs={scannedPayloadLbs}
+          initialTrailerWeight={initialTrailerWeight}
           onTrailerWeightChange={handleTrailerWeightChange}
         />
       )}
@@ -368,15 +404,27 @@ const TowingTableContent: React.FC<TowingTableContentProps> = ({
   );
 };
 
-const TowingTable: React.FC<{ vehicle: Vehicles }> = ({ vehicle }) => {
+interface TowingTableProps {
+  vehicle: Vehicles;
+  initialTrailerWeight?: number;
+  showDedicatedPageLink?: boolean;
+}
+
+const TowingTable: React.FC<TowingTableProps> = ({
+  vehicle,
+  initialTrailerWeight,
+  showDedicatedPageLink = true,
+}) => {
   const [unit, setUnit] = useState<"lbs" | "kg">("lbs");
 
   return (
     <TowingTableContent
-      key={`${vehicle.Year}-${vehicle.Make}-${vehicle.Model}`}
+      key={`${vehicle.Year}-${vehicle.Make}-${vehicle.Model}-${initialTrailerWeight ?? ""}`}
       vehicle={vehicle}
       unit={unit}
       onUnitChange={setUnit}
+      initialTrailerWeight={initialTrailerWeight}
+      showDedicatedPageLink={showDedicatedPageLink}
     />
   );
 };

@@ -16,6 +16,9 @@ import { useContactModal } from "./ContactModalProvider";
 
 const NAV_LINKS: { href: string; key: MessageKey }[] = [
   { href: "/", key: "nav.lookup" },
+  { href: "/vehicles", key: "nav.vehicles" },
+  { href: "/tow-capacity", key: "nav.towFinder" },
+  { href: "/compare", key: "nav.compare" },
   { href: "/guides", key: "nav.guides" },
 ];
 

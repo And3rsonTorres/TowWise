@@ -7,6 +7,7 @@ import { MicroGuideRenderer } from "./InteractiveMicroGuides";
 import { useOnlineStatus } from "../../primitives/hooks";
 import { SurfacePanel } from "../../primitives/CorePrimitives";
 import { TowIcon } from "../../primitives/TowIcons";
+import Loading from "../Loading";
 import { useLocale } from "@/app/lib/i18n";
 
 function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoItem; lang: "en" | "es"; isOnline: boolean }) {
@@ -75,7 +76,7 @@ function LazyBilingualVideoCard({ item, lang, isOnline }: { item: NarratedVideoI
             <track src={track.vtt} kind="captions" srcLang={lang} label={lang === "es" ? "Español" : "English"} default />
           </video>
         ) : (
-          <div className="text-xs text-ink-subtle font-mono">{t("guides.loadingPlayer")}</div>
+          <Loading size="sm" label={t("guides.loadingPlayer")} />
         )}
       </div>
     </div>

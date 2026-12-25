@@ -1,0 +1,713 @@
+"use client";
+
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button, Chip } from "@heroui/react";
+import { useLocale, type MessageKey } from "@/app/lib/i18n";
+import { useCompare } from "./CompareProvider";
+import Loading from "./Loading";
+import { TowIcon } from "../primitives/TowIcons";
+import {
+  POPULAR_CAPACITY_TIERS,
+  towCapacityPath,
+  modelPagePath,
+  type ReverseSearchMatch,
+  type ReverseSearchOutput,
+  type ReverseSortKey,
+  type TowTypeKey,
+} from "@/app/lib/utils/VehicleSlugs";
+import type { VehicleBodyStyle, Vehicles } from "@/app/lib/Types";
+import { fetchingVehicle } from "@/app/lib/utils/VehicleUtils";
+
+interface ReverseTowFinderProps {
+  initialData: ReverseSearchOutput;
+  syncRouteOnWeightChange?: boolean;
+  initialBodyStyle?: "all" | VehicleBodyStyle;
+  initialTowType?: "all" | TowTypeKey;
+  initialMake?: string;
+}
+
+const TOW_TYPES: ("all" | TowTypeKey)[] = [
+  "all",
+  "conventional",
+  "weight_distributing",
+  "fifth_wheel",
+  "gooseneck",
+];
+
+const BODY_STYLES: ("all" | VehicleBodyStyle)[] = [
+  "all",
+  "truck",
+  "suv",
+  "compact",
+  "van",
+  "ev",
+];
+
+const DRIVETRAINS = ["all", "4WD", "AWD", "RWD", "FWD", "2WD"] as const;
+
+type SortColumn = "vehicle" | "years" | "maxTow" | "headroom";
+
+export default function ReverseTowFinder({
+  initialData,
+  syncRouteOnWeightChange = true,
+  initialBodyStyle = "all",
+  initialTowType = "all",
+  initialMake = "",
+}: ReverseTowFinderProps) {
+  const { t } = useLocale();
+  const router = useRouter();
+  const { addToCompare } = useCompare();
+  const captionId = useId();
+
+  const [data, setData] = useState<ReverseSearchOutput>(initialData);
+  const [weightInput, setWeightInput] = useState(String(initialData.trailerWeight));
+  const [trailerWeight, setTrailerWeight] = useState(initialData.trailerWeight);
+  const [safetyRule, setSafetyRule] = useState<"80" | "raw">(initialData.safetyMode);
+  const [towType, setTowType] = useState<"all" | TowTypeKey>(initialTowType);
+  const [bodyStyle, setBodyStyle] = useState<"all" | VehicleBodyStyle>(initialBodyStyle);
+  const [drivetrain, setDrivetrain] = useState<string>("all");
+  const [make, setMake] = useState<string>(initialMake);
+  const [minYear, setMinYear] = useState<string>("");
+  const [maxYear, setMaxYear] = useState<string>("");
+  const [sort, setSort] = useState<ReverseSortKey>("capacity_desc");
+  const [activeSortCol, setActiveSortCol] = useState<SortColumn>("maxTow");
+  const [sortDir, setSortDir] = useState<"ascending" | "descending">("descending");
+  const [page, setPage] = useState<number>(initialData.page || 1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [pinningKey, setPinningKey] = useState<string | null>(null);
+
+  const isFirstRender = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const runQuery = useCallback(
+    async (overrides?: Partial<{
+      trailerWeight: number;
+      safetyRule: "80" | "raw";
+      towType: "all" | TowTypeKey;
+      bodyStyle: "all" | VehicleBodyStyle;
+      drivetrain: string;
+      make: string;
+      minYear: string;
+      maxYear: string;
+      sort: ReverseSortKey;
+      page: number;
+    }>) => {
+      const qWeight = overrides?.trailerWeight ?? trailerWeight;
+      const qSafety = overrides?.safetyRule ?? safetyRule;
+      const qTow = overrides?.towType ?? towType;
+      const qBody = overrides?.bodyStyle ?? bodyStyle;
+      const qDrive = overrides?.drivetrain ?? drivetrain;
+      const qMake = overrides?.make ?? make;
+      const qMinY = overrides?.minYear ?? minYear;
+      const qMaxY = overrides?.maxYear ?? maxYear;
+      const qSort = overrides?.sort ?? sort;
+      const qPage = overrides?.page ?? page;
+
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      setIsLoading(true);
+
+      const sp = new URLSearchParams({
+        trailerWeight: String(qWeight),
+        safetyRule: qSafety,
+        towType: qTow,
+        bodyStyle: qBody,
+        drivetrain: qDrive,
+        sort: qSort,
+        page: String(qPage),
+        limit: "25",
+      });
+      if (qMake) sp.set("make", qMake);
+      if (/^\d{4}$/.test(qMinY)) sp.set("minYear", qMinY);
+      if (/^\d{4}$/.test(qMaxY)) sp.set("maxYear", qMaxY);
+
+      try {
+        const res = await fetch(`/api/towing/search?${sp.toString()}`, { signal: ctrl.signal });
+        if (!res.ok) return;
+        const json = (await res.json()) as ReverseSearchOutput;
+        setData(json);
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("Reverse lookup fetch failed:", err);
+        }
+      } finally {
+        if (!ctrl.signal.aborted) setIsLoading(false);
+      }
+    },
+    [trailerWeight, safetyRule, towType, bodyStyle, drivetrain, make, minYear, maxYear, sort, page]
+  );
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    runQuery();
+  }, [trailerWeight, safetyRule, towType, bodyStyle, drivetrain, make, minYear, maxYear, sort, page, runQuery]);
+
+  const applyWeightSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = Math.min(38000, Math.max(500, Math.round(Number(weightInput) || 5000)));
+    setWeightInput(String(parsed));
+    setTrailerWeight(parsed);
+    setPage(1);
+    if (syncRouteOnWeightChange) {
+      router.replace(towCapacityPath(parsed), { scroll: false });
+    }
+  };
+
+  const handleSelectPreset = (lbs: number) => {
+    setWeightInput(String(lbs));
+    setTrailerWeight(lbs);
+    setPage(1);
+    if (syncRouteOnWeightChange) {
+      router.replace(towCapacityPath(lbs), { scroll: false });
+    }
+  };
+
+  const handleSortColumn = (col: SortColumn, label: string) => {
+    let nextDir: "ascending" | "descending" = "descending";
+    let nextSort: ReverseSortKey = "capacity_desc";
+
+    if (col === "maxTow") {
+      nextDir = activeSortCol === "maxTow" && sortDir === "descending" ? "ascending" : "descending";
+      nextSort = nextDir === "descending" ? "capacity_desc" : "capacity_asc";
+    } else if (col === "headroom") {
+      nextDir = "ascending";
+      nextSort = "headroom_best";
+    } else if (col === "years") {
+      nextDir = "descending";
+      nextSort = "year_desc";
+    } else if (col === "vehicle") {
+      nextDir = "ascending";
+      nextSort = "name_asc";
+    }
+
+    setActiveSortCol(col);
+    setSortDir(nextDir);
+    setSort(nextSort);
+    setPage(1);
+    setStatusMessage(
+      t("rev.sortedStatus", {
+        col: label,
+        dir: nextDir,
+        count: data.results.length,
+      })
+    );
+  };
+
+  const handleReset = () => {
+    setTowType("all");
+    setBodyStyle("all");
+    setDrivetrain("all");
+    setMake("");
+    setMinYear("");
+    setMaxYear("");
+    setSafetyRule("80");
+    setSort("capacity_desc");
+    setActiveSortCol("maxTow");
+    setSortDir("descending");
+    setPage(1);
+  };
+
+  const handlePinCompare = async (row: ReverseSearchMatch) => {
+    const key = `${row.makeSlug}-${row.modelSlug}-${row.year}`;
+    setPinningKey(key);
+    try {
+      const fetched = await fetchingVehicle({
+        Year: row.year,
+        Make: row.make,
+        Model: row.model,
+        Trim: [],
+      });
+      if (fetched?.[0]) {
+        addToCompare(fetched[0]);
+      } else {
+        const fallback: Vehicles = {
+          Year: row.year,
+          Make: row.make,
+          Model: row.model,
+          Trim: [
+            {
+              TrimName: "Top Qualifying Config",
+              "Max Towing Capacity": row.maxCapacity,
+              Drivetrain: row.drivetrains[0] || "Standard",
+            },
+          ],
+        };
+        addToCompare(fallback);
+      }
+    } finally {
+      setPinningKey(null);
+    }
+  };
+
+  const highestCap = data.results.reduce((m, r) => Math.max(m, r.maxCapacity), 0);
+
+  return (
+    <div className="space-y-6">
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiRequired")}</p>
+          <p className="text-2xl sm:text-3xl font-black text-accent mt-1">
+            {data.requiredCapacityLbs.toLocaleString()} <span className="text-sm font-semibold text-ink-muted">lbs</span>
+          </p>
+        </div>
+        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiMatches")}</p>
+          <p className="text-2xl sm:text-3xl font-black text-ink mt-1">{data.totalMatches.toLocaleString()}</p>
+        </div>
+        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiHighest")}</p>
+          <p className="text-2xl sm:text-3xl font-black text-ink mt-1">
+            {highestCap > 0 ? `${highestCap.toLocaleString()} ` : "—"}
+            {highestCap > 0 && <span className="text-sm font-semibold text-ink-muted">lbs</span>}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiMode")}</p>
+          <p className="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1.5">
+            {data.safetyMode === "80" ? t("rev.mode80") : t("rev.modeRaw")}
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Panel */}
+      <section className="rounded-2xl bg-surface border border-edge shadow-md p-4 sm:p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <form onSubmit={applyWeightSubmit} className="flex flex-wrap items-end gap-2.5">
+            <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+              <span>{t("rev.filterWeight")}</span>
+              <input
+                type="number"
+                min={500}
+                max={38000}
+                step={100}
+                value={weightInput}
+                onChange={(e) => setWeightInput(e.target.value)}
+                className="w-40 rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+            </label>
+            <Button
+              type="submit"
+              color="primary"
+              radius="full"
+              size="sm"
+              className="h-10 px-5 font-bold bg-accent text-white"
+            >
+              {t("trailerTab.submit")}
+            </Button>
+          </form>
+
+          {/* 80% Safe Rule vs Raw Max Segmented Control */}
+          <div
+            role="group"
+            aria-label={t("rev.kpiMode")}
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-surface-raised border border-edge-strong"
+          >
+            <button
+              type="button"
+              aria-pressed={safetyRule === "80"}
+              onClick={() => {
+                setSafetyRule("80");
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                safetyRule === "80"
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {t("trailerTab.safeToggle")}
+            </button>
+            <button
+              type="button"
+              aria-pressed={safetyRule === "raw"}
+              onClick={() => {
+                setSafetyRule("raw");
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                safetyRule === "raw"
+                  ? "bg-orange-600 text-white shadow-sm"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              {t("trailerTab.rawToggle")}
+            </button>
+          </div>
+        </div>
+
+        {/* Preset Trailer Weight Pills */}
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.presetsTitle")}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {POPULAR_CAPACITY_TIERS.map((lbs) => (
+              <button
+                key={lbs}
+                type="button"
+                onClick={() => handleSelectPreset(lbs)}
+                className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                  trailerWeight === lbs
+                    ? "bg-teal-600 text-white border-teal-600"
+                    : "bg-surface-raised text-ink-muted border-edge hover:border-accent hover:text-ink"
+                }`}
+              >
+                {lbs.toLocaleString()} lbs
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Body Style & Tow Type Pill Rows */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 border-t border-edge">
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-ink-muted">{t("rev.filterBody")}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {BODY_STYLES.map((bs) => (
+                <button
+                  key={bs}
+                  type="button"
+                  aria-pressed={bodyStyle === bs}
+                  onClick={() => {
+                    setBodyStyle(bs);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    bodyStyle === bs
+                      ? "bg-teal-50 dark:bg-teal-950/70 text-accent border-accent"
+                      : "bg-surface-raised text-ink-muted border-edge hover:text-ink"
+                  }`}
+                >
+                  {t(`rev.body.${bs}` as MessageKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-ink-muted">{t("rev.filterTowType")}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {TOW_TYPES.map((tt) => (
+                <button
+                  key={tt}
+                  type="button"
+                  aria-pressed={towType === tt}
+                  onClick={() => {
+                    setTowType(tt);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    towType === tt
+                      ? "bg-teal-50 dark:bg-teal-950/70 text-accent border-accent"
+                      : "bg-surface-raised text-ink-muted border-edge hover:text-ink"
+                  }`}
+                >
+                  {t(`rev.tow.${tt}` as MessageKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Secondary Selectors: Make, Drivetrain, Year Range, Reset */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <span>{t("rev.filterMake")}</span>
+            <select
+              value={make}
+              onChange={(e) => {
+                setMake(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              <option value="">{t("rev.filterAll")}</option>
+              {data.facets.makes.map((mk) => (
+                <option key={mk} value={mk}>
+                  {mk}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <span>{t("rev.filterDrive")}</span>
+            <select
+              value={drivetrain}
+              onChange={(e) => {
+                setDrivetrain(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+            >
+              {DRIVETRAINS.map((dt) => (
+                <option key={dt} value={dt}>
+                  {dt === "all" ? t("rev.filterAll") : dt}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <span>{t("rev.filterYearMin")}</span>
+            <input
+              type="number"
+              min={1999}
+              max={2027}
+              placeholder="2000"
+              value={minYear}
+              onChange={(e) => {
+                setMinYear(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+            <span>{t("rev.filterYearMax")}</span>
+            <input
+              type="number"
+              min={1999}
+              max={2027}
+              placeholder="2027"
+              value={maxYear}
+              onChange={(e) => {
+                setMaxYear(e.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </label>
+
+          <Button
+            type="button"
+            variant="flat"
+            size="sm"
+            radius="full"
+            onPress={handleReset}
+            className="h-10 font-semibold text-ink-muted hover:text-ink bg-surface-raised border border-edge"
+          >
+            {t("rev.resetFilters")}
+          </Button>
+        </div>
+      </section>
+
+      {/* Accessible Sort Announcement Region */}
+      <div role="status" className="sr-only">
+        {statusMessage}
+      </div>
+
+      {/* Results Table (Responsive Container-Query + Accessible Sort Headers) */}
+      <div className="relative rounded-2xl bg-surface border border-edge shadow-md overflow-hidden">
+        {isLoading && (
+          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20">
+            <Loading size="sm" label={t("select.loadingCatalog")} />
+          </div>
+        )}
+        {data.results.length === 0 ? (
+          <div className="p-8 text-center space-y-3">
+            <p className="text-sm text-ink-muted max-w-xl mx-auto">{t("rev.noMatches")}</p>
+            <Button size="sm" radius="full" variant="flat" onPress={handleReset}>
+              {t("rev.resetFilters")}
+            </Button>
+          </div>
+        ) : (
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby={captionId}
+            className={`tw-table-wrapper transition-opacity ${isLoading ? "opacity-60" : "opacity-100"}`}
+          >
+            <table className="tw-responsive-table tw-stack-mobile text-sm">
+              <caption id={captionId} className="sr-only">
+                {t("rev.tableCaption", { lbs: data.trailerWeight.toLocaleString() })}
+              </caption>
+              <thead className="bg-surface-raised border-b border-edge text-xs uppercase tracking-wider text-ink-subtle font-bold">
+                <tr>
+                  <th
+                    scope="col"
+                    aria-sort={activeSortCol === "vehicle" ? sortDir : undefined}
+                    className="border-b border-edge"
+                  >
+                    <button
+                      type="button"
+                      {...({ "aria-description": "Sortable" } as Record<string, string>)}
+                      onClick={() => handleSortColumn("vehicle", t("rev.col.vehicle"))}
+                    >
+                      {t("rev.col.vehicle")}
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    aria-sort={activeSortCol === "years" ? sortDir : undefined}
+                    className="border-b border-edge"
+                  >
+                    <button
+                      type="button"
+                      {...({ "aria-description": "Sortable" } as Record<string, string>)}
+                      onClick={() => handleSortColumn("years", t("rev.col.years"))}
+                    >
+                      {t("rev.col.years")}
+                    </button>
+                  </th>
+                  <th
+                    scope="col"
+                    aria-sort={activeSortCol === "maxTow" ? sortDir : undefined}
+                    className="border-b border-edge"
+                  >
+                    <button
+                      type="button"
+                      {...({ "aria-description": "Sortable" } as Record<string, string>)}
+                      onClick={() => handleSortColumn("maxTow", t("rev.col.maxTow"))}
+                    >
+                      {t("rev.col.maxTow")}
+                    </button>
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-left border-b border-edge">
+                    {t("rev.col.safe80")}
+                  </th>
+                  <th
+                    scope="col"
+                    aria-sort={activeSortCol === "headroom" ? sortDir : undefined}
+                    className="border-b border-edge"
+                  >
+                    <button
+                      type="button"
+                      {...({ "aria-description": "Sortable" } as Record<string, string>)}
+                      onClick={() => handleSortColumn("headroom", t("rev.col.headroom"))}
+                    >
+                      {t("rev.col.headroom")}
+                    </button>
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-left border-b border-edge">
+                    {t("rev.col.trims")}
+                  </th>
+                  <th scope="col" className="px-3 py-2.5 text-right border-b border-edge">
+                    {t("rev.col.actions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-edge/80">
+                {data.results.map((row) => {
+                  const rowKey = `${row.makeSlug}-${row.modelSlug}-${row.year}`;
+                  const yearLabel =
+                    row.minYear === row.maxYear
+                      ? String(row.year)
+                      : `${row.minYear}–${row.maxYear}`;
+                  return (
+                    <tr key={rowKey} className="hover:bg-surface-raised/60 transition-colors">
+                      <th scope="row" className="px-3 py-3 text-left font-bold text-ink">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Link
+                            href={modelPagePath(row.make, row.model)}
+                            className="hover:text-accent hover:underline transition-colors"
+                          >
+                            {row.make} {row.model}
+                          </Link>
+                          {row.isEv && (
+                            <Chip size="sm" color="secondary" variant="flat" className="h-5 text-[10px] font-bold">
+                              EV
+                            </Chip>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {row.towTypes.map((tt) => (
+                            <span
+                              key={tt}
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-raised border border-edge text-ink-subtle"
+                            >
+                              {t(`rev.tow.${tt}` as MessageKey)}
+                            </span>
+                          ))}
+                        </div>
+                      </th>
+                      <td data-label={t("rev.col.years")} className="px-3 py-3 text-ink-muted whitespace-nowrap">
+                        {yearLabel}
+                      </td>
+                      <td data-label={t("rev.col.maxTow")} className="px-3 py-3 font-extrabold text-ink whitespace-nowrap">
+                        {row.minCapacity !== row.maxCapacity
+                          ? `${row.minCapacity.toLocaleString()}–${row.maxCapacity.toLocaleString()} lbs`
+                          : `${row.maxCapacity.toLocaleString()} lbs`}
+                      </td>
+                      <td
+                        data-label={t("rev.col.safe80")}
+                        className="px-3 py-3 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap"
+                      >
+                        {row.safe80Capacity.toLocaleString()} lbs
+                      </td>
+                      <td data-label={t("rev.col.headroom")} className="px-3 py-3 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                          +{Math.max(0, row.headroomLbs).toLocaleString()} lbs
+                        </span>
+                      </td>
+                      <td data-label={t("rev.col.trims")} className="px-3 py-3 text-xs text-ink-muted whitespace-nowrap">
+                        {row.allTrimsQualify
+                          ? t("rev.allTrims")
+                          : t("rev.selectTrims", { q: row.qualifyingTrims, t: row.totalTrims })}
+                      </td>
+                      <td data-label={t("rev.col.actions")} className="px-3 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link
+                            href={row.detailPath}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-accent text-white hover:opacity-90 transition-opacity"
+                          >
+                            <span>{t("rev.openAdvisor")}</span>
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={pinningKey === rowKey}
+                            onClick={() => handlePinCompare(row)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-surface-raised border border-edge-strong text-ink hover:border-accent transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <TowIcon name="scale" size={13} />
+                            <span>{t("rev.pinCompare")}</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Pagination Footer */}
+        {data.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-edge bg-surface-raised/40 text-xs">
+            <span className="text-ink-muted font-semibold">
+              {t("rev.pageOf", { page: data.page, total: data.totalPages })}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                radius="full"
+                variant="flat"
+                isDisabled={data.page <= 1 || isLoading}
+                onPress={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                {t("rev.prev")}
+              </Button>
+              <Button
+                size="sm"
+                radius="full"
+                variant="flat"
+                isDisabled={data.page >= data.totalPages || isLoading}
+                onPress={() => setPage((p) => Math.min(data.totalPages, p + 1))}
+              >
+                {t("rev.next")}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

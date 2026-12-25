@@ -47,3 +47,20 @@ export const VisionSchema = z.object({
     .transform((s) => s.replace(/[^\w\s.\-/]/g, "").trim().slice(0, 80)),
 });
 export type VisionScanMode = z.infer<typeof VisionSchema>["mode"];
+
+export const ReverseSearchSchema = z.object({
+  trailerWeight: z.coerce.number().finite().min(500, "Trailer weight must be at least 500 lbs").max(38000, "Trailer weight cannot exceed 38,000 lbs"),
+  safetyRule: z.enum(["80", "raw"]).default("80"),
+  towType: z.enum(["all", "conventional", "weight_distributing", "fifth_wheel", "gooseneck"]).default("all"),
+  bodyStyle: z.enum(["all", "truck", "suv", "compact", "van", "ev"]).default("all"),
+  drivetrain: z.enum(["all", "4WD", "AWD", "RWD", "FWD", "2WD"]).default("all"),
+  make: str(60).optional(),
+  minYear: z.coerce.number().int().min(1990).max(2040).optional(),
+  maxYear: z.coerce.number().int().min(1990).max(2040).optional(),
+  sort: z.enum(["capacity_desc", "capacity_asc", "headroom_best", "year_desc", "name_asc"]).default("capacity_desc"),
+  groupBy: z.enum(["model", "year"]).default("model"),
+  page: z.coerce.number().int().min(1).max(500).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type ReverseSearchInput = z.infer<typeof ReverseSearchSchema>;
+

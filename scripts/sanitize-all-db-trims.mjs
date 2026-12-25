@@ -6,6 +6,17 @@ import path from "path";
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
+const MAKE_NAME_FIXES = new Map([
+  ["infinity", "Infiniti"],
+  ["porche", "Porsche"],
+  ["volkswagon", "Volkswagen"],
+  ["kia", "Kia"],
+  ["mercedes benz", "Mercedes-Benz"],
+  ["mercedes-benz", "Mercedes-Benz"],
+  ["ram", "RAM"],
+  ["daimler chrysler", "Chrysler"],
+]);
+
 const MODEL_NAME_FIXES = new Map([
   ["epress 3500", "Express 3500"],
   ["yukom", "Yukon"],
@@ -16,13 +27,28 @@ const MODEL_NAME_FIXES = new Map([
   ["cx9", "CX-9"],
   ["cx-5 (turbo", "CX-5 (Turbo)"],
   ["crosstrek (plug-in", "Crosstrek (Plug-In Hybrid)"],
+  ["sorrento", "Sorento"],
+  ["eurovan", "Eurovan"],
+  ["pvavan/grand", "Grand Caravan"],
+  ["trailblazer", "TrailBlazer"],
 ]);
 
 /**
- * Normalizes malformed scraped/DB model names (stray quotes, unbalanced parens, typos).
+ * Normalizes manufacturer names to TowWise canonical casing.
+ */
+export function normalizeMakeName(make) {
+  const clean = String(make || "").trim();
+  return MAKE_NAME_FIXES.get(clean.toLowerCase()) || clean;
+}
+
+/**
+ * Normalizes malformed catalog/DB model names (stray quotes, unbalanced parens, typos).
  */
 export function normalizeModelName(model) {
   let clean = String(model || "").trim().replace(/^["'`]+|["'`]+$/g, "").trim();
+  clean = clean
+    .replace(/\bAvalanche\s+150[1-9]\b/i, "Avalanche 1500")
+    .replace(/\bAvalanche\s+250[1-9]\b/i, "Avalanche 2500");
   const key = clean.toLowerCase();
   if (MODEL_NAME_FIXES.has(key)) {
     return MODEL_NAME_FIXES.get(key);
@@ -36,7 +62,42 @@ export function normalizeModelName(model) {
 }
 
 /**
- * Cleans common scraper typography/spacing artifacts inside a trim record and ensures TrimName <= 200 chars.
+ * Extracts structured TowType and AxleRatio fields from trim metadata or Notes text.
+ */
+export function extractStructuredTrimMeta(trim) {
+  const notes = String(trim?.Notes || "");
+  let towType = typeof trim?.TowType === "string" && trim.TowType.trim() ? trim.TowType.trim() : "";
+  if (!towType) {
+    const m = notes.match(/Tow Type:\s*([^;]+)/i);
+    if (m) towType = m[1].trim();
+  }
+  const ttLow = towType.toLowerCase();
+  if (ttLow.includes("gooseneck")) towType = "Gooseneck";
+  else if (ttLow.includes("fifth") || ttLow.includes("5th")) towType = "Fifth Wheel";
+  else if (ttLow.includes("weight distributing")) towType = "Bumper Pull - Weight Distributing";
+  else towType = "Bumper Pull - Weight Carrying";
+
+  let axleRatio = typeof trim?.AxleRatio === "string" && trim.AxleRatio.trim() ? trim.AxleRatio.trim() : "";
+  if (!axleRatio) {
+    const m =
+      notes.match(/Axle Ratio:\s*([^;]+)/i) ||
+      `${trim?.TrimName || ""} ${notes}`.match(/\b([234][.,]\d{2})\s*(?:rear\s+)?axle\b/i);
+    if (m) axleRatio = m[1].trim();
+  }
+  if (axleRatio) {
+    axleRatio = axleRatio.replace(/(\d),(\d{2})\b/g, "$1.$2");
+    const numMatch = axleRatio.match(/\b(\d\.\d{1,2})\b/);
+    axleRatio = numMatch ? numMatch[1] : axleRatio;
+  }
+
+  return {
+    TowType: towType,
+    ...(axleRatio ? { AxleRatio: axleRatio } : {}),
+  };
+}
+
+/**
+ * Cleans common catalog typography/spacing artifacts inside a trim record and ensures TrimName <= 200 chars.
  */
 export function sanitizeTrimRecord(trim, make, model) {
   const cleanStr = (val) =>
@@ -46,6 +107,7 @@ export function sanitizeTrimRecord(trim, make, model) {
       .replace(/\bTransit50\b/gi, "Transit 150")
       .replace(/\bTransit(\d{3})\b/gi, "Transit $1")
       .replace(/([a-z])(\d+\.\d+L)\b/g, "$1 $2")
+      .replace(/(Axle Ratio:\s*\d+),(\d{2})\b/gi, "$1.$2")
       .replace(/\s{2,}/g, " ")
       .trim();
 
@@ -67,11 +129,14 @@ export function sanitizeTrimRecord(trim, make, model) {
     trimName = trimName.slice(0, 197).trimEnd() + "...";
   }
 
+  const structured = extractStructuredTrimMeta({ ...trim, TrimName: trimName, Notes: notes });
+
   return {
     ...trim,
     TrimName: trimName,
     Engine: engine,
     Notes: notes,
+    ...structured,
   };
 }
 

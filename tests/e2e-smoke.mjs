@@ -162,8 +162,46 @@ try {
   assert.ok((await robotsRes.text()).includes("Sitemap:"));
   const sitemapRes = await fetch(`${BASE}/sitemap.xml`);
   assert.equal(sitemapRes.status, 200);
-  assert.ok((await sitemapRes.text()).includes("https://tow-wise.vercel.app"));
-  console.log("   ✓ CSP, COOP, CORP headers, og:image URL, /robots.txt & /sitemap.xml verified");
+  const sitemapXml = await sitemapRes.text();
+  assert.ok(sitemapXml.includes("https://tow-wise.vercel.app"));
+  assert.ok(sitemapXml.includes("/vehicles/ford/f-150/"), "Expected /vehicles/ford/f-150/ in /sitemap.xml");
+  assert.ok(sitemapXml.includes("/tow-capacity/5000"), "Expected /tow-capacity/5000 in /sitemap.xml");
+  assert.ok(sitemapXml.includes("/compare/ford-f-150-vs-toyota-tundra"), "Expected popular compare route in /sitemap.xml");
+  console.log("   ✓ CSP, COOP, CORP headers, og:image URL, /robots.txt & dynamic /sitemap.xml verified");
+
+  // v4.5 Reverse lookup API & programmatic SEO HTTP checks
+  const revRes = await fetch(`${BASE}/api/towing/search?trailerWeight=6000&safetyRule=80`);
+  assert.equal(revRes.status, 200, `Expected 200 on /api/towing/search, got ${revRes.status}`);
+  const revJson = await revRes.json();
+  assert.equal(revJson.requiredCapacityLbs, 7500);
+  assert.equal(revJson.safetyMode, "80");
+  assert.ok(revJson.totalMatches > 0 && revJson.results.every((r) => r.maxCapacity >= 7500));
+
+  const badRevRes = await fetch(`${BASE}/api/towing/search?trailerWeight=100`);
+  assert.equal(badRevRes.status, 400);
+
+  for (const seoPath of [
+    "/vehicles",
+    "/vehicles/ford",
+    "/vehicles/ford/f-150",
+    "/vehicles/ford/f-150/2025",
+    "/tow-capacity",
+    "/tow-capacity/5000",
+    "/compare",
+    "/compare/ford-f-150-vs-toyota-tundra",
+  ]) {
+    const r = await fetch(`${BASE}${seoPath}`);
+    assert.equal(r.status, 200, `Expected 200 on ${seoPath}, got ${r.status}`);
+    const html = await r.text();
+    assert.ok(!/\bscrap(?:e|ed|er|ing)\b/i.test(html), `Unexpected raw provenance string on ${seoPath}`);
+    assert.ok(html.includes("BreadcrumbList"), `Expected BreadcrumbList JSON-LD on ${seoPath}`);
+  }
+
+  const unreleasedRes = await fetch(`${BASE}/vehicles/ford/maverick/2018`);
+  assert.equal(unreleasedRes.status, 404, `Expected 404 for unreleased 2018 Maverick, got ${unreleasedRes.status}`);
+  const fakeRes = await fetch(`${BASE}/vehicles/nonexistent/model/2025`);
+  assert.equal(fakeRes.status, 404, `Expected 404 for unknown vehicle route, got ${fakeRes.status}`);
+  console.log("   ✓ v4.5 /api/towing/search, /vehicles/**, /tow-capacity/**, /compare/** & 404 guards verified");
 
   const getContact = await fetch(`${BASE}/api/contact`);
   assert.equal(getContact.status, 405, `Expected 405 on GET /api/contact, got ${getContact.status}`);
@@ -618,6 +656,75 @@ try {
     assert.equal(runtimeErrors().length, 0, `Runtime exceptions: ${runtimeErrors().join("; ")}`);
     assert.equal(cspViolations().length, 0, `CSP violations: ${cspViolations().join("; ")}`);
     console.log("   ✓ /guides loaded in ES with synced -es.mp4 video, 0 runtime exceptions & 0 CSP violations");
+
+    // v4.5 Headless Chromium checks: SEO title preservation after hydration + 390px zero overflow
+    await cdp.send("Page.navigate", { url: `${BASE}/vehicles/ford/f-150/2025?trailerWeight=6500` });
+    const vehPage = await waitFor(
+      () =>
+        cdp.eval(`(() => {
+          const title = document.title || '';
+          const text = document.body?.innerText || '';
+          const ok = title.includes('2025 Ford F-150') && text.includes('2025 Ford F-150');
+          return ok ? { title } : false;
+        })()`),
+      10_000,
+      200,
+      "/vehicles/ford/f-150/2025 hydrated with preserved SEO title"
+    );
+    assert.ok(vehPage.title.includes("2025 Ford F-150"), `Expected preserved SEO title, got: ${vehPage.title}`);
+
+    await cdp.send("Page.navigate", { url: `${BASE}/tow-capacity/5000` });
+    await waitFor(
+      () =>
+        cdp.eval(`(() => {
+          const t = document.title || '';
+          const rows = document.querySelectorAll('table tbody tr').length;
+          return t.includes('5,000') && rows > 0 ? { rows, title: t } : false;
+        })()`),
+      10_000,
+      200,
+      "/tow-capacity/5000 rendered matches"
+    );
+
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true,
+    });
+    await new Promise((r) => setTimeout(r, 250));
+    const revOverflow = await cdp.eval(`({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    })`);
+    assert.ok(
+      revOverflow.scrollWidth <= revOverflow.innerWidth,
+      `Expected 0px overflow on /tow-capacity/5000 at 390px, got ${revOverflow.scrollWidth} > ${revOverflow.innerWidth}`
+    );
+
+    await cdp.send("Page.navigate", { url: `${BASE}/compare/ford-f-150-vs-toyota-tundra` });
+    await waitFor(
+      () =>
+        cdp.eval(`(() => {
+          const text = document.body?.innerText || '';
+          return text.includes('Ford F-150') && text.includes('Toyota Tundra') ? true : false;
+        })()`),
+      10_000,
+      200,
+      "/compare/ford-f-150-vs-toyota-tundra rendered both vehicles"
+    );
+    await new Promise((r) => setTimeout(r, 250));
+    const cmpOverflow = await cdp.eval(`({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    })`);
+    assert.ok(
+      cmpOverflow.scrollWidth <= cmpOverflow.innerWidth,
+      `Expected 0px overflow on /compare/[slug] at 390px, got ${cmpOverflow.scrollWidth} > ${cmpOverflow.innerWidth}`
+    );
+    assert.equal(runtimeErrors().length, 0, `Runtime exceptions on v4.5 pages: ${runtimeErrors().join("; ")}`);
+    assert.equal(cspViolations().length, 0, `CSP violations on v4.5 pages: ${cspViolations().join("; ")}`);
+    console.log("   ✓ v4.5 Chromium E2E: SEO titles preserved, /tow-capacity & /compare 0px mobile overflow, 0 errors");
 
     ws.close();
   }

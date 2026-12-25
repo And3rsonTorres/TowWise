@@ -1,8 +1,10 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, Chip } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
 import { getHitchClass, estimateVehiclePayload } from "@/app/lib/utils/TowCalculations";
+import { comparePagePath } from "@/app/lib/utils/VehicleSlugs";
 import { DARK_MODAL_CLASSES } from "../primitives/TelemetryPrimitives";
 import { TowIcon } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
@@ -101,8 +103,18 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
           </div>
         </ModalBody>
 
-        <ModalFooter>
-          <Button color="primary" onPress={onClose} size="sm">{t("cmp.close")}</Button>
+        <ModalFooter className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href={comparePagePath(
+              vehicles.map((v) => ({ make: v.Make, model: v.Model, year: v.Year }))
+            )}
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-accent text-white hover:opacity-90 transition-opacity"
+          >
+            <span>{t("cmpPage.openFullPage")}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Button color="primary" variant="flat" onPress={onClose} size="sm">{t("cmp.close")}</Button>
         </ModalFooter>
       </ModalContent>
     </Modal>

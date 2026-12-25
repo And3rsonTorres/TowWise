@@ -37,6 +37,7 @@ interface TrailerAdvisorProps {
   maxTowingCapacity: number;
   vehicleName: string;
   scannedPayloadLbs?: number;
+  initialTrailerWeight?: number;
   onTrailerWeightChange?: (lbs: number) => void;
 }
 
@@ -66,11 +67,15 @@ export default function TrailerAdvisor({
   maxTowingCapacity,
   vehicleName,
   scannedPayloadLbs,
+  initialTrailerWeight,
   onTrailerWeightChange,
 }: TrailerAdvisorProps) {
   const { t } = useLocale();
   const [activeTab, setActiveTab] = useState("compatibility");
-  const defaultTrailerWeight = Math.round(maxTowingCapacity * 0.7);
+  const defaultTrailerWeight =
+    initialTrailerWeight && initialTrailerWeight > 0
+      ? Math.round(initialTrailerWeight)
+      : Math.round(maxTowingCapacity * 0.7);
   const estimatedPayload = useMemo(() => estimateVehiclePayload(vehicleName, maxTowingCapacity), [vehicleName, maxTowingCapacity]);
   const defaultMaxPayload = scannedPayloadLbs && scannedPayloadLbs > 0 ? scannedPayloadLbs : estimatedPayload;
   const [trailerWeightOverride, setTrailerWeightOverride] = useState<{ base: number; value: number } | null>(null);

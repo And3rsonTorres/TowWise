@@ -1,8 +1,9 @@
 "use client";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { Input, Card, CardBody, Chip, Button, Spinner } from "@heroui/react";
+import { Input, Card, CardBody, Chip, Button } from "@heroui/react";
 import { Vehicles } from "@/app/lib/Types";
+import Loading from "./Loading";
 import { DARK_INPUT_CLASSES } from "../primitives/TelemetryPrimitives";
 import { TowIcon, type TowIconName } from "../primitives/TowIcons";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
@@ -242,7 +243,9 @@ export default function AutoCompleteSearch({
             {(query.trim().length >= 2 || selectedCategory !== "all") && !selectedVehicle && !isHydrating && (
               <div className="absolute top-full left-0 right-0 z-50 mt-1.5 bg-surface border border-edge-strong rounded-2xl shadow-lg overflow-hidden max-h-80 overflow-y-auto divide-y divide-edge">
                 {catalog === null ? (
-                  <div className="p-4 text-center text-sm text-ink-muted">{t("auto.loading")}</div>
+                  <div className="p-4 flex justify-center">
+                    <Loading size="sm" label={t("auto.loading")} />
+                  </div>
                 ) : !filteredVehicles.length ? (
                   <div className="p-4 text-center text-sm text-ink-muted">
                     {t("auto.empty", { q: query })}
@@ -305,9 +308,8 @@ export default function AutoCompleteSearch({
           </div>
 
           {isHydrating && (
-            <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 py-2 text-sm text-ink-muted font-medium">
-              <Spinner size="sm" color="primary" />
-              <span>{t("select.autoLoading", { vehicle: query })}</span>
+            <div className="flex justify-center py-2">
+              <Loading size="sm" label={t("select.autoLoading", { vehicle: query })} />
             </div>
           )}
         </CardBody>

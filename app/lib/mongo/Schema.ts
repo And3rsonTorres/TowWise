@@ -12,6 +12,8 @@ export const TrimSchema = new mongoose.Schema({
   Transmission: { type: String },
   Drivetrain: { type: String },
   "Max Towing Capacity": { type: Number, required: true },
+  TowType: { type: String },
+  AxleRatio: { type: String },
   Notes: { type: String },
 });
 
@@ -22,6 +24,9 @@ export const vehicleSchema = new mongoose.Schema({
   Trim: [TrimSchema],
 });
 vehicleSchema.index({ Year: 1, Make: 1, Model: 1 });
+vehicleSchema.index({ Make: 1, Model: 1, Year: -1 });
+vehicleSchema.index({ "Trim.Max Towing Capacity": -1, Year: -1 });
+vehicleSchema.index({ "Trim.TowType": 1, "Trim.Max Towing Capacity": -1 });
 
 export const contactSchema = new mongoose.Schema(
   {
