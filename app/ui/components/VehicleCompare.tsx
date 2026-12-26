@@ -109,7 +109,7 @@ export default function VehicleCompare({ isOpen, onClose, vehicles, onRemoveVehi
               vehicles.map((v) => ({ make: v.Make, model: v.Model, year: v.Year }))
             )}
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-accent text-white hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 transition-colors"
           >
             <span>{t("cmpPage.openFullPage")}</span>
             <span aria-hidden="true">→</span>

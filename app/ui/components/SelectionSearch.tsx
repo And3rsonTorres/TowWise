@@ -308,12 +308,13 @@ export default function SearchBySelection() {
             variant="solid"
             color="primary"
             size="md"
-            radius="full"
-            className="shadow-sm max-w-full"
+            className="shadow-sm w-full sm:w-auto max-w-full"
             classNames={{
-              base: "max-w-full",
-              tabList: "bg-surface border border-edge p-1 max-w-full flex-wrap sm:flex-nowrap justify-center",
-              tab: "px-2.5 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm",
+              base: "w-full sm:w-auto max-w-full",
+              tabList:
+                "bg-surface border border-edge p-1.5 sm:p-1 w-full sm:w-auto rounded-2xl sm:rounded-full grid grid-cols-2 sm:flex sm:flex-nowrap gap-1",
+              tab: "px-2.5 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm rounded-xl sm:rounded-full",
+              cursor: "rounded-xl sm:rounded-full",
               tabContent: "text-ink-muted group-data-[selected=true]:text-primary-foreground font-semibold",
             }}
           >

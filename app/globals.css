@@ -261,7 +261,7 @@
 
   .tw-responsive-table.tw-stack-mobile tbody tr {
     margin-block-end: 0.85rem;
-    border: 1px solid rgb(var(--tw-border));
+    border: 1px solid rgb(var(--tw-edge));
     border-radius: 1rem;
     padding: 0.85rem;
     background: rgb(var(--tw-surface));
@@ -270,7 +270,7 @@
   .tw-responsive-table.tw-stack-mobile tbody th {
     padding: 0 0 0.5rem;
     margin-block-end: 0.5rem;
-    border-bottom: 1px solid rgb(var(--tw-border));
+    border-bottom: 1px solid rgb(var(--tw-edge));
     font-weight: 700;
   }
 
@@ -640,5 +640,126 @@ progress.tw-loading-progress::-moz-progress-bar {
     border: 1px solid CanvasText;
   }
 }
+
+/* ==========================================================================
+ * Precision Automotive Instrument Hero Banner, Branded Select & Card Rules
+ * ========================================================================== */
+.tw-hero-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(var(--tw-surface));
+  border: 1px solid rgb(var(--tw-edge));
+  background-image:
+    linear-gradient(to right, rgb(var(--tw-ink-subtle) / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--tw-ink-subtle) / 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.tw-hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #0d9488 22%, #2dd4bf 50%, #0d9488 78%, transparent 100%);
+}
+
+/* Branded Select (modern-web-guidance `branded-select-styling`):
+ * Cross-browser custom SVG chevron fallback + progressive `appearance: base-select`
+ * top-layer picker styling in Chromium/Safari. */
+.tw-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 8l4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 1rem;
+  padding-inline-end: 2.25rem;
+}
+
+@supports (appearance: base-select) {
+  .tw-select,
+  .tw-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .tw-select {
+    background-image: none;
+    padding-inline-end: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tw-select::picker-icon {
+    color: rgb(var(--tw-ink-subtle));
+    transition: rotate 0.16s ease;
+  }
+
+  .tw-select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  .tw-select::picker(select) {
+    background-color: rgb(var(--tw-surface));
+    color: rgb(var(--tw-ink));
+    border: 1px solid rgb(var(--tw-edge-strong));
+    border-radius: 0.85rem;
+    padding: 0.35rem;
+    margin-block-start: 0.25rem;
+    box-shadow: 0 14px 36px rgb(2 6 23 / 0.28);
+  }
+
+  .tw-select option {
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.5rem;
+    color: rgb(var(--tw-ink));
+    cursor: pointer;
+  }
+
+  .tw-select option:hover,
+  .tw-select option:focus-visible {
+    background-color: rgb(var(--tw-surface-raised));
+  }
+
+  .tw-select option::checkmark {
+    color: rgb(var(--tw-accent));
+  }
+}
+
+/* Semantic Cards with Stretched Primary Link (modern-web-guidance `card`) */
+.tw-card {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tw-card:has(a.tw-card-link) {
+  position: relative;
+}
+
+.tw-card a.tw-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tw-card:has(a.tw-card-link) a:not(.tw-card-link),
+.tw-card:has(a.tw-card-link) button,
+.tw-card:has(a.tw-card-link) input,
+.tw-card:has(a.tw-card-link) select {
+  position: relative;
+  z-index: 1;
+}
+
+.tw-card a.tw-card-link:focus-visible {
+  outline: none;
+}
+
+.tw-card:has(a.tw-card-link:focus-visible) {
+  outline: 2px solid rgb(var(--tw-accent));
+  outline-offset: 2px;
+}
+
+.tw-card:has(a.tw-card-link:hover) {
+  border-color: rgb(var(--tw-accent));
+}
+
 
 

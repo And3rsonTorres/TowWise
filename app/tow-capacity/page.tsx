@@ -31,7 +31,12 @@ export default async function TowCapacityHubPage() {
           { label: "Tow Finder", href: "/tow-capacity" },
         ]}
       />
-      <TowCapacityHeader mode="hub" trailerWeight={5000} requiredCapacityLbs={initialData.requiredCapacityLbs} />
+      <TowCapacityHeader
+        mode="hub"
+        trailerWeight={5000}
+        requiredCapacityLbs={initialData.requiredCapacityLbs}
+        totalMatches={initialData.totalMatches}
+      />
       <ReverseTowFinder initialData={initialData} syncRouteOnWeightChange />
     </main>
   );

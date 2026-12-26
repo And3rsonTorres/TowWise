@@ -31,7 +31,7 @@ export default function NavBar() {
   useEffect(() => {
     const menu = menuRef.current;
     if (!menu || typeof window === "undefined") return;
-    const mq = window.matchMedia("(max-width: 639px)");
+    const mq = window.matchMedia("(max-width: 767px)");
 
     const syncPopoverMode = () => {
       // Per modern-web-guidance `navbar`, mutate via setAttribute/removeAttribute (not IDL property)
@@ -63,13 +63,13 @@ export default function NavBar() {
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
         <HomeIcon />
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <nav aria-label={t("nav.primaryLabel")} className="flex items-center">
             <button
               type="button"
               {...({ popovertarget: "site-nav-menu", popovertargetaction: "toggle" } as Record<string, string>)}
               aria-controls="site-nav-menu"
-              className="tw-nav-menu-btn sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink bg-surface-raised border border-edge-strong hover:border-accent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="tw-nav-menu-btn md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink bg-surface-raised border border-edge-strong hover:border-accent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5 shrink-0">
                 <path d="M3 6h14M3 10h14M3 14h14" strokeLinecap="round" />
@@ -80,7 +80,7 @@ export default function NavBar() {
             <ul
               ref={menuRef}
               id="site-nav-menu"
-              className="tw-nav-popover sm:flex sm:items-center sm:gap-1.5 max-sm:bg-surface max-sm:border max-sm:border-edge-strong max-sm:rounded-2xl max-sm:shadow-xl max-sm:p-2 max-sm:gap-1"
+              className="tw-nav-popover md:flex md:items-center md:gap-1 max-md:bg-surface max-md:border max-md:border-edge-strong max-md:rounded-2xl max-md:shadow-xl max-md:p-2 max-md:gap-1"
             >
               {NAV_LINKS.map((item) => {
                 const isActive =
@@ -94,9 +94,9 @@ export default function NavBar() {
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={closeMobileMenu}
-                      className={`inline-flex w-full sm:w-auto items-center px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
+                      className={`inline-flex w-full md:w-auto items-center px-3 py-2 md:py-1.5 rounded-xl md:rounded-full text-sm font-semibold transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas ${
                         isActive
-                          ? "bg-teal-50 dark:bg-teal-950/70 text-accent border border-accent"
+                          ? "bg-teal-500/10 dark:bg-teal-400/15 text-accent border border-teal-600/40 dark:border-teal-400/45"
                           : "text-ink-muted hover:text-ink hover:bg-surface-raised border border-transparent"
                       }`}
                     >
@@ -105,20 +105,30 @@ export default function NavBar() {
                   </li>
                 );
               })}
-              <li>
+              <li className="md:hidden">
                 <button
                   type="button"
                   onClick={() => {
                     closeMobileMenu();
                     openContactModal(null);
                   }}
-                  className="inline-flex w-full sm:w-auto items-center px-3.5 py-2 sm:py-1.5 rounded-xl sm:rounded-full text-sm font-semibold text-ink-muted hover:text-ink hover:bg-surface-raised border border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas cursor-pointer"
+                  className="inline-flex w-full items-center px-3 py-2 rounded-xl text-sm font-semibold text-ink-muted hover:text-ink hover:bg-surface-raised border border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
                 >
                   {t("nav.feedback")}
                 </button>
               </li>
             </ul>
           </nav>
+
+          <span aria-hidden="true" className="hidden md:block h-5 w-px bg-edge mx-0.5 shrink-0" />
+
+          <button
+            type="button"
+            onClick={() => openContactModal(null)}
+            className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink bg-surface-raised border border-edge hover:border-accent transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+          >
+            {t("nav.feedback")}
+          </button>
 
           <LanguageSwitcher />
           <ThemeSwitcher />

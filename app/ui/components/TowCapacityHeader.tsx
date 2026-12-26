@@ -2,34 +2,52 @@
 
 import React from "react";
 import { useLocale } from "@/app/lib/i18n";
+import { TelemetryPageHeader } from "../primitives/TelemetryControls";
 
 interface TowCapacityHeaderProps {
   mode: "hub" | "tier";
   trailerWeight: number;
   requiredCapacityLbs: number;
+  totalMatches?: number;
 }
 
 export default function TowCapacityHeader({
   mode,
   trailerWeight,
   requiredCapacityLbs,
+  totalMatches,
 }: TowCapacityHeaderProps) {
   const { t } = useLocale();
   const formattedWeight = trailerWeight.toLocaleString();
   const formattedReq = requiredCapacityLbs.toLocaleString();
 
   return (
-    <header className="space-y-2">
-      <p className="text-xs font-bold uppercase tracking-wider text-accent">{t("rev.eyebrow")}</p>
-      <h1 className="text-2xl sm:text-4xl font-black text-ink tracking-tight">
-        {mode === "hub" ? t("rev.hubTitle") : t("rev.tierTitle", { lbs: formattedWeight })}
-      </h1>
-      <p className="text-sm sm:text-base text-ink-muted max-w-3xl leading-relaxed">
-        {mode === "hub"
+    <TelemetryPageHeader
+      eyebrow={t("rev.eyebrow")}
+      title={mode === "hub" ? t("rev.hubTitle") : t("rev.tierTitle", { lbs: formattedWeight })}
+      subtitle={
+        mode === "hub"
           ? t("rev.hubSub")
-          : t("rev.tierSub80", { lbs: formattedWeight, req: formattedReq })}
-      </p>
-      <p className="text-xs text-ink-subtle font-medium">{t("discover.provenance")}</p>
-    </header>
+          : t("rev.tierSub80", { lbs: formattedWeight, req: formattedReq })
+      }
+      provenance={t("discover.provenance")}
+      kpis={[
+        {
+          label: t("rev.kpiRequired"),
+          value: formattedReq,
+          unit: "lbs",
+          tone: "accent",
+        },
+        ...(typeof totalMatches === "number"
+          ? [
+              {
+                label: t("rev.kpiMatches"),
+                value: totalMatches.toLocaleString(),
+                tone: "ink" as const,
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }

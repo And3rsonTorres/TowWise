@@ -92,7 +92,12 @@ export default async function TowCapacityTierPage({
           { label: `${weight.toLocaleString()} lbs`, href: `/tow-capacity/${weight}` },
         ]}
       />
-      <TowCapacityHeader mode="tier" trailerWeight={weight} requiredCapacityLbs={req80} />
+      <TowCapacityHeader
+        mode="tier"
+        trailerWeight={weight}
+        requiredCapacityLbs={req80}
+        totalMatches={initialData.totalMatches}
+      />
       <ReverseTowFinder initialData={initialData} syncRouteOnWeightChange />
     </main>
   );

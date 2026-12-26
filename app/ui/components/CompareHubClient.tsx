@@ -3,13 +3,18 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@heroui/react";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import {
   comparePagePath,
   POPULAR_COMPARISONS,
   type CompareSlugTarget,
 } from "@/app/lib/utils/VehicleSlugs";
+import { TowIcon, type TowIconName } from "../primitives/TowIcons";
+import {
+  PRIMARY_CTA_CLASS,
+  TelemetryPageHeader,
+  TelemetrySelect,
+} from "../primitives/TelemetryControls";
 
 export interface ComparePickerMake {
   make: string;
@@ -20,12 +25,15 @@ interface CompareHubClientProps {
   pickerMakes: ComparePickerMake[];
 }
 
-const CATEGORIES: ("half_ton" | "heavy_duty" | "midsize" | "suv" | "ev")[] = [
-  "half_ton",
-  "heavy_duty",
-  "midsize",
-  "suv",
-  "ev",
+const CATEGORIES: {
+  id: "half_ton" | "heavy_duty" | "midsize" | "suv" | "ev";
+  icon: TowIconName;
+}[] = [
+  { id: "half_ton", icon: "truck" },
+  { id: "heavy_duty", icon: "heavyTruck" },
+  { id: "midsize", icon: "truck" },
+  { id: "suv", icon: "suv" },
+  { id: "ev", icon: "bolt" },
 ];
 
 export default function CompareHubClient({ pickerMakes }: CompareHubClientProps) {
@@ -45,10 +53,7 @@ export default function CompareHubClient({ pickerMakes }: CompareHubClientProps)
   const [slot3Make, setSlot3Make] = useState("");
   const [slot3Model, setSlot3Model] = useState("");
 
-  const handleMakeChange = (
-    slot: 1 | 2 | 3,
-    nextMake: string
-  ) => {
+  const handleMakeChange = (slot: 1 | 2 | 3, nextMake: string) => {
     const nextModels = modelsByMake.get(nextMake) || [];
     const firstModel = nextModels[0] || "";
     if (slot === 1) {
@@ -73,58 +78,76 @@ export default function CompareHubClient({ pickerMakes }: CompareHubClientProps)
     router.push(comparePagePath(targets));
   };
 
+  const canSubmit = Boolean(slot1Make && slot1Model && slot2Make && slot2Model);
+
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-accent">{t("cmpPage.eyebrow")}</p>
-        <h1 className="text-2xl sm:text-4xl font-black text-ink tracking-tight">{t("cmpPage.hubTitle")}</h1>
-        <p className="text-sm sm:text-base text-ink-muted max-w-3xl leading-relaxed">{t("cmpPage.hubSub")}</p>
-      </header>
+      <TelemetryPageHeader
+        eyebrow={t("cmpPage.eyebrow")}
+        title={t("cmpPage.hubTitle")}
+        subtitle={t("cmpPage.hubSub")}
+        provenance={t("discover.provenance")}
+      />
 
       {/* Interactive 2-3 Vehicle Comparison Builder */}
       <form
         onSubmit={handleLaunch}
         className="rounded-2xl bg-surface border border-edge shadow-md p-5 sm:p-6 space-y-5"
       >
-        <h2 className="text-lg font-extrabold text-ink">{t("cmpPage.builderTitle")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-edge">
+          <h2 className="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+            <TowIcon name="scale" size={18} className="text-accent" />
+            <span>{t("cmpPage.builderTitle")}</span>
+          </h2>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
               slot: 1 as const,
+              num: "01",
               title: t("cmpPage.vehicleSlot", { n: 1 }),
               make: slot1Make,
               model: slot1Model,
               setModel: setSlot1Model,
-              optional: false,
             },
             {
               slot: 2 as const,
+              num: "02",
               title: t("cmpPage.vehicleSlot", { n: 2 }),
               make: slot2Make,
               model: slot2Model,
               setModel: setSlot2Model,
-              optional: false,
             },
             {
               slot: 3 as const,
+              num: "03",
               title: t("cmpPage.optionalSlot"),
               make: slot3Make,
               model: slot3Model,
               setModel: setSlot3Model,
-              optional: true,
             },
           ].map((cfg) => {
             const availModels = modelsByMake.get(cfg.make) || [];
             return (
-              <div key={cfg.slot} className="rounded-xl bg-surface-raised border border-edge p-4 space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-accent">{cfg.title}</p>
+              <div
+                key={cfg.slot}
+                className="rounded-xl bg-surface-deep border border-edge p-4 space-y-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-[11px] font-black text-accent bg-teal-500/10 border border-teal-600/30">
+                    {cfg.num}
+                  </span>
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    {cfg.title}
+                  </p>
+                </div>
                 <div className="space-y-2">
-                  <select
-                    aria-label={`${cfg.title} ${t("cmpPage.selectMake")}`}
+                  <TelemetrySelect
+                    name={`slot${cfg.slot}Make`}
+                    ariaLabel={`${cfg.title} ${t("cmpPage.selectMake")}`}
                     value={cfg.make}
-                    onChange={(e) => handleMakeChange(cfg.slot, e.target.value)}
-                    className="w-full rounded-xl bg-surface border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                    onChange={(val) => handleMakeChange(cfg.slot, val)}
                   >
                     <option value="">{t("cmpPage.selectMake")}</option>
                     {pickerMakes.map((pm) => (
@@ -132,14 +155,14 @@ export default function CompareHubClient({ pickerMakes }: CompareHubClientProps)
                         {pm.make}
                       </option>
                     ))}
-                  </select>
+                  </TelemetrySelect>
 
-                  <select
-                    aria-label={`${cfg.title} ${t("cmpPage.selectModel")}`}
+                  <TelemetrySelect
+                    name={`slot${cfg.slot}Model`}
+                    ariaLabel={`${cfg.title} ${t("cmpPage.selectModel")}`}
                     value={cfg.model}
                     disabled={!cfg.make}
-                    onChange={(e) => cfg.setModel(e.target.value)}
-                    className="w-full rounded-xl bg-surface border border-edge-strong px-3 py-2 text-sm text-ink disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent"
+                    onChange={(val) => cfg.setModel(val)}
                   >
                     <option value="">{t("cmpPage.selectModel")}</option>
                     {availModels.map((mdl) => (
@@ -147,49 +170,61 @@ export default function CompareHubClient({ pickerMakes }: CompareHubClientProps)
                         {mdl}
                       </option>
                     ))}
-                  </select>
+                  </TelemetrySelect>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="flex justify-end">
-          <Button
+        <div className="flex justify-center sm:justify-end">
+          <button
             type="submit"
-            color="primary"
-            radius="full"
-            isDisabled={!slot1Make || !slot1Model || !slot2Make || !slot2Model}
-            className="font-bold px-6 bg-accent text-white"
+            disabled={!canSubmit}
+            className={`h-11 px-6 rounded-full text-sm font-bold disabled:opacity-50 cursor-pointer ${PRIMARY_CTA_CLASS}`}
           >
             {t("cmpPage.launchBtn")} →
-          </Button>
+          </button>
         </div>
       </form>
 
-      {/* Curated Popular Matchups (clean auto-height cards — zero overlap) */}
+      {/* Curated Popular Matchups with Category Icons & VS Badges */}
       <section className="space-y-6">
-        <h2 className="text-xl font-extrabold text-ink">{t("cmpPage.popularTitle")}</h2>
+        <h2 className="text-lg sm:text-xl font-extrabold text-ink text-center sm:text-left">
+          {t("cmpPage.popularTitle")}
+        </h2>
         <div className="space-y-6">
           {CATEGORIES.map((cat) => {
-            const list = POPULAR_COMPARISONS.filter((c) => c.category === cat);
+            const list = POPULAR_COMPARISONS.filter((c) => c.category === cat.id);
             if (!list.length) return null;
             return (
-              <div key={cat} className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-                  {t(`cmpPage.cat.${cat}` as MessageKey)}
+              <div key={cat.id} className="space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-subtle flex items-center gap-2">
+                  <TowIcon name={cat.icon} size={15} className="text-accent" />
+                  <span>{t(`cmpPage.cat.${cat.id}` as MessageKey)}</span>
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {list.map((cmp) => (
                     <Link
                       key={cmp.slug}
                       href={comparePagePath(cmp.items)}
-                      className="group rounded-2xl bg-surface border border-edge hover:border-accent shadow-sm p-4 transition-colors flex items-center justify-between gap-3"
+                      className="group rounded-2xl bg-surface border border-edge hover:border-accent shadow-sm p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      <span className="text-sm font-bold text-ink group-hover:text-accent leading-snug">
-                        {cmp.items.map((i) => `${i.make} ${i.model}`).join(" vs ")}
-                      </span>
-                      <span aria-hidden="true" className="text-accent font-bold shrink-0">→</span>
+                      <article className="flex items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-ink group-hover:text-accent leading-snug transition-colors">
+                          {cmp.items.map((item, idx) => (
+                            <React.Fragment key={`${item.make}-${item.model}-${idx}`}>
+                              {idx > 0 && (
+                                <span className="px-1.5 py-0.5 rounded font-mono text-[10px] font-black text-accent bg-teal-500/10 border border-teal-600/30">
+                                  VS
+                                </span>
+                              )}
+                              <span>{item.make} {item.model}</span>
+                            </React.Fragment>
+                          ))}
+                        </div>
+                        <span aria-hidden="true" className="text-accent font-bold shrink-0">→</span>
+                      </article>
                     </Link>
                   ))}
                 </div>

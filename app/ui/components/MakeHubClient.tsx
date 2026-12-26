@@ -6,6 +6,13 @@ import { Chip } from "@heroui/react";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import { modelPagePath, vehiclePagePath } from "@/app/lib/utils/VehicleSlugs";
 import type { VehicleBodyStyle } from "@/app/lib/Types";
+import { TowIcon, type TowIconName } from "../primitives/TowIcons";
+import {
+  CapacityMeter,
+  getMakeMonogram,
+  PRIMARY_CTA_CLASS,
+  TelemetryPageHeader,
+} from "../primitives/TelemetryControls";
 
 export interface MakeModelCard {
   make: string;
@@ -30,6 +37,14 @@ interface MakeHubClientProps {
 
 const BODY_FILTERS: ("all" | VehicleBodyStyle)[] = ["all", "truck", "suv", "compact", "van", "ev"];
 
+const BODY_ICON_MAP: Record<VehicleBodyStyle, TowIconName> = {
+  truck: "truck",
+  suv: "suv",
+  compact: "sedan",
+  van: "car",
+  ev: "bolt",
+};
+
 export default function MakeHubClient({
   make,
   minYear,
@@ -39,6 +54,11 @@ export default function MakeHubClient({
   const { t } = useLocale();
   const [query, setQuery] = useState("");
   const [bodyStyle, setBodyStyle] = useState<"all" | VehicleBodyStyle>("all");
+
+  const brandPeakCap = useMemo(
+    () => Math.max(1000, ...models.map((m) => m.maxCapacity || 0)),
+    [models]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -52,15 +72,16 @@ export default function MakeHubClient({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-accent">{t("veh.dirEyebrow")}</p>
-        <h1 className="text-2xl sm:text-4xl font-black text-ink tracking-tight">
-          {t("veh.makeTitle", { make })}
-        </h1>
-        <p className="text-sm sm:text-base text-ink-muted max-w-3xl leading-relaxed">
-          {t("veh.makeSub", { make, models: models.length, min: minYear, max: maxYear })}
-        </p>
-      </header>
+      <TelemetryPageHeader
+        eyebrow={`${getMakeMonogram(make)} · ${t("veh.dirEyebrow")}`}
+        title={t("veh.makeTitle", { make })}
+        subtitle={t("veh.makeSub", { make, models: models.length, min: minYear, max: maxYear })}
+        kpis={[
+          { label: t("rev.col.maxTow"), value: brandPeakCap.toLocaleString(), unit: "lbs", tone: "accent" },
+          { label: t("rev.col.safe80"), value: Math.round(brandPeakCap * 0.8).toLocaleString(), unit: "lbs", tone: "safe" },
+          { label: t("rev.col.years"), value: minYear === maxYear ? String(maxYear) : `${minYear}–${maxYear}`, tone: "ink" },
+        ]}
+      />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input
@@ -69,7 +90,7 @@ export default function MakeHubClient({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("veh.filterPlaceholder")}
           aria-label={t("veh.filterPlaceholder")}
-          className="w-full sm:w-72 rounded-xl bg-surface border border-edge-strong px-4 py-2 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent"
+          className="w-full sm:w-72 rounded-xl bg-surface border border-edge-strong px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
         />
         <div className="flex flex-wrap gap-1.5">
           {BODY_FILTERS.map((bs) => (
@@ -80,7 +101,7 @@ export default function MakeHubClient({
               onClick={() => setBodyStyle(bs)}
               className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 bodyStyle === bs
-                  ? "bg-teal-50 dark:bg-teal-950/70 text-accent border-accent"
+                  ? "bg-teal-500/10 dark:bg-teal-400/15 text-accent border-teal-600/45 dark:border-teal-400/45"
                   : "bg-surface border-edge text-ink-muted hover:text-ink"
               }`}
             >
@@ -90,51 +111,62 @@ export default function MakeHubClient({
         </div>
       </div>
 
+      {/* Semantic Stretched-Link Telemetry Model Cards (modern-web-guidance `card`) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((m) => (
-          <div
+          <article
             key={m.modelSlug}
-            className="rounded-2xl bg-surface border border-edge hover:border-accent shadow-sm p-5 transition-colors flex flex-col justify-between gap-4"
+            className="tw-card rounded-2xl bg-surface border border-edge shadow-sm hover:shadow-md p-5 flex flex-col justify-between gap-4"
           >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <Link
-                  href={modelPagePath(make, m.model)}
-                  className="text-lg font-extrabold text-ink hover:text-accent hover:underline transition-colors"
-                >
-                  {make} {m.model}
-                </Link>
+            <div className="space-y-3">
+              <header className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-deep border border-edge text-accent shrink-0">
+                    <TowIcon name={m.isEv ? "bolt" : BODY_ICON_MAP[m.bodyStyle] || "car"} size={16} />
+                  </span>
+                  <h2 className="text-base sm:text-lg font-extrabold text-ink truncate">
+                    <Link
+                      href={modelPagePath(make, m.model)}
+                      className="tw-card-link hover:text-accent transition-colors"
+                    >
+                      {make} {m.model}
+                    </Link>
+                  </h2>
+                </div>
                 {m.isEv && (
-                  <Chip size="sm" color="secondary" variant="flat" className="h-5 text-[10px] font-bold">
+                  <Chip size="sm" color="secondary" variant="flat" className="h-5 text-[10px] font-bold shrink-0">
                     EV
                   </Chip>
                 )}
-              </div>
-              <p className="text-xs text-ink-subtle mt-1">
+              </header>
+
+              <p className="text-xs font-mono text-ink-subtle tabular-nums">
                 {t("veh.yearsSpan", { min: m.minYear, max: m.maxYear })} ·{" "}
                 {t("veh.configsCount", { n: m.totalTrims })}
               </p>
-              <p className="text-base font-black text-accent mt-2.5">
-                {m.minCapacity !== m.maxCapacity
-                  ? `${m.minCapacity.toLocaleString()}–${m.maxCapacity.toLocaleString()} lbs`
-                  : `${m.maxCapacity.toLocaleString()} lbs`}
-              </p>
+
+              <div className="space-y-1.5">
+                <p className="text-base font-mono font-black tabular-nums text-accent">
+                  {m.minCapacity !== m.maxCapacity
+                    ? `${m.minCapacity.toLocaleString()}–${m.maxCapacity.toLocaleString()} lbs`
+                    : `${m.maxCapacity.toLocaleString()} lbs`}
+                </p>
+                <CapacityMeter value={m.maxCapacity} max={brandPeakCap} dualTone80 />
+              </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-edge/80 text-xs">
-              <Link
-                href={modelPagePath(make, m.model)}
-                className="font-semibold text-ink-muted hover:text-accent transition-colors"
-              >
+
+            <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-edge/80 text-xs">
+              <span className="font-mono text-ink-subtle tabular-nums">
                 {t("veh.yearsSpan", { min: m.minYear, max: m.maxYear })} ({m.yearsCount})
-              </Link>
+              </span>
               <Link
                 href={vehiclePagePath(make, m.model, m.maxYear)}
-                className="inline-flex items-center px-3 py-1 rounded-full font-bold bg-accent text-white hover:opacity-90 transition-opacity"
+                className={`inline-flex items-center px-3 py-1.5 rounded-full font-bold ${PRIMARY_CTA_CLASS}`}
               >
                 {m.maxYear} {t("rev.openAdvisor")} →
               </Link>
-            </div>
-          </div>
+            </footer>
+          </article>
         ))}
       </div>
     </div>

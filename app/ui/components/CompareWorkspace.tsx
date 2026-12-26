@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import toast from "react-hot-toast";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import {
@@ -21,6 +21,13 @@ import type { ComparePickerMake } from "./CompareHubClient";
 import type { Vehicles } from "@/app/lib/Types";
 import Loading from "./Loading";
 import { TowIcon } from "../primitives/TowIcons";
+import {
+  BrandMonogram,
+  PRIMARY_CTA_CLASS,
+  TelemetryPageHeader,
+  TelemetrySelect,
+  WeightInput,
+} from "../primitives/TelemetryControls";
 
 const HITCH_CODE = {
   "Class I": "c1",
@@ -30,7 +37,12 @@ const HITCH_CODE = {
   "Class V": "c5",
 } as const;
 
-interface ColumnState {
+interface CompareWorkspaceProps {
+  initialColumns: ResolvedCompareColumn[];
+  pickerMakes: ComparePickerMake[];
+}
+
+interface ActiveColumnState {
   make: string;
   model: string;
   availableYears: number[];
@@ -40,9 +52,17 @@ interface ColumnState {
   progression: ResolvedCompareColumn["progression"];
 }
 
-interface CompareWorkspaceProps {
-  initialColumns: ResolvedCompareColumn[];
-  pickerMakes: ComparePickerMake[];
+function getMaxTrimIndex(vehicle: Vehicles): number {
+  let bestIdx = 0;
+  let bestCap = -1;
+  (vehicle.Trim || []).forEach((tr, idx) => {
+    const cap = Number(tr["Max Towing Capacity"]) || 0;
+    if (cap > bestCap) {
+      bestCap = cap;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
 }
 
 export default function CompareWorkspace({
@@ -52,20 +72,19 @@ export default function CompareWorkspace({
   const { t } = useLocale();
   const router = useRouter();
 
-  const [columns, setColumns] = useState<ColumnState[]>(() =>
+  const [columns, setColumns] = useState<ActiveColumnState[]>(() =>
     initialColumns.map((col) => ({
       make: col.modelRef.make,
       model: col.modelRef.model,
       availableYears: col.modelRef.years,
       selectedYear: col.selectedYear,
       vehicle: col.vehicle,
-      selectedTrimIdx: 0,
+      selectedTrimIdx: getMaxTrimIndex(col.vehicle),
       progression: col.progression,
     }))
   );
-
-  const [testTrailerWeight, setTestTrailerWeight] = useState<number>(6000);
   const [loadingCol, setLoadingCol] = useState<number | null>(null);
+  const [testTrailerWeight, setTestTrailerWeight] = useState<number>(6500);
   const [showAddThird, setShowAddThird] = useState(false);
   const [addMake, setAddMake] = useState("RAM");
   const [addModel, setAddModel] = useState("1500");
@@ -78,7 +97,7 @@ export default function CompareWorkspace({
 
   const handleYearChange = async (colIdx: number, nextYear: number) => {
     const col = columns[colIdx];
-    if (!col) return;
+    if (!col || col.selectedYear === nextYear) return;
     setLoadingCol(colIdx);
     try {
       const fetched = await fetchingVehicle({
@@ -87,11 +106,17 @@ export default function CompareWorkspace({
         Model: col.model,
         Trim: [],
       });
-      if (fetched?.[0]?.Trim?.length) {
+      if (fetched && fetched.length > 0) {
+        const nextVehicle = fetched[0];
         setColumns((prev) =>
           prev.map((c, idx) =>
             idx === colIdx
-              ? { ...c, selectedYear: nextYear, vehicle: fetched[0], selectedTrimIdx: 0 }
+              ? {
+                  ...c,
+                  vehicle: nextVehicle,
+                  selectedYear: nextYear,
+                  selectedTrimIdx: getMaxTrimIndex(nextVehicle),
+                }
               : c
           )
         );
@@ -107,152 +132,172 @@ export default function CompareWorkspace({
     );
   };
 
-  const handleCopyShare = () => {
+  const handleCopyShare = async () => {
     if (typeof window === "undefined") return;
-    const sharePath = comparePagePath(
-      columns.map((c) => ({ make: c.make, model: c.model, year: c.selectedYear }))
-    );
-    const fullUrl = `${window.location.origin}${sharePath}`;
-    navigator.clipboard?.writeText(fullUrl);
-    toast.success(t("cmpPage.copiedShare"), { id: "cmp-share" });
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t("cmpPage.copiedShare"));
+    } catch {
+      toast.success(t("cmpPage.copiedShare"));
+    }
   };
 
   const handleAddThirdSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!addMake || !addModel) return;
-    const nextTargets = [
+    const targets = [
       ...columns.map((c) => ({ make: c.make, model: c.model })),
       { make: addMake, model: addModel },
-    ];
-    router.push(comparePagePath(nextTargets));
+    ].slice(0, 3);
+    router.push(comparePagePath(targets));
   };
 
   const activeCaps = columns.map((c) => {
-    const trim = c.vehicle.Trim?.[c.selectedTrimIdx] || c.vehicle.Trim?.[0];
-    return Number(trim?.["Max Towing Capacity"]) || 0;
+    const tr = c.vehicle.Trim?.[c.selectedTrimIdx] || c.vehicle.Trim?.[0];
+    return Number(tr?.["Max Towing Capacity"]) || 0;
   });
   const highestCap = Math.max(0, ...activeCaps);
 
-  // Build union of recent overlapping years for multi-year chart (up to 10 most recent years)
+  // Determine Best Safety Margin winner for live simulator
+  const bestMarginWinner = useMemo(() => {
+    let bestIdx = 0;
+    let bestRem = -Infinity;
+    columns.forEach((_, idx) => {
+      const rem = Math.round(activeCaps[idx] * 0.8) - testTrailerWeight;
+      if (rem > bestRem) {
+        bestRem = rem;
+        bestIdx = idx;
+      }
+    });
+    const col = columns[bestIdx];
+    const cap = activeCaps[bestIdx] || 0;
+    const res = calculate80PercentRule(cap, testTrailerWeight);
+    return { col, cap, rem: bestRem, res };
+  }, [columns, activeCaps, testTrailerWeight]);
+
+  // Unified multi-year progression chart across compared vehicles
   const historyYears = useMemo(() => {
-    const allYears = new Set<number>();
-    for (const col of columns) {
-      for (const p of col.progression) allYears.add(p.year);
+    const set = new Set<number>();
+    for (const c of columns) {
+      for (const p of c.progression) set.add(p.year);
     }
-    return Array.from(allYears).sort((a, b) => b - a).slice(0, 10);
+    return Array.from(set).sort((a, b) => b - a).slice(0, 10);
   }, [columns]);
 
   const maxHistoryCap = useMemo(() => {
-    let m = 0;
-    for (const col of columns) {
-      for (const p of col.progression) {
+    let m = 1;
+    for (const c of columns) {
+      for (const p of c.progression) {
         if (p.maxCapacity > m) m = p.maxCapacity;
       }
     }
-    return m || 1;
+    return m;
   }, [columns]);
 
   const titleLine = columns.map((c) => `${c.make} ${c.model}`).join(" vs ");
 
+  const winnerToneClass =
+    bestMarginWinner.res.status === "safe"
+      ? "bg-emerald-500/12 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+      : bestMarginWinner.res.status === "caution"
+        ? "bg-orange-500/12 border-orange-500/40 text-orange-700 dark:text-orange-300"
+        : "bg-rose-500/12 border-rose-500/40 text-rose-700 dark:text-rose-300";
+
   return (
     <div className="space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">{t("cmpPage.eyebrow")}</p>
-          <h1 className="text-2xl sm:text-4xl font-black text-ink tracking-tight">{titleLine}</h1>
-          <p className="text-xs text-ink-subtle font-medium">{t("discover.provenance")}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            radius="full"
-            color="primary"
-            variant="flat"
-            startContent={<TowIcon name="link" size={14} />}
-            onPress={handleCopyShare}
-            className="font-bold"
-          >
-            {t("cmpPage.copyShare")}
-          </Button>
-          {columns.length < 3 && (
-            <Button
-              size="sm"
-              radius="full"
-              variant="flat"
-              onPress={() => setShowAddThird((v) => !v)}
-              className="font-bold bg-surface-raised border border-edge-strong text-ink"
+      {/* Centered Telemetry Hero Banner */}
+      <TelemetryPageHeader
+        eyebrow={t("cmpPage.eyebrow")}
+        title={titleLine}
+        provenance={t("discover.provenance")}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={handleCopyShare}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold cursor-pointer ${PRIMARY_CTA_CLASS}`}
             >
-              + {t("cmpPage.addThird")}
-            </Button>
-          )}
-        </div>
-      </header>
+              <TowIcon name="link" size={14} />
+              <span>{t("cmpPage.copyShare")}</span>
+            </button>
+            {columns.length < 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAddThird((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-surface-raised border border-edge-strong text-ink hover:border-accent transition-colors cursor-pointer"
+              >
+                <span>+ {t("cmpPage.addThird")}</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
       {/* Optional Add 3rd Vehicle Bar */}
       {showAddThird && columns.length < 3 && (
         <form
           onSubmit={handleAddThirdSubmit}
-          className="rounded-2xl bg-surface border border-accent/60 p-4 flex flex-wrap items-end gap-3"
+          className="rounded-2xl bg-surface border border-accent/60 p-4 flex flex-wrap items-end justify-center gap-3"
         >
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted min-w-[160px]">
             <span>{t("cmpPage.selectMake")}</span>
-            <select
+            <TelemetrySelect
+              name="addMake"
               value={addMake}
-              onChange={(e) => {
-                const mk = e.target.value;
+              onChange={(mk) => {
                 setAddMake(mk);
                 setAddModel((modelsByMake.get(mk) || [])[0] || "");
               }}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink"
             >
               {pickerMakes.map((pm) => (
                 <option key={pm.make} value={pm.make}>
                   {pm.make}
                 </option>
               ))}
-            </select>
+            </TelemetrySelect>
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted min-w-[180px]">
             <span>{t("cmpPage.selectModel")}</span>
-            <select
+            <TelemetrySelect
+              name="addModel"
               value={addModel}
-              onChange={(e) => setAddModel(e.target.value)}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink"
+              onChange={(mdl) => setAddModel(mdl)}
             >
               {(modelsByMake.get(addMake) || []).map((mdl) => (
                 <option key={mdl} value={mdl}>
                   {mdl}
                 </option>
               ))}
-            </select>
+            </TelemetrySelect>
           </label>
-          <Button type="submit" size="sm" radius="full" color="primary" className="h-10 px-5 font-bold bg-accent text-white">
+          <button
+            type="submit"
+            className={`h-10 px-5 rounded-full text-xs font-bold cursor-pointer ${PRIMARY_CTA_CLASS}`}
+          >
             {t("cmpPage.addThird")}
-          </Button>
+          </button>
         </form>
       )}
 
-      {/* Live Trailer-Weight Pass/Fail Simulator */}
+      {/* Live Trailer-Weight Pass/Fail Simulator + Best Safety Margin Winner Callout */}
       <section className="rounded-2xl bg-surface border border-edge shadow-md p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-ink">{t("cmpPage.simTitle")}</h2>
             <p className="text-xs text-ink-muted mt-0.5">{t("cmpPage.simSub")}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min={500}
-              max={38000}
-              step={250}
-              aria-label={t("rev.filterWeight")}
-              value={testTrailerWeight}
-              onChange={(e) => setTestTrailerWeight(Math.max(0, Math.min(38000, Number(e.target.value) || 0)))}
-              className="w-32 rounded-xl bg-surface-raised border border-edge-strong px-3 py-1.5 text-sm font-black text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-            <span className="text-xs font-bold text-ink-subtle">lbs</span>
-          </div>
+          <WeightInput
+            name="simTrailerWeight"
+            value={testTrailerWeight}
+            min={500}
+            max={38000}
+            step={250}
+            ariaLabel={t("rev.filterWeight")}
+            onChange={(val) =>
+              setTestTrailerWeight(Math.max(0, Math.min(38000, Number(val) || 0)))
+            }
+            className="w-36 shrink-0"
+          />
         </div>
 
         <input
@@ -263,8 +308,30 @@ export default function CompareWorkspace({
           aria-label={t("rev.filterWeight")}
           value={Math.min(testTrailerWeight, Math.max(15000, highestCap))}
           onChange={(e) => setTestTrailerWeight(Number(e.target.value))}
-          className="w-full accent-teal-600 cursor-pointer"
+          className="w-full accent-[rgb(var(--tw-accent))] cursor-pointer"
         />
+
+        {/* Best Safety Margin Winner Banner */}
+        {bestMarginWinner.col && (
+          <div
+            className={`rounded-xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold ${winnerToneClass}`}
+          >
+            <span className="flex flex-wrap items-center gap-1.5">
+              <TowIcon name="shield" size={15} />
+              <span>{t("cmpPage.bestMargin", { lbs: testTrailerWeight.toLocaleString() })}:</span>
+              <strong className="text-ink font-extrabold">
+                {bestMarginWinner.col.selectedYear} {bestMarginWinner.col.make} {bestMarginWinner.col.model}
+              </strong>
+            </span>
+            <span className="font-mono font-black tabular-nums">
+              {bestMarginWinner.res.utilizationPercent}% ·{" "}
+              {bestMarginWinner.rem >= 0
+                ? `+${bestMarginWinner.rem.toLocaleString()}`
+                : bestMarginWinner.rem.toLocaleString()}{" "}
+              lbs
+            </span>
+          </div>
+        )}
 
         <div className={`grid grid-cols-1 ${columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"} gap-3`}>
           {columns.map((col, idx) => {
@@ -272,10 +339,16 @@ export default function CompareWorkspace({
             const res = calculate80PercentRule(cap, testTrailerWeight);
             const verdictTone =
               res.status === "safe"
-                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+                ? "bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-400"
                 : res.status === "caution"
-                  ? "bg-orange-500/15 border-orange-500/40 text-orange-700 dark:text-orange-300"
-                  : "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-400";
+                  ? "bg-orange-500/12 border-orange-500/40 text-orange-700 dark:text-orange-300"
+                  : "bg-rose-500/12 border-rose-500/40 text-rose-700 dark:text-rose-400";
+            const barTone =
+              res.status === "safe"
+                ? "bg-emerald-600 dark:bg-emerald-400"
+                : res.status === "caution"
+                  ? "bg-orange-600 dark:bg-orange-400"
+                  : "bg-rose-600 dark:bg-rose-400";
             const verdictLabel =
               res.status === "safe"
                 ? t("cmpPage.verdictSafe")
@@ -283,19 +356,31 @@ export default function CompareWorkspace({
                   ? t("cmpPage.verdictCaution")
                   : t("cmpPage.verdictOver");
             const remaining = Math.round(cap * 0.8) - testTrailerWeight;
+            const remFormatted =
+              remaining >= 0 ? `+${remaining.toLocaleString()}` : remaining.toLocaleString();
+
             return (
-              <div key={`${col.make}-${col.model}-${idx}`} className={`rounded-xl border p-3.5 ${verdictTone}`}>
+              <div key={`${col.make}-${col.model}-${idx}`} className={`rounded-xl border p-3.5 space-y-2 ${verdictTone}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-extrabold text-ink">
                     {col.selectedYear} {col.make} {col.model}
                   </span>
-                  <span className="text-xs font-black uppercase px-2 py-0.5 rounded-full bg-surface/80">
+                  <span className="text-[11px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-surface/90 border border-edge">
                     {verdictLabel}
                   </span>
                 </div>
-                <p className="text-xs mt-1.5 font-semibold">
-                  {res.utilizationPercent}% of {cap.toLocaleString()} lbs max ·{" "}
-                  {remaining >= 0 ? `+${remaining.toLocaleString()} lbs` : `${remaining.toLocaleString()} lbs`} vs 80% ceiling
+                <div aria-hidden="true" className="h-1.5 w-full rounded-full bg-surface/80 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${barTone}`}
+                    style={{ width: `${Math.min(100, res.utilizationPercent)}%` }}
+                  />
+                </div>
+                <p className="text-xs font-mono tabular-nums font-semibold">
+                  {t("cmpPage.verdictLine", {
+                    pct: res.utilizationPercent,
+                    cap: cap.toLocaleString(),
+                    rem: remFormatted,
+                  })}
                 </p>
               </div>
             );
@@ -308,44 +393,53 @@ export default function CompareWorkspace({
         <div tabIndex={0} role="region" aria-label={titleLine} className="tw-table-wrapper">
           <table className="tw-responsive-table text-sm">
             <caption className="sr-only">{titleLine}</caption>
-            <thead className="bg-surface-raised border-b border-edge">
+            <thead className="bg-surface-deep border-b border-edge">
               <tr>
                 <th scope="col" className="p-4 text-left text-xs uppercase tracking-wider text-ink-subtle font-bold w-40 border-b border-edge">
                   {t("cmp.specCol")}
                 </th>
                 {columns.map((col, idx) => (
-                  <th key={`${col.make}-${col.model}-${idx}`} scope="col" className="p-4 text-left align-top border-b border-edge min-w-[210px]">
-                    <div className="space-y-2">
-                      <p className="text-base font-black text-ink">
-                        {col.make} {col.model}
-                      </p>
+                  <th key={`${col.make}-${col.model}-${idx}`} scope="col" className="p-4 text-left align-top border-b border-edge min-w-[220px]">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center gap-2">
+                        <BrandMonogram make={col.make} size="sm" />
+                        <p className="text-base font-black text-ink">
+                          {col.make} {col.model}
+                        </p>
+                      </div>
                       <div className="flex flex-wrap gap-1.5">
-                        <select
-                          aria-label={`${col.make} ${col.model} ${t("cmpPage.yearSelect")}`}
-                          value={col.selectedYear}
-                          disabled={loadingCol === idx}
-                          onChange={(e) => handleYearChange(idx, Number(e.target.value))}
-                          className="rounded-lg bg-surface border border-edge-strong px-2 py-1 text-xs font-bold text-ink"
-                        >
-                          {col.availableYears.map((yr) => (
-                            <option key={yr} value={yr}>
-                              {yr}
-                            </option>
-                          ))}
-                        </select>
-                        {col.vehicle.Trim.length > 1 && (
-                          <select
-                            aria-label={`${col.make} ${col.model} ${t("cmpPage.trimSelect")}`}
-                            value={col.selectedTrimIdx}
-                            onChange={(e) => handleTrimChange(idx, Number(e.target.value))}
-                            className="max-w-[180px] rounded-lg bg-surface border border-edge-strong px-2 py-1 text-xs text-ink truncate"
+                        <div className="w-24">
+                          <TelemetrySelect
+                            name={`col-${idx}-year`}
+                            ariaLabel={`${col.make} ${col.model} ${t("cmpPage.yearSelect")}`}
+                            value={col.selectedYear}
+                            disabled={loadingCol === idx}
+                            onChange={(val) => handleYearChange(idx, Number(val))}
+                            className="py-1 text-xs font-mono font-bold"
                           >
-                            {col.vehicle.Trim.map((tr, tIdx) => (
-                              <option key={`${tr.TrimName}-${tIdx}`} value={tIdx}>
-                                {tr.TrimName} ({(Number(tr["Max Towing Capacity"]) || 0).toLocaleString()} lbs)
+                            {col.availableYears.map((yr) => (
+                              <option key={yr} value={yr}>
+                                {yr}
                               </option>
                             ))}
-                          </select>
+                          </TelemetrySelect>
+                        </div>
+                        {col.vehicle.Trim.length > 1 && (
+                          <div className="flex-1 min-w-[140px]">
+                            <TelemetrySelect
+                              name={`col-${idx}-trim`}
+                              ariaLabel={`${col.make} ${col.model} ${t("cmpPage.trimSelect")}`}
+                              value={col.selectedTrimIdx}
+                              onChange={(val) => handleTrimChange(idx, Number(val))}
+                              className="py-1 text-xs"
+                            >
+                              {col.vehicle.Trim.map((tr, tIdx) => (
+                                <option key={`${tr.TrimName}-${tIdx}`} value={tIdx}>
+                                  {tr.TrimName} ({(Number(tr["Max Towing Capacity"]) || 0).toLocaleString()} lbs)
+                                </option>
+                              ))}
+                            </TelemetrySelect>
+                          </div>
                         )}
                       </div>
                       {loadingCol === idx && (
@@ -372,13 +466,13 @@ export default function CompareWorkspace({
                 <th scope="row" className="p-3.5 text-left text-xs font-semibold text-ink-subtle bg-surface-deep/50">
                   {t("cmp.row.maxTow")}
                 </th>
-                {columns.map((col, idx) => {
+                {columns.map((_, idx) => {
                   const cap = activeCaps[idx];
                   const isWinner = columns.length > 1 && cap === highestCap && cap > 0;
                   return (
                     <td key={idx} className="p-3.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`text-lg font-black ${isWinner ? "text-emerald-700 dark:text-emerald-400" : "text-ink"}`}>
+                        <span className={`text-lg font-mono font-black tabular-nums ${isWinner ? "text-emerald-700 dark:text-emerald-400" : "text-ink"}`}>
                           {cap.toLocaleString()} lbs
                         </span>
                         {isWinner && (
@@ -396,7 +490,7 @@ export default function CompareWorkspace({
                   {t("cmp.row.safe80")}
                 </th>
                 {columns.map((_, idx) => (
-                  <td key={idx} className="p-3.5 font-bold text-emerald-700 dark:text-emerald-400">
+                  <td key={idx} className="p-3.5 font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                     {Math.round(activeCaps[idx] * 0.8).toLocaleString()} lbs
                   </td>
                 ))}
@@ -406,7 +500,7 @@ export default function CompareWorkspace({
                   {t("cmp.row.estPayload")}
                 </th>
                 {columns.map((col, idx) => (
-                  <td key={idx} className="p-3.5 font-medium text-ink-muted">
+                  <td key={idx} className="p-3.5 font-mono font-medium tabular-nums text-ink-muted">
                     ~{estimateVehiclePayload(`${col.make} ${col.model}`, activeCaps[idx]).toLocaleString()} lbs
                   </td>
                 ))}
@@ -462,7 +556,7 @@ export default function CompareWorkspace({
                 {columns.map((col, idx) => {
                   const tr = col.vehicle.Trim?.[col.selectedTrimIdx] || col.vehicle.Trim?.[0];
                   return (
-                    <td key={idx} className="p-3.5 text-xs sm:text-sm text-ink-muted">
+                    <td key={idx} className="p-3.5 font-mono text-xs sm:text-sm text-ink-muted">
                       {tr?.Drivetrain || t("cmp.std")}
                     </td>
                   );
@@ -475,7 +569,7 @@ export default function CompareWorkspace({
                 {columns.map((col, idx) => {
                   const tr = col.vehicle.Trim?.[col.selectedTrimIdx] || col.vehicle.Trim?.[0];
                   return (
-                    <td key={idx} className="p-3.5 text-xs sm:text-sm text-ink-muted">
+                    <td key={idx} className="p-3.5 font-mono text-xs sm:text-sm font-bold text-ink">
                       {tr?.AxleRatio || "—"}
                     </td>
                   );
@@ -489,11 +583,11 @@ export default function CompareWorkspace({
       {/* Multi-Year Max Towing History Comparison */}
       {historyYears.length > 1 && (
         <section className="rounded-2xl bg-surface border border-edge shadow-md p-5 sm:p-6 space-y-4">
-          <h2 className="text-lg font-extrabold text-ink">{t("cmpPage.historyTitle")}</h2>
+          <h2 className="text-base sm:text-lg font-extrabold text-ink">{t("cmpPage.historyTitle")}</h2>
           <div className="space-y-3">
             {historyYears.map((yr) => (
               <div key={yr} className="grid grid-cols-[3.5rem_1fr] items-center gap-3">
-                <span className="text-xs font-black text-ink">{yr}</span>
+                <span className="font-mono text-xs font-black tabular-nums text-ink">{yr}</span>
                 <div className="space-y-1.5">
                   {columns.map((col, idx) => {
                     const pt = col.progression.find((p) => p.year === yr);
@@ -501,10 +595,10 @@ export default function CompareWorkspace({
                     const pct = Math.max(8, Math.round((pt.maxCapacity / maxHistoryCap) * 100));
                     const barColor =
                       idx === 0
-                        ? "from-teal-600 to-teal-400"
+                        ? "from-teal-700 to-teal-500 dark:from-teal-500 dark:to-teal-300"
                         : idx === 1
-                          ? "from-sky-600 to-sky-400"
-                          : "from-orange-600 to-orange-400";
+                          ? "from-sky-700 to-sky-500 dark:from-sky-500 dark:to-sky-300"
+                          : "from-orange-700 to-orange-500 dark:from-orange-500 dark:to-orange-300";
                     return (
                       <div key={idx} className="flex items-center gap-2">
                         <div className="flex-1 h-4 rounded-full bg-surface-deep border border-edge overflow-hidden">
@@ -513,7 +607,7 @@ export default function CompareWorkspace({
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-bold text-ink-muted whitespace-nowrap w-40 text-right">
+                        <span className="font-mono text-[11px] font-bold tabular-nums text-ink-muted whitespace-nowrap w-40 text-right">
                           {col.model}: {pt.maxCapacity.toLocaleString()} lbs
                         </span>
                       </div>

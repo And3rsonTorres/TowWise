@@ -9,6 +9,12 @@ import { useCompare } from "./CompareProvider";
 import Loading from "./Loading";
 import { TowIcon } from "../primitives/TowIcons";
 import {
+  CAUTION_CTA_CLASS,
+  PRIMARY_CTA_CLASS,
+  TelemetrySelect,
+  WeightInput,
+} from "../primitives/TelemetryControls";
+import {
   POPULAR_CAPACITY_TIERS,
   towCapacityPath,
   modelPagePath,
@@ -60,6 +66,7 @@ export default function ReverseTowFinder({
   const router = useRouter();
   const { addToCompare } = useCompare();
   const captionId = useId();
+  const advPanelId = useId();
 
   const [data, setData] = useState<ReverseSearchOutput>(initialData);
   const [weightInput, setWeightInput] = useState(String(initialData.trailerWeight));
@@ -78,23 +85,28 @@ export default function ReverseTowFinder({
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [pinningKey, setPinningKey] = useState<string | null>(null);
+  const [showMoreFilters, setShowMoreFilters] = useState(
+    Boolean(initialMake || initialTowType !== "all")
+  );
 
   const isFirstRender = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
   const runQuery = useCallback(
-    async (overrides?: Partial<{
-      trailerWeight: number;
-      safetyRule: "80" | "raw";
-      towType: "all" | TowTypeKey;
-      bodyStyle: "all" | VehicleBodyStyle;
-      drivetrain: string;
-      make: string;
-      minYear: string;
-      maxYear: string;
-      sort: ReverseSortKey;
-      page: number;
-    }>) => {
+    async (
+      overrides?: Partial<{
+        trailerWeight: number;
+        safetyRule: "80" | "raw";
+        towType: "all" | TowTypeKey;
+        bodyStyle: "all" | VehicleBodyStyle;
+        drivetrain: string;
+        make: string;
+        minYear: string;
+        maxYear: string;
+        sort: ReverseSortKey;
+        page: number;
+      }>
+    ) => {
       const qWeight = overrides?.trailerWeight ?? trailerWeight;
       const qSafety = overrides?.safetyRule ?? safetyRule;
       const qTow = overrides?.towType ?? towType;
@@ -144,9 +156,19 @@ export default function ReverseTowFinder({
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
+      if (typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get("mode") === "raw" && safetyRule !== "raw") {
+          const timerId = window.setTimeout(() => setSafetyRule("raw"), 0);
+          return () => window.clearTimeout(timerId);
+        }
+      }
       return;
     }
-    runQuery();
+    const timerId = window.setTimeout(() => {
+      void runQuery();
+    }, 0);
+    return () => window.clearTimeout(timerId);
   }, [trailerWeight, safetyRule, towType, bodyStyle, drivetrain, make, minYear, maxYear, sort, page, runQuery]);
 
   const applyWeightSubmit = (e: React.FormEvent) => {
@@ -156,7 +178,8 @@ export default function ReverseTowFinder({
     setTrailerWeight(parsed);
     setPage(1);
     if (syncRouteOnWeightChange) {
-      router.replace(towCapacityPath(parsed), { scroll: false });
+      const target = towCapacityPath(parsed);
+      router.replace(safetyRule === "raw" ? `${target}?mode=raw` : target, { scroll: false });
     }
   };
 
@@ -165,35 +188,32 @@ export default function ReverseTowFinder({
     setTrailerWeight(lbs);
     setPage(1);
     if (syncRouteOnWeightChange) {
-      router.replace(towCapacityPath(lbs), { scroll: false });
+      const target = towCapacityPath(lbs);
+      router.replace(safetyRule === "raw" ? `${target}?mode=raw` : target, { scroll: false });
     }
   };
 
-  const handleSortColumn = (col: SortColumn, label: string) => {
+  const handleSortColumn = (col: SortColumn, colLabel: string) => {
     let nextDir: "ascending" | "descending" = "descending";
-    let nextSort: ReverseSortKey = "capacity_desc";
-
-    if (col === "maxTow") {
-      nextDir = activeSortCol === "maxTow" && sortDir === "descending" ? "ascending" : "descending";
-      nextSort = nextDir === "descending" ? "capacity_desc" : "capacity_asc";
-    } else if (col === "headroom") {
-      nextDir = "ascending";
-      nextSort = "headroom_best";
-    } else if (col === "years") {
-      nextDir = "descending";
-      nextSort = "year_desc";
-    } else if (col === "vehicle") {
-      nextDir = "ascending";
-      nextSort = "name_asc";
+    if (activeSortCol === col) {
+      nextDir = sortDir === "ascending" ? "descending" : "ascending";
+    } else {
+      nextDir = col === "vehicle" ? "ascending" : "descending";
     }
-
     setActiveSortCol(col);
     setSortDir(nextDir);
-    setSort(nextSort);
+
+    let nextKey: ReverseSortKey = "capacity_desc";
+    if (col === "vehicle") nextKey = "name_asc";
+    else if (col === "years") nextKey = "year_desc";
+    else if (col === "maxTow") nextKey = nextDir === "ascending" ? "capacity_asc" : "capacity_desc";
+    else if (col === "headroom") nextKey = nextDir === "ascending" ? "capacity_asc" : "headroom_best";
+
+    setSort(nextKey);
     setPage(1);
     setStatusMessage(
       t("rev.sortedStatus", {
-        col: label,
+        col: colLabel,
         dir: nextDir,
         count: data.results.length,
       })
@@ -201,13 +221,13 @@ export default function ReverseTowFinder({
   };
 
   const handleReset = () => {
+    setSafetyRule("80");
     setTowType("all");
     setBodyStyle("all");
     setDrivetrain("all");
     setMake("");
     setMinYear("");
     setMaxYear("");
-    setSafetyRule("80");
     setSort("capacity_desc");
     setActiveSortCol("maxTow");
     setSortDir("descending");
@@ -224,7 +244,7 @@ export default function ReverseTowFinder({
         Model: row.model,
         Trim: [],
       });
-      if (fetched?.[0]) {
+      if (fetched && fetched.length > 0) {
         addToCompare(fetched[0]);
       } else {
         const fallback: Vehicles = {
@@ -233,9 +253,9 @@ export default function ReverseTowFinder({
           Model: row.model,
           Trim: [
             {
-              TrimName: "Top Qualifying Config",
+              TrimName: "Max Tow Configuration",
               "Max Towing Capacity": row.maxCapacity,
-              Drivetrain: row.drivetrains[0] || "Standard",
+              Notes: `Tow Type: ${row.towTypes[0] || "conventional"}`,
             },
           ],
         };
@@ -246,129 +266,114 @@ export default function ReverseTowFinder({
     }
   };
 
-  const highestCap = data.results.reduce((m, r) => Math.max(m, r.maxCapacity), 0);
+  const activeAdvancedCount =
+    (towType !== "all" ? 1 : 0) +
+    (make ? 1 : 0) +
+    (drivetrain !== "all" ? 1 : 0) +
+    (minYear ? 1 : 0) +
+    (maxYear ? 1 : 0);
 
   return (
     <div className="space-y-6">
-      {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiRequired")}</p>
-          <p className="text-2xl sm:text-3xl font-black text-accent mt-1">
-            {data.requiredCapacityLbs.toLocaleString()} <span className="text-sm font-semibold text-ink-muted">lbs</span>
-          </p>
-        </div>
-        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiMatches")}</p>
-          <p className="text-2xl sm:text-3xl font-black text-ink mt-1">{data.totalMatches.toLocaleString()}</p>
-        </div>
-        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiHighest")}</p>
-          <p className="text-2xl sm:text-3xl font-black text-ink mt-1">
-            {highestCap > 0 ? `${highestCap.toLocaleString()} ` : "—"}
-            {highestCap > 0 && <span className="text-sm font-semibold text-ink-muted">lbs</span>}
-          </p>
-        </div>
-        <div className="rounded-2xl bg-surface border border-edge p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.kpiMode")}</p>
-          <p className="text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1.5">
-            {data.safetyMode === "80" ? t("rev.mode80") : t("rev.modeRaw")}
-          </p>
-        </div>
-      </div>
-
-      {/* Filter Panel */}
-      <section className="rounded-2xl bg-surface border border-edge shadow-md p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <form onSubmit={applyWeightSubmit} className="flex flex-wrap items-end gap-2.5">
-            <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-              <span>{t("rev.filterWeight")}</span>
-              <input
-                type="number"
-                min={500}
-                max={38000}
-                step={100}
+      {/* Compact Top Command Bar (brings results immediately above the fold) */}
+      <section
+        aria-label={t("rev.eyebrow")}
+        className="rounded-2xl bg-surface border border-edge shadow-sm p-4 sm:p-5 space-y-3.5"
+      >
+        <form onSubmit={applyWeightSubmit} className="space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            {/* Unit-Adorned Weight Input + Slider */}
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <WeightInput
+                name="trailerWeight"
                 value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
-                className="w-40 rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                onChange={setWeightInput}
+                ariaLabel={t("rev.filterWeight")}
+                className="w-36 sm:w-40 shrink-0"
               />
-            </label>
-            <Button
-              type="submit"
-              color="primary"
-              radius="full"
-              size="sm"
-              className="h-10 px-5 font-bold bg-accent text-white"
-            >
-              {t("trailerTab.submit")}
-            </Button>
-          </form>
-
-          {/* 80% Safe Rule vs Raw Max Segmented Control */}
-          <div
-            role="group"
-            aria-label={t("rev.kpiMode")}
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-surface-raised border border-edge-strong"
-          >
-            <button
-              type="button"
-              aria-pressed={safetyRule === "80"}
-              onClick={() => {
-                setSafetyRule("80");
-                setPage(1);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                safetyRule === "80"
-                  ? "bg-teal-600 text-white shadow-sm"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              {t("trailerTab.safeToggle")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={safetyRule === "raw"}
-              onClick={() => {
-                setSafetyRule("raw");
-                setPage(1);
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                safetyRule === "raw"
-                  ? "bg-orange-600 text-white shadow-sm"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              {t("trailerTab.rawToggle")}
-            </button>
-          </div>
-        </div>
-
-        {/* Preset Trailer Weight Pills */}
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle">{t("rev.presetsTitle")}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {POPULAR_CAPACITY_TIERS.map((lbs) => (
+              <input
+                type="range"
+                min={1000}
+                max={20000}
+                step={250}
+                aria-label={t("rev.filterWeight")}
+                value={Math.min(20000, Math.max(1000, Number(weightInput) || 5000))}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setWeightInput(String(v));
+                  setTrailerWeight(v);
+                  setPage(1);
+                }}
+                className="hidden sm:block flex-1 min-w-0 accent-[rgb(var(--tw-accent))] cursor-pointer"
+              />
               <button
-                key={lbs}
-                type="button"
-                onClick={() => handleSelectPreset(lbs)}
-                className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                  trailerWeight === lbs
-                    ? "bg-teal-600 text-white border-teal-600"
-                    : "bg-surface-raised text-ink-muted border-edge hover:border-accent hover:text-ink"
-                }`}
+                type="submit"
+                className={`h-10 px-4 rounded-xl text-xs sm:text-sm font-bold shrink-0 cursor-pointer ${PRIMARY_CTA_CLASS}`}
               >
-                {lbs.toLocaleString()} lbs
+                {t("trailerTab.submit")}
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        {/* Body Style & Tow Type Pill Rows */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 border-t border-edge">
-          <div className="space-y-1.5">
-            <span className="text-xs font-bold text-ink-muted">{t("rev.filterBody")}</span>
-            <div className="flex flex-wrap gap-1.5">
+            {/* Segmented 80%/Raw Mode Toggle + More Filters Disclosure */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div
+                role="group"
+                aria-label={t("rev.kpiMode")}
+                className="inline-flex items-center gap-1 p-1 rounded-xl bg-surface-deep border border-edge"
+              >
+                <button
+                  type="button"
+                  aria-pressed={safetyRule === "80"}
+                  onClick={() => {
+                    setSafetyRule("80");
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                    safetyRule === "80"
+                      ? PRIMARY_CTA_CLASS
+                      : "text-ink-muted hover:text-ink transition-colors"
+                  }`}
+                >
+                  {t("rev.mode80")}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={safetyRule === "raw"}
+                  onClick={() => {
+                    setSafetyRule("raw");
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                    safetyRule === "raw"
+                      ? CAUTION_CTA_CLASS
+                      : "text-ink-muted hover:text-ink transition-colors"
+                  }`}
+                >
+                  {t("rev.modeRaw")}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={showMoreFilters}
+                aria-controls={advPanelId}
+                onClick={() => setShowMoreFilters((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold bg-surface-raised border border-edge-strong text-ink hover:border-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <TowIcon name="sliders" size={14} className="text-accent" />
+                <span>{showMoreFilters ? t("rev.hideFilters") : t("rev.moreFilters")}</span>
+                {activeAdvancedCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-full font-mono text-[11px] font-black text-accent bg-teal-500/15 border border-teal-600/35">
+                    {activeAdvancedCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Body Style Quick Filter Strip + Live Match Readout */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-edge">
+            <div className="flex flex-wrap items-center gap-1.5">
               {BODY_STYLES.map((bs) => (
                 <button
                   key={bs}
@@ -380,123 +385,159 @@ export default function ReverseTowFinder({
                   }}
                   className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     bodyStyle === bs
-                      ? "bg-teal-50 dark:bg-teal-950/70 text-accent border-accent"
-                      : "bg-surface-raised text-ink-muted border-edge hover:text-ink"
+                      ? "bg-teal-500/10 dark:bg-teal-400/15 text-accent border-teal-600/45 dark:border-teal-400/45"
+                      : "bg-surface-deep text-ink-muted border-edge hover:text-ink hover:border-edge-strong"
                   }`}
                 >
                   {t(`rev.body.${bs}` as MessageKey)}
                 </button>
               ))}
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <span className="text-xs font-bold text-ink-muted">{t("rev.filterTowType")}</span>
-            <div className="flex flex-wrap gap-1.5">
-              {TOW_TYPES.map((tt) => (
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-ink-subtle">
+              <span>
+                {t("rev.kpiRequired")}:{" "}
+                <strong className="text-accent">{data.requiredCapacityLbs.toLocaleString()} lbs</strong>
+              </span>
+              <span>·</span>
+              <span>
+                <strong className="text-ink">{data.totalMatches.toLocaleString()}</strong>{" "}
+                {t("rev.kpiMatches").toLowerCase()}
+              </span>
+            </div>
+          </div>
+        </form>
+
+        {/* Expandable Advanced Filters Drawer */}
+        {showMoreFilters && (
+          <div id={advPanelId} className="pt-3.5 border-t border-edge space-y-4">
+            {/* Quick Weight Presets */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {POPULAR_CAPACITY_TIERS.map((lbs) => (
                 <button
-                  key={tt}
+                  key={lbs}
                   type="button"
-                  aria-pressed={towType === tt}
-                  onClick={() => {
-                    setTowType(tt);
-                    setPage(1);
-                  }}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                    towType === tt
-                      ? "bg-teal-50 dark:bg-teal-950/70 text-accent border-accent"
-                      : "bg-surface-raised text-ink-muted border-edge hover:text-ink"
+                  onClick={() => handleSelectPreset(lbs)}
+                  className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold border cursor-pointer ${
+                    trailerWeight === lbs
+                      ? `${PRIMARY_CTA_CLASS} border-transparent`
+                      : "bg-surface-deep text-ink-muted border-edge hover:border-accent hover:text-ink transition-colors"
                   }`}
                 >
-                  {t(`rev.tow.${tt}` as MessageKey)}
+                  {lbs.toLocaleString()} lbs
                 </button>
               ))}
             </div>
+
+            {/* Tow Type Pills */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-ink-muted">{t("rev.filterTowType")}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {TOW_TYPES.map((tt) => (
+                  <button
+                    key={tt}
+                    type="button"
+                    aria-pressed={towType === tt}
+                    onClick={() => {
+                      setTowType(tt);
+                      setPage(1);
+                    }}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      towType === tt
+                        ? "bg-teal-500/10 dark:bg-teal-400/15 text-accent border-teal-600/45 dark:border-teal-400/45"
+                        : "bg-surface-deep text-ink-muted border-edge hover:text-ink"
+                    }`}
+                  >
+                    {t(`rev.tow.${tt}` as MessageKey)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Make, Drivetrain, Year Range & Reset */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+                <span>{t("rev.filterMake")}</span>
+                <TelemetrySelect
+                  name="make"
+                  value={make}
+                  onChange={(val) => {
+                    setMake(val);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">{t("rev.filterAll")}</option>
+                  {data.facets.makes.map((mk) => (
+                    <option key={mk} value={mk}>
+                      {mk}
+                    </option>
+                  ))}
+                </TelemetrySelect>
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+                <span>{t("rev.filterDrive")}</span>
+                <TelemetrySelect
+                  name="drivetrain"
+                  value={drivetrain}
+                  onChange={(val) => {
+                    setDrivetrain(val);
+                    setPage(1);
+                  }}
+                >
+                  {DRIVETRAINS.map((dr) => (
+                    <option key={dr} value={dr}>
+                      {dr === "all" ? t("rev.filterAll") : dr}
+                    </option>
+                  ))}
+                </TelemetrySelect>
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+                <span>{t("rev.filterYearMin")}</span>
+                <input
+                  type="number"
+                  min={1999}
+                  max={2027}
+                  placeholder="1999"
+                  value={minYear}
+                  onChange={(e) => {
+                    setMinYear(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl bg-surface-deep border border-edge-strong px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
+                <span>{t("rev.filterYearMax")}</span>
+                <input
+                  type="number"
+                  min={1999}
+                  max={2027}
+                  placeholder="2027"
+                  value={maxYear}
+                  onChange={(e) => {
+                    setMaxYear(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl bg-surface-deep border border-edge-strong px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+                />
+              </label>
+
+              <Button
+                type="button"
+                variant="flat"
+                size="sm"
+                radius="full"
+                onPress={handleReset}
+                className="h-10 font-semibold text-ink-muted hover:text-ink bg-surface-raised border border-edge"
+              >
+                {t("rev.resetFilters")}
+              </Button>
+            </div>
           </div>
-        </div>
-
-        {/* Secondary Selectors: Make, Drivetrain, Year Range, Reset */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-            <span>{t("rev.filterMake")}</span>
-            <select
-              value={make}
-              onChange={(e) => {
-                setMake(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            >
-              <option value="">{t("rev.filterAll")}</option>
-              {data.facets.makes.map((mk) => (
-                <option key={mk} value={mk}>
-                  {mk}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-            <span>{t("rev.filterDrive")}</span>
-            <select
-              value={drivetrain}
-              onChange={(e) => {
-                setDrivetrain(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            >
-              {DRIVETRAINS.map((dt) => (
-                <option key={dt} value={dt}>
-                  {dt === "all" ? t("rev.filterAll") : dt}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-            <span>{t("rev.filterYearMin")}</span>
-            <input
-              type="number"
-              min={1999}
-              max={2027}
-              placeholder="2000"
-              value={minYear}
-              onChange={(e) => {
-                setMinYear(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
-            <span>{t("rev.filterYearMax")}</span>
-            <input
-              type="number"
-              min={1999}
-              max={2027}
-              placeholder="2027"
-              value={maxYear}
-              onChange={(e) => {
-                setMaxYear(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-xl bg-surface-raised border border-edge-strong px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            />
-          </label>
-
-          <Button
-            type="button"
-            variant="flat"
-            size="sm"
-            radius="full"
-            onPress={handleReset}
-            className="h-10 font-semibold text-ink-muted hover:text-ink bg-surface-raised border border-edge"
-          >
-            {t("rev.resetFilters")}
-          </Button>
-        </div>
+        )}
       </section>
 
       {/* Accessible Sort Announcement Region */}
@@ -504,7 +545,7 @@ export default function ReverseTowFinder({
         {statusMessage}
       </div>
 
-      {/* Results Table (Responsive Container-Query + Accessible Sort Headers) */}
+      {/* Results Table (Responsive Container-Query + Accessible Sort Headers + Headroom Micro-Bars) */}
       <div className="relative rounded-2xl bg-surface border border-edge shadow-md overflow-hidden">
         {isLoading && (
           <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20">
@@ -529,7 +570,7 @@ export default function ReverseTowFinder({
               <caption id={captionId} className="sr-only">
                 {t("rev.tableCaption", { lbs: data.trailerWeight.toLocaleString() })}
               </caption>
-              <thead className="bg-surface-raised border-b border-edge text-xs uppercase tracking-wider text-ink-subtle font-bold">
+              <thead className="bg-surface-deep border-b border-edge text-xs uppercase tracking-wider text-ink-subtle font-bold">
                 <tr>
                   <th
                     scope="col"
@@ -601,8 +642,14 @@ export default function ReverseTowFinder({
                     row.minYear === row.maxYear
                       ? String(row.year)
                       : `${row.minYear}–${row.maxYear}`;
+                  const utilPct =
+                    row.maxCapacity > 0
+                      ? Math.min(100, Math.round((data.trailerWeight / row.maxCapacity) * 100))
+                      : 100;
+                  const withinSafe = utilPct <= 80;
+
                   return (
-                    <tr key={rowKey} className="hover:bg-surface-raised/60 transition-colors">
+                    <tr key={rowKey} className="hover:bg-surface-raised/50 transition-colors">
                       <th scope="row" className="px-3 py-3 text-left font-bold text-ink">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Link
@@ -621,31 +668,59 @@ export default function ReverseTowFinder({
                           {row.towTypes.map((tt) => (
                             <span
                               key={tt}
-                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-raised border border-edge text-ink-subtle"
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-deep border border-edge text-ink-subtle"
                             >
                               {t(`rev.tow.${tt}` as MessageKey)}
                             </span>
                           ))}
                         </div>
                       </th>
-                      <td data-label={t("rev.col.years")} className="px-3 py-3 text-ink-muted whitespace-nowrap">
+                      <td
+                        data-label={t("rev.col.years")}
+                        className="px-3 py-3 font-mono text-xs text-ink-muted tabular-nums whitespace-nowrap"
+                      >
                         {yearLabel}
                       </td>
-                      <td data-label={t("rev.col.maxTow")} className="px-3 py-3 font-extrabold text-ink whitespace-nowrap">
+                      <td
+                        data-label={t("rev.col.maxTow")}
+                        className="px-3 py-3 font-mono font-extrabold text-ink tabular-nums whitespace-nowrap"
+                      >
                         {row.minCapacity !== row.maxCapacity
                           ? `${row.minCapacity.toLocaleString()}–${row.maxCapacity.toLocaleString()} lbs`
                           : `${row.maxCapacity.toLocaleString()} lbs`}
                       </td>
                       <td
                         data-label={t("rev.col.safe80")}
-                        className="px-3 py-3 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap"
+                        className="px-3 py-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap"
                       >
                         {row.safe80Capacity.toLocaleString()} lbs
                       </td>
-                      <td data-label={t("rev.col.headroom")} className="px-3 py-3 whitespace-nowrap">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
-                          +{Math.max(0, row.headroomLbs).toLocaleString()} lbs
-                        </span>
+                      <td data-label={t("rev.col.headroom")} className="px-3 py-3 min-w-[132px]">
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
+                            <span
+                              className={`font-bold ${
+                                withinSafe
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-orange-700 dark:text-orange-300"
+                              }`}
+                            >
+                              +{Math.max(0, row.headroomLbs).toLocaleString()} lbs
+                            </span>
+                            <span className="text-[11px] text-ink-subtle">{utilPct}%</span>
+                          </div>
+                          <div
+                            aria-hidden="true"
+                            className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden"
+                          >
+                            <div
+                              className={`h-full rounded-full ${
+                                withinSafe ? "bg-emerald-600 dark:bg-emerald-400" : "bg-orange-600 dark:bg-orange-400"
+                              }`}
+                              style={{ width: `${utilPct}%` }}
+                            />
+                          </div>
+                        </div>
                       </td>
                       <td data-label={t("rev.col.trims")} className="px-3 py-3 text-xs text-ink-muted whitespace-nowrap">
                         {row.allTrimsQualify
@@ -656,7 +731,7 @@ export default function ReverseTowFinder({
                         <div className="inline-flex items-center gap-1.5">
                           <Link
                             href={row.detailPath}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-accent text-white hover:opacity-90 transition-opacity"
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold ${PRIMARY_CTA_CLASS}`}
                           >
                             <span>{t("rev.openAdvisor")}</span>
                           </Link>
@@ -681,8 +756,8 @@ export default function ReverseTowFinder({
 
         {/* Pagination Footer */}
         {data.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-edge bg-surface-raised/40 text-xs">
-            <span className="text-ink-muted font-semibold">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-edge bg-surface-deep/70 text-xs">
+            <span className="font-mono text-ink-muted font-semibold tabular-nums">
               {t("rev.pageOf", { page: data.page, total: data.totalPages })}
             </span>
             <div className="flex items-center gap-2">
