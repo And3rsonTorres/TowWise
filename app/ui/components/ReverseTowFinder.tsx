@@ -7,6 +7,7 @@ import { Button, Chip } from "@heroui/react";
 import { useLocale, type MessageKey } from "@/app/lib/i18n";
 import { useCompare } from "./CompareProvider";
 import Loading from "./Loading";
+import TrailerRequirementsPreview from "./TrailerRequirementsPreview";
 import { TowIcon } from "../primitives/TowIcons";
 import {
   CAUTION_CTA_CLASS,
@@ -783,6 +784,9 @@ export default function ReverseTowFinder({
           </div>
         )}
       </div>
+
+      {/* Coming Soon · Minimal Trailer Requirements Teaser */}
+      <TrailerRequirementsPreview compact />
     </div>
   );
 }

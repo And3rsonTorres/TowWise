@@ -887,6 +887,15 @@ const en = {
   "tier.label.12000": "Large RV · Equipment Deck",
   "tier.label.15000": "Fifth Wheel · Heavy Gooseneck",
 
+  // Coming Soon · Minimal Trailer Guide Teaser
+  "trailers.badge": "Coming Soon · Trailer Guide",
+  "trailers.title": "Trailer Towing Requirements",
+  "trailers.sub": "A searchable reference covering common trailer weights, hitch ball sizes, and required vehicle towing add-ons is in development.",
+  "trailers.pillWeight": "Loaded Weights",
+  "trailers.pillCoupler": "Ball & Coupler Sizes",
+  "trailers.pillAddons": "Required Vehicle Add-Ons",
+  "trailers.cta": "Use Weight Finder",
+
   "err.kicker": "TowWise Recovery",
   "err.title": "Something went wrong",
   "err.detail": "An unexpected error interrupted this view. Your offline towing data is safe.",
@@ -1782,6 +1791,15 @@ const es: Record<MessageKey, string> = {
   "tier.label.10000": "Remolque de Autos · Toy Hauler",
   "tier.label.12000": "Camper Grande · Maquinaria",
   "tier.label.15000": "5ta Rueda · Cuello de Ganso HD",
+
+  // Coming Soon · Minimal Trailer Guide Teaser
+  "trailers.badge": "Próximamente · Guía de Remolques",
+  "trailers.title": "Requisitos por Tipo de Remolque",
+  "trailers.sub": "Estamos preparando una referencia con pesos típicos de remolques, tamaños de bola y accesorios obligatorios del vehículo.",
+  "trailers.pillWeight": "Pesos Cargados",
+  "trailers.pillCoupler": "Tamaños de Bola y Acople",
+  "trailers.pillAddons": "Accesorios del Vehículo",
+  "trailers.cta": "Usar Buscador por Peso",
 
   "err.kicker": "Recuperación TowWise",
   "err.title": "Algo salió mal",

@@ -11,6 +11,7 @@ import {
   towCapacityPath,
 } from "@/app/lib/utils/VehicleSlugs";
 import { BrandMonogram, CapacityMeter } from "../primitives/TelemetryControls";
+import TrailerRequirementsPreview from "./TrailerRequirementsPreview";
 
 const FEATURED_COMPARISONS = POPULAR_COMPARISONS.slice(0, 6);
 
@@ -176,6 +177,9 @@ export default function HomeDiscoveryStrip() {
           ))}
         </div>
       </div>
+
+      {/* Coming Soon · Minimal Trailer Requirements Teaser */}
+      <TrailerRequirementsPreview />
     </section>
   );
 }
