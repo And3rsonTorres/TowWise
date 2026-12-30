@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-01T15:04:08.571Z",
+  "updatedAt": "2026-12-30T02:44:42.736Z",
   "version": "2026.1-annual",
   "totalMakes": 26,
-  "totalModels": 599,
+  "totalModels": 606,
   "catalog": {
     "Ford": [
       "Travel Park",
@@ -53,19 +53,18 @@
       "Trailblazer",
       "Trax",
       "Blazer",
-      "3500/4500",
       "4500HD",
       "4500XD",
       "5500XD",
       "6500XD",
       "Silverado HD",
       "7500XD",
+      "3500HG",
+      "4500HG",
       "5500HG",
       "5500XG",
       "BrightDrop",
       "Suburban HD",
-      "3500HG",
-      "4500HG",
       "Bolt"
     ],
     "GMC": [
@@ -88,7 +87,6 @@
       "Easton Custom L.L.C",
       "FATT HOGG FRAMES",
       "Framar",
-      "Holiday Rambler",
       "P47 Thunderbird",
       "P63 King Cobra",
       "P51 Mustang",
@@ -157,7 +155,8 @@
       "Replica",
       "Faith",
       "Protorype",
-      "Duramex"
+      "Duramex",
+      "Promaster City"
     ],
     "Jeep": [
       "Wrangler",
@@ -225,7 +224,8 @@
       "LC",
       "UX",
       "RZ",
-      "TX"
+      "TX",
+      "TZ"
     ],
     "Honda": [
       "Accord",
@@ -410,6 +410,7 @@
       "Supreme",
       "Genesis",
       "Tahoe",
+      "Genesis Lowering Technology",
       "GV60 Magma"
     ],
     "Volkswagen": [
@@ -531,9 +532,15 @@
       "R 1300 R",
       "R 1300 RS",
       "R 12 G/S",
+      "i3",
       "F 850 GS",
       "F 450 GS",
-      "M 1000 RS"
+      "M 1000 RS",
+      "740",
+      "iX3",
+      "iX4",
+      "iX5",
+      "M350"
     ],
     "Mercedes-Benz": [
       "Sprinter",
