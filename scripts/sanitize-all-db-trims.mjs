@@ -21,6 +21,25 @@ const MODEL_NAME_FIXES = new Map([
   ["epress 3500", "Express 3500"],
   ["yukom", "Yukon"],
   ["tundra", "Tundra"],
+  ["trunda", "Tundra"],
+  ["armanda", "Armada"],
+  ["highlander hybrid", "Highlander Hybrid"],
+  ["g-glass", "G-Class"],
+  ["frontier pro-4x", "Frontier PRO-4X"],
+  ["tacoma pro", "Tacoma"],
+  ["qx61", "QX80"],
+  ["f-250 super", "F-250 Super Duty"],
+  ["f-250", "F-250 Super Duty"],
+  ["f-350 super", "F-350 Super Duty"],
+  ["f-350", "F-350 Super Duty"],
+  ["f-450 super", "F-450 Super Duty"],
+  ["f-450", "F-450 Super Duty"],
+  ["f-550 super", "F-550 Super Duty"],
+  ["f-550", "F-550 Super Duty"],
+  ["silverado 2500", "Silverado 2500HD"],
+  ["silverado 3500", "Silverado 3500HD"],
+  ["sierra 2500", "Sierra 2500HD"],
+  ["sierra 3500", "Sierra 3500HD"],
   ["etron", "e-tron"],
   ["e-tron", "e-tron"],
   ["cx5", "CX-5"],
@@ -42,14 +61,25 @@ export function normalizeMakeName(make) {
 }
 
 /**
- * Normalizes malformed catalog/DB model names (stray quotes, unbalanced parens, typos).
+ * Normalizes malformed catalog/DB model names (stray quotes, unbalanced parens, typos, truncated names).
  */
-export function normalizeModelName(model) {
+export function normalizeModelName(model, make = "") {
   let clean = String(model || "").trim().replace(/^["'`]+|["'`]+$/g, "").trim();
   clean = clean
     .replace(/\bAvalanche\s+150[1-9]\b/i, "Avalanche 1500")
     .replace(/\bAvalanche\s+250[1-9]\b/i, "Avalanche 2500");
   const key = clean.toLowerCase();
+  const mkL = String(make || "").trim().toLowerCase();
+  if (mkL === "dodge" && key === "grand") return "Grand Caravan";
+  if (mkL === "dodge" && key === "ram power") return "Ram 2500 Power Wagon";
+  if (mkL === "land rover" && key === "range") return "Range Rover";
+  if (mkL === "land rover" && key === "land") return "LR4";
+  if (mkL === "mitsubishi" && key === "eclipse") return "Eclipse Cross";
+  if (mkL === "buick" && (key === "avenir" || key === "essence" || key === "premium")) return "Enclave";
+  if (mkL === "toyota" && key === "4") return "4Runner";
+  if (mkL === "toyota" && key === "fj") return "FJ Cruiser";
+  if (mkL === "subaru" && key === "b9") return "B9 Tribeca";
+  if (mkL === "hummer" && key === "hummer") return "H1";
   if (MODEL_NAME_FIXES.has(key)) {
     return MODEL_NAME_FIXES.get(key);
   }
@@ -59,6 +89,111 @@ export function normalizeModelName(model) {
     clean += ")".repeat(openCount - closeCount);
   }
   return clean.replace(/\s{2,}/g, " ");
+}
+
+/**
+ * Resolves canonical (Make, Model) and trim-prefix adjustments for fragmented/misplaced rows
+ * (e.g., GMC Silverado 1500 -> Chevrolet Silverado 1500, Nissan Titan XD split, truncated Super Duty/Range Rover).
+ */
+export function resolveCanonicalVehicle(year, make, model, trim) {
+  let normMake = normalizeMakeName(make);
+  const rawModel = String(model || "").trim();
+  const rawModelLow = rawModel.toLowerCase();
+  let normModel = normalizeModelName(rawModel, normMake);
+  let trimName = String(trim?.TrimName || "").trim();
+
+  if (normMake === "GMC" && normModel.toLowerCase() === "silverado 1500") {
+    normMake = "Chevrolet";
+  }
+
+  if (normMake === "Chevrolet" && rawModelLow === "silverado") {
+    if (/\b3500\b/.test(trimName)) normModel = "Silverado 3500HD";
+    else if (/\b2500\b/.test(trimName)) normModel = "Silverado 2500HD";
+    else normModel = "Silverado 1500";
+  }
+
+  if (normMake === "GMC" && rawModelLow === "sierra") {
+    if (/\b3500\b/.test(trimName)) normModel = "Sierra 3500HD";
+    else if (/\b2500\b/.test(trimName)) normModel = "Sierra 2500HD";
+    else normModel = "Sierra 1500";
+  }
+
+  if (normMake === "Chrysler" && rawModelLow === "chrysler") {
+    if (/^pacifica\b/i.test(trimName)) {
+      normModel = "Pacifica";
+      trimName = trimName.replace(/^pacifica\s+/i, "").trim() || trimName;
+    } else if (/^town\s*(?:&|and)\s*country\b/i.test(trimName)) {
+      normModel = "Town & Country";
+      trimName = trimName.replace(/^town\s*(?:&|and)\s*country\s+/i, "").trim() || trimName;
+    }
+  }
+
+  if (normMake === "Dodge" && rawModelLow === "dodge") {
+    if (/^durango\b/i.test(trimName)) {
+      normModel = "Durango";
+      trimName = trimName.replace(/^durango\s+/i, "").trim() || trimName;
+    } else if (/^grand\s+caravan\b/i.test(trimName)) {
+      normModel = "Grand Caravan";
+      trimName = trimName.replace(/^grand\s+caravan\s+/i, "").trim() || trimName;
+    } else if (/^journey\b/i.test(trimName)) {
+      normModel = "Journey";
+      trimName = trimName.replace(/^journey\s+/i, "").trim() || trimName;
+    } else if (/^town\s*(?:&|and)\s*country\b/i.test(trimName)) {
+      normMake = "Chrysler";
+      normModel = "Town & Country";
+      trimName = trimName.replace(/^town\s*(?:&|and)\s*country\s+/i, "").trim() || trimName;
+    }
+  }
+
+  if (normMake === "Nissan" && normModel.toLowerCase() === "titan" && /^xd\b/i.test(trimName)) {
+    normModel = "Titan XD";
+  }
+
+  // Strip duplicated model-tail prefixes left over from upstream truncation
+  if (/^f-[2345]50 super$/i.test(rawModel)) {
+    trimName = trimName.replace(/^duty\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Land Rover" && rawModelLow === "range") {
+    trimName = trimName.replace(/^rover\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Land Rover" && rawModelLow === "land") {
+    trimName = trimName.replace(/^rover\s+lr4\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Dodge" && rawModelLow === "grand") {
+    trimName = trimName.replace(/^caravan\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Dodge" && rawModelLow === "ram power") {
+    trimName = trimName.replace(/^wagon\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Mitsubishi" && rawModelLow === "eclipse") {
+    trimName = trimName.replace(/^cross\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Toyota" && rawModelLow === "4") {
+    trimName = trimName.replace(/^runner\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Toyota" && rawModelLow === "fj") {
+    trimName = trimName.replace(/^cruiser\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Subaru" && rawModelLow === "b9") {
+    trimName = trimName.replace(/^tribeca\s+/i, "").trim() || trimName;
+  }
+  if (normMake === "Buick" && (rawModelLow === "avenir" || rawModelLow === "essence" || rawModelLow === "premium")) {
+    const label = rawModel.charAt(0).toUpperCase() + rawModel.slice(1).toLowerCase();
+    if (!trimName.toLowerCase().startsWith(label.toLowerCase())) {
+      trimName = `${label} ${trimName}`.trim();
+    }
+  }
+  if (normMake === "Toyota" && rawModelLow === "tacoma pro") {
+    if (!/trd\s+pro/i.test(trimName)) {
+      trimName = `TRD Pro ${trimName}`.trim();
+    }
+  }
+
+  return {
+    Make: normMake,
+    Model: normModel,
+    Trim: { ...trim, TrimName: trimName || trim?.TrimName || "Standard Configuration" },
+  };
 }
 
 /**
@@ -78,16 +213,24 @@ export function extractStructuredTrimMeta(trim) {
   else towType = "Bumper Pull - Weight Carrying";
 
   let axleRatio = typeof trim?.AxleRatio === "string" && trim.AxleRatio.trim() ? trim.AxleRatio.trim() : "";
+  if (/^(?:none|n\/a|not\s+available|-)$/i.test(axleRatio)) {
+    axleRatio = "";
+  }
   if (!axleRatio) {
     const m =
       notes.match(/Axle Ratio:\s*([^;]+)/i) ||
       `${trim?.TrimName || ""} ${notes}`.match(/\b([234][.,]\d{2})\s*(?:rear\s+)?axle\b/i);
-    if (m) axleRatio = m[1].trim();
+    if (m && !/^(?:none|n\/a|not\s+available|-)$/i.test(m[1].trim())) {
+      axleRatio = m[1].trim();
+    }
   }
   if (axleRatio) {
     axleRatio = axleRatio.replace(/(\d),(\d{2})\b/g, "$1.$2");
-    const numMatch = axleRatio.match(/\b(\d\.\d{1,2})\b/);
-    axleRatio = numMatch ? numMatch[1] : axleRatio;
+    if (/^\d{3}$/.test(axleRatio)) {
+      axleRatio = `${axleRatio[0]}.${axleRatio.slice(1)}`;
+    }
+    const numMatch = axleRatio.match(/\b(\d{1,2}\.\d{1,3}E?)\b/i);
+    axleRatio = numMatch ? numMatch[1].toUpperCase() : "";
   }
 
   return {
@@ -97,23 +240,54 @@ export function extractStructuredTrimMeta(trim) {
 }
 
 /**
- * Cleans common catalog typography/spacing artifacts inside a trim record and ensures TrimName <= 200 chars.
+ * Cleans common catalog typography/spacing/Excel-drag artifacts inside a trim record and ensures TrimName <= 200 chars.
  */
 export function sanitizeTrimRecord(trim, make, model) {
   const cleanStr = (val) =>
     String(val ?? "")
       .replace(/Twin\s+Tubro/gi, "Twin Turbo")
+      .replace(/\bTubro\b/gi, "Turbo")
+      .replace(/\brathing\b/gi, "rating")
+      .replace(/\bequiped\b/gi, "equipped")
+      .replace(/\bAvailabel\b/gi, "Available")
+      .replace(/\bpackge\b/gi, "package")
+      .replace(/\bNote;\s*/gi, "Note: ")
+      .replace(/\bStandardBed\b/g, "Standard Bed")
+      .replace(/\bTribExtended Caba\b/gi, "Tribeca")
+      .replace(/\bCrew CabC\b/g, "Crew Cab")
+      .replace(/\bSCrew Cab\b/g, "SuperCrew")
+      .replace(/\bSuperCrew Cab\b/g, "SuperCrew")
       .replace(/\bHybrid(\d+\.\d+L)/gi, "Hybrid $1")
       .replace(/\bTransit50\b/gi, "Transit 150")
       .replace(/\bTransit(\d{3})\b/gi, "Transit $1")
       .replace(/([a-z])(\d+\.\d+L)\b/g, "$1 $2")
+      .replace(/(\d+\.\d+L)([A-Za-z])/g, "$1 $2")
+      // Fix upstream Excel autofill cylinder-count drag bugs across 1999-2027 (with or without 'L')
+      .replace(/\b(4\.7|5\.0|5\.3|5\.4|5\.7|6\.0|6\.2|6\.4)L?\s*V-?(?:9|10|11|13|14|15)\b/gi, "$1L V-8")
+      .replace(/\b(3\.2|3\.5|3\.6|3\.7|4\.3)L?\s*V-?(?:7|9|11)\b/gi, "$1L V-6")
+      .replace(/\b2\.5L\s*I-?5\b/gi, "2.5L I-4")
       .replace(/(Axle Ratio:\s*\d+),(\d{2})\b/gi, "$1.$2")
+      .replace(/(Axle Ratio:\s*)373\b/gi, (_, p1) => `${p1}3.73`)
       .replace(/\s{2,}/g, " ")
       .trim();
 
-  let trimName = cleanStr(trim.TrimName || "Standard Configuration");
+  let trimName = cleanStr(trim.TrimName || "Standard Configuration")
+    .replace(/\s*\(Not Available\)/gi, "")
+    .trim() || "Standard Configuration";
   let engine = cleanStr(trim.Engine || "Manufacturer Specification");
-  const notes = cleanStr(trim.Notes || "");
+  let drivetrain = cleanStr(trim.Drivetrain || "");
+  if (!drivetrain || /^not\s+available$/i.test(drivetrain)) {
+    drivetrain = "Standard";
+  }
+
+  let notes = cleanStr(trim.Notes || "")
+    .replace(/;\s*Axle Ratio:\s*None\b/gi, "")
+    .replace(/^Axle Ratio:\s*None\s*;\s*/gi, "")
+    .replace(/;\s*None\s*$/gi, "")
+    .replace(/^None$/i, "")
+    .replace(/;\s*;/g, ";")
+    .replace(/;\s*$/g, "")
+    .trim();
 
   // Fix known Audi e-tron corrupted "DAE" placeholder
   if (make?.toLowerCase() === "audi" && model?.toLowerCase().includes("e-tron")) {
@@ -125,19 +299,39 @@ export function sanitizeTrimRecord(trim, make, model) {
     }
   }
 
+  // Fix Mercedes-Benz G-Class placeholder "ALL"
+  if (make?.toLowerCase() === "mercedes-benz" && model?.toLowerCase() === "g-class") {
+    if (engine.toUpperCase() === "ALL") {
+      engine = "4.0L BiTurbo V8";
+    }
+    if (trimName.toUpperCase() === "ALL") {
+      trimName = "G 550 / AMG G 63";
+    }
+  }
+
   if (trimName.length > 200) {
     trimName = trimName.slice(0, 197).trimEnd() + "...";
   }
 
   const structured = extractStructuredTrimMeta({ ...trim, TrimName: trimName, Notes: notes });
+  if (!notes) {
+    notes = `Tow Type: ${structured.TowType}`;
+  }
 
-  return {
+  const out = {
     ...trim,
     TrimName: trimName,
     Engine: engine,
+    Drivetrain: drivetrain,
     Notes: notes,
-    ...structured,
+    TowType: structured.TowType,
   };
+  if (structured.AxleRatio) {
+    out.AxleRatio = structured.AxleRatio;
+  } else {
+    delete out.AxleRatio;
+  }
+  return out;
 }
 
 /**

@@ -95,7 +95,7 @@ export function auditVehicles(all, source = "catalog") {
     }
 
     // 1. Model-name integrity & duplicate detection
-    const normalizedModel = normalizeModelName(model);
+    const normalizedModel = normalizeModelName(model, make);
     if (model && normalizedModel !== model) {
       findings.push({
         source,
@@ -176,17 +176,36 @@ export function auditVehicles(all, source = "catalog") {
 
       const cap = typeof rawCap === "number" && Number.isFinite(rawCap) ? rawCap : 0;
 
+      const notesText = typeof t.Notes === "string" ? t.Notes : "";
+      const driveText = typeof t.Drivetrain === "string" ? t.Drivetrain : "";
+      const combinedText = `${trimName} ${engine}`;
+
       if (/twin\s+tubro/i.test(trimName) || /twin\s+tubro/i.test(engine)) {
         findings.push({ source, year, make, model, trim: trimName, issue: 'Typo "Twin Tubro" should be "Twin Turbo"' });
       }
-      if (/\bHybrid\d+\.\d+L/i.test(trimName) || /\bTransit50\b/i.test(trimName)) {
-        findings.push({ source, year, make, model, trim: trimName, issue: "Missing space / formatting typo in trim name" });
+      if (/\bHybrid\d+\.\d+L/i.test(trimName) || /\bTransit50\b/i.test(trimName) || /\d+\.\d+L[A-Za-z]/.test(combinedText)) {
+        findings.push({ source, year, make, model, trim: trimName, issue: "Missing space / formatting typo in trim or engine name" });
       }
-      if (t.AxleRatio && String(t.AxleRatio).includes(",")) {
-        findings.push({ source, year, make, model, trim: trimName, issue: `Comma decimal in AxleRatio "${t.AxleRatio}"` });
+      if (/\b(?:(?:5\.0|6\.0|6\.2|6\.4)L\s*V-?(?:9|11|13)|(?:3\.2|3\.5|3\.6|4\.3)L\s*V-?(?:7|9|11)|2\.5L\s*I-?5)\b/i.test(combinedText)) {
+        findings.push({ source, year, make, model, trim: trimName, issue: `Corrupted cylinder count in engine/trim ("${engine}")` });
+      }
+      if (/\b(?:rathing|equiped|availabel)\b/i.test(`${trimName} ${notesText}`)) {
+        findings.push({ source, year, make, model, trim: trimName, issue: "Upstream spelling typo in trim or notes" });
+      }
+      if (/\(Not Available\)/i.test(trimName) || /^not\s+available$/i.test(driveText.trim())) {
+        findings.push({ source, year, make, model, trim: trimName, issue: 'Placeholder "Not Available" drivetrain artifact' });
+      }
+      if (/Axle Ratio:\s*None\b/i.test(notesText) || /;\s*None\s*$/i.test(notesText) || /^None$/i.test(notesText.trim())) {
+        findings.push({ source, year, make, model, trim: trimName, issue: 'Placeholder "None" artifact in Notes' });
+      }
+      if (t.AxleRatio && (String(t.AxleRatio).includes(",") || /^none$/i.test(String(t.AxleRatio).trim()) || /^\d{3}$/.test(String(t.AxleRatio).trim()))) {
+        findings.push({ source, year, make, model, trim: trimName, issue: `Malformed AxleRatio "${t.AxleRatio}"` });
       }
       if (mkL === "audi" && mL.includes("e-tron") && engine.trim().toUpperCase() === "DAE") {
         findings.push({ source, year, make, model, trim: trimName, issue: 'Corrupted "DAE" engine placeholder on Audi e-tron' });
+      }
+      if (mkL === "gmc" && mL === "silverado 1500") {
+        findings.push({ source, year, make, model, trim: trimName, issue: 'Misplaced Chevrolet model "Silverado 1500" under GMC' });
       }
 
       // 3. Factual OEM spec & powertrain anachronisms

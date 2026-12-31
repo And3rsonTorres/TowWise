@@ -12,6 +12,7 @@ import {
 } from "../scripts/audit-db-trims.mjs";
 import {
   normalizeModelName,
+  resolveCanonicalVehicle,
   sanitizeTrimRecord,
   isUnreleasedModelYear,
 } from "../scripts/sanitize-all-db-trims.mjs";
@@ -91,20 +92,45 @@ console.log(`  ✓ All ${Object.keys(BRAND_ALIASES).length} BRAND_ALIASES entrie
   assert.equal(normalizeModelName("CX5"), "CX-5");
 
   const cleanedTrim = sanitizeTrimRecord(
-    { TrimName: "Hybrid2.5L Twin Tubro Transit50", Engine: "DAE", Notes: "Twin Tubro" },
+    {
+      TrimName: "Hybrid2.5L Twin Tubro Transit50 (Not Available)",
+      Engine: "DAE",
+      Drivetrain: "Not Available",
+      AxleRatio: "None",
+      Notes: "Tow Type: Bumper Pull - Weight Carrying; Axle Ratio: None; Twin Tubro rathing; None",
+    },
     "Audi",
     "e-tron"
   );
   assert.equal(cleanedTrim.TrimName, "Hybrid 2.5L Twin Turbo Transit 150");
   assert.equal(cleanedTrim.Engine, "Dual Electric Motors (quattro e-AWD)");
-  assert.equal(cleanedTrim.Notes, "Twin Turbo");
+  assert.equal(cleanedTrim.Drivetrain, "Standard");
+  assert.equal(cleanedTrim.AxleRatio, undefined);
+  assert.equal(cleanedTrim.Notes, "Tow Type: Bumper Pull - Weight Carrying; Twin Turbo rating");
+
+  const fixedDrag = sanitizeTrimRecord(
+    { TrimName: "Crew Cab 6.2LV-8", Engine: "5.0L V-13", AxleRatio: "373", Notes: "When properly equiped" },
+    "Ford",
+    "F-150"
+  );
+  assert.equal(fixedDrag.TrimName, "Crew Cab 6.2L V-8");
+  assert.equal(fixedDrag.Engine, "5.0L V-8");
+  assert.equal(fixedDrag.AxleRatio, "3.73");
+  assert.equal(fixedDrag.Notes, "When properly equipped");
+
+  const rehomedGmc = resolveCanonicalVehicle(2021, "GMC", "Silverado 1500", { TrimName: "5.3L V8" });
+  assert.equal(rehomedGmc.Make, "Chevrolet");
+  assert.equal(rehomedGmc.Model, "Silverado 1500");
+
+  const splitTitanXd = resolveCanonicalVehicle(2019, "Nissan", "Titan", { TrimName: "XD 5.0L V-8 Turbo Diesel" });
+  assert.equal(splitTitanXd.Model, "Titan XD");
 
   assert.equal(isUnreleasedModelYear("Mercedes-Benz", "GLE", 2015), true);
   assert.equal(isUnreleasedModelYear("Mercedes-Benz", "GLS", 2016), true);
   assert.equal(isUnreleasedModelYear("Infiniti", "QX80", 2013), true);
   assert.equal(isUnreleasedModelYear("Audi", "Q7", 2006), true);
   assert.equal(isUnreleasedModelYear("Mercedes-Benz", "GLE", 2016), false);
-  console.log("  ✓ DB sanitizer model-name, trim-typo, and unreleased-year helpers verified");
+  console.log("  ✓ DB sanitizer model-name, trim-typo, Excel-drag, and unreleased-year helpers verified");
 }
 
 // 6. Schema-mismatch, dual-source (offline + Atlas) audit, and cross-source drift detection

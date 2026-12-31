@@ -8,6 +8,7 @@ import {
   isUnreleasedModelYear,
   normalizeMakeName,
   normalizeModelName,
+  resolveCanonicalVehicle,
   sanitizeTrimRecord,
 } from "./sanitize-all-db-trims.mjs";
 import { auditVehicles } from "./audit-db-trims.mjs";
@@ -49,7 +50,7 @@ vehicleSchema.index({ "Trim.TowType": 1, "Trim.Max Towing Capacity": -1 });
 const Capacities =
   mongoose.models.Capacities || mongoose.model("Capacities", vehicleSchema, "capacities");
 
-function matchesWave(year, make, wave) {
+function matchesSingleWave(year, make, wave) {
   if (!wave || wave === "all") return true;
   if (wave === "wave_0") return year >= 2020 && year <= 2027 && CORE_30_BRANDS.has(make);
   if (wave === "wave_1") return year >= 2017 && year <= 2019 && CORE_30_BRANDS.has(make);
@@ -59,6 +60,15 @@ function matchesWave(year, make, wave) {
   if (wave === "wave_5") return year >= 1999 && year <= 2004 && CORE_30_BRANDS.has(make);
   if (wave === "wave_6") return !CORE_30_BRANDS.has(make);
   return true;
+}
+
+function matchesWave(year, make, waveArg) {
+  if (!waveArg || waveArg === "all") return true;
+  const parts = String(waveArg)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return parts.some((w) => matchesSingleWave(year, make, w));
 }
 
 function dedupeAndSortTrims(trims) {
@@ -81,13 +91,15 @@ function loadDataset() {
   const wave = waveIdx >= 0 ? args[waveIdx + 1] : "all";
 
   const byKey = new Map();
+  const curatedKeys = new Set();
 
   // 1. Curated baseline from SERVERLESS_VEHICLES (always kept for 0-drift parity)
   for (const v of SERVERLESS_VEHICLES) {
     const cleanMake = normalizeMakeName(v.Make);
-    const cleanModel = normalizeModelName(v.Model);
+    const cleanModel = normalizeModelName(v.Model, cleanMake);
     if (isUnreleasedModelYear(cleanMake, cleanModel, v.Year)) continue;
     const key = `${v.Year}__${cleanMake.toLowerCase()}__${cleanModel.toLowerCase()}`;
+    curatedKeys.add(key);
     byKey.set(key, {
       Year: v.Year,
       Make: cleanMake,
@@ -104,30 +116,37 @@ function loadDataset() {
       `Merging Extended NHTSA vPIC Analysis dataset (${raw.length} records, wave=${wave}) from ${resolved}...`
     );
 
+    const groupedCandidates = new Map();
     for (const v of raw) {
       if (!v?.Year || !v?.Make || !v?.Model) continue;
-      const cleanMake = normalizeMakeName(v.Make);
-      const cleanModel = normalizeModelName(v.Model);
-      if (isUnreleasedModelYear(cleanMake, cleanModel, v.Year)) continue;
-      if (!matchesWave(v.Year, cleanMake, wave)) continue;
+      for (const rawTrim of v.Trim || []) {
+        const resolvedRec = resolveCanonicalVehicle(v.Year, v.Make, v.Model, rawTrim);
+        const cleanMake = resolvedRec.Make;
+        const cleanModel = resolvedRec.Model;
+        if (isUnreleasedModelYear(cleanMake, cleanModel, v.Year)) continue;
+        if (!matchesWave(v.Year, cleanMake, wave)) continue;
 
-      const key = `${v.Year}__${cleanMake.toLowerCase()}__${cleanModel.toLowerCase()}`;
+        const cleaned = sanitizeTrimRecord(resolvedRec.Trim, cleanMake, cleanModel);
+        const singleAudit = auditVehicles([{ Year: v.Year, Make: cleanMake, Model: cleanModel, Trim: [cleaned] }], "merge");
+        if (singleAudit.length > 0) continue;
+
+        const key = `${v.Year}__${cleanMake.toLowerCase()}__${cleanModel.toLowerCase()}`;
+        if (!groupedCandidates.has(key)) {
+          groupedCandidates.set(key, { Year: v.Year, Make: cleanMake, Model: cleanModel, Trim: [] });
+        }
+        groupedCandidates.get(key).Trim.push(cleaned);
+      }
+    }
+
+    for (const [key, candidate] of groupedCandidates.entries()) {
       const existing = byKey.get(key);
-
-      const candidateTrims = (v.Trim || [])
-        .map((t) => sanitizeTrimRecord(t, cleanMake, cleanModel))
-        .filter((t) => {
-          const singleAudit = auditVehicles([{ Year: v.Year, Make: cleanMake, Model: cleanModel, Trim: [t] }], "merge");
-          return singleAudit.length === 0;
-        });
-
-      if (existing) {
+      if (existing && curatedKeys.has(key)) {
         // Enrich overlapping curated vehicles with valid granular trims without exceeding curated conventional max ceiling
         const existingConvMax = Math.max(
           0,
           ...existing.Trim.map((t) => Number(t["Max Towing Capacity"]) || 0)
         );
-        const compatibleAdditions = candidateTrims.filter((t) => {
+        const compatibleAdditions = candidate.Trim.filter((t) => {
           const tt = String(t.TowType || "").toLowerCase();
           const isInBed = tt.includes("fifth wheel") || tt.includes("gooseneck");
           const cap = Number(t["Max Towing Capacity"]) || 0;
@@ -139,18 +158,23 @@ function loadDataset() {
         continue;
       }
 
-      const accurate = getGenerationAccurateTrims(cleanMake, cleanModel, v.Year);
-      const trims = candidateTrims.length > 0
-        ? dedupeAndSortTrims(candidateTrims)
+      if (existing) {
+        existing.Trim = dedupeAndSortTrims([...existing.Trim, ...candidate.Trim]);
+        continue;
+      }
+
+      const accurate = getGenerationAccurateTrims(candidate.Make, candidate.Model, candidate.Year);
+      const trims = candidate.Trim.length > 0
+        ? dedupeAndSortTrims(candidate.Trim)
         : accurate
-          ? dedupeAndSortTrims(accurate.map((t) => sanitizeTrimRecord(t, cleanMake, cleanModel)))
+          ? dedupeAndSortTrims(accurate.map((t) => sanitizeTrimRecord(t, candidate.Make, candidate.Model)))
           : [];
       if (!trims.length) continue;
 
       byKey.set(key, {
-        Year: v.Year,
-        Make: cleanMake,
-        Model: cleanModel,
+        Year: candidate.Year,
+        Make: candidate.Make,
+        Model: candidate.Model,
         Trim: trims,
       });
     }
